@@ -44,6 +44,15 @@ def split(value):
     return [x.strip() for x in str(value or "").split(" + ") if x.strip()]
 
 
+def not_applicable(value):
+    """A cell that no option can describe: a video-only check on a still, or a
+    text check on an ad that carries no copy. The Matrix writes these as
+    ``n/a (<reason>)``; they are excluded from scores, averages and counts
+    instead of being scored as a miss."""
+    text = str(value or "").strip()
+    return not text or text in ("Not visible", "—", "-") or text.lower().startswith("n/a")
+
+
 class Engine:
     def __init__(self, matrix):
         self.m = matrix
@@ -65,7 +74,7 @@ class Engine:
         if p.get("type") != "Quality":
             return None
         parts = self.parts(pid, cid)
-        if not parts or self.label(pid, cid) in ("Not visible", "n/a (image)", "—"):
+        if not parts or not_applicable(self.label(pid, cid)):
             return None
         if pid == "GET-03":
             if "None" in parts:
@@ -102,7 +111,7 @@ class Engine:
 
     def coded(self, pid):
         return [cid for cid in self.ids
-                if self.label(pid, cid) not in ("", "Not visible", "n/a (image)", "—")]
+                if not not_applicable(self.label(pid, cid))]
 
     def gate_pct(self, gate, ads):
         vals = [self.score(pid, cid) for pid, p in PARAMS.items()
@@ -350,12 +359,12 @@ class Engine:
                 "Hold rate, CTR", "Core 70%"))
         if any(x for x in by_rule.get("WS", []) if "Fast results" in x["insight"]):
             specs.append(("P1", "Test", "0 · Strategy",
-                "Own 'Fast results': make the 10-minute de-tan the headline promise and the hook, not a line inside the script.",
+                "Own 'Fast results': make the category's fastest credible proof the headline promise and the hook, not a line inside the script.",
                 next(x["insight"] for x in by_rule["WS"] if "Fast results" in x["insight"]),
                 "New variants", "High", "Med", 9, 6, 6, "Thumb-stop rate, CTR", "Iterate 20%"))
         if "Q-TRU-01" in by_rule and ads("Q-TRU-01"):
             specs.append(("P1", "Fix", "3 · Trust",
-                "Add one hard trust signal per ad: rating + review count, 'dermatologically tested', or a customer-count line.",
+                "Add one hard trust signal per ad: rating + review count, a certification or test result, or a customer-count line.",
                 finding("Q-TRU-01"), ads("Q-TRU-01"), "High", "Med", 8, 7, 5,
                 "CTR, CVR", "Core 70%"))
         if "Q-ACT-04" in by_rule and ads("Q-ACT-04"):
@@ -380,7 +389,7 @@ class Engine:
                 first_ad("FOCAL-ONLY") or "the men's ad", "Med", "Med", 7, 6, 6, "CPA on male audience, reach", "Iterate 20%"))
         if "PORT-NO-COLD" in by_rule:
             specs.append(("P2", "Test", "0 · Strategy",
-                "Make a cold-audience Problem-aware ad: 'Why tan and blackheads come back after a facial', with a dermat as messenger; no offer.",
+                "Make a cold-audience Problem-aware ad naming the buyer's recurring problem, with a category expert as messenger; no offer.",
                 finding("PORT-NO-COLD"), "New creative", "Med", "High", 7, 4, 3,
                 "Thumb-stop rate, cost per ThruPlay, new-user share", "Explore 10%"))
         if any(x for x in by_rule.get("WS", []) if "Hinglish" in x["insight"]) and any(self.creatives[c].get("format") == "Video" for c in self.focal):

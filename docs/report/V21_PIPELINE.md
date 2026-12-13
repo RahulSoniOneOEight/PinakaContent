@@ -64,6 +64,44 @@ For 13–20, the dynamic builder supports four brands and recomputes the
 Landscape, CEP, assets, Fogg, persuasion, mix, ERRC and stage-score tabs. It does
 not invent creative rows: every row comes from the input Matrix.
 
+## Localising the template for a new client
+
+The two workbooks are supplied as a format template, so they carry the first
+client's brands, analyst notes and a few headline sentences. A run that belongs
+to a different client must rewrite those layers. `v21_config.json` names a
+localisation file:
+
+```json
+{ "localize": "v21_localize.json" }
+```
+
+```json
+{
+  "brand_map": {"Old Brand": "New Brand", "Old Rival": "New Rival"},
+  "evidence": "v21_evidence.json",
+  "overrides": {"Sheet 2": {"Actionables!A1": "Actionables — New Brand"}}
+}
+```
+
+- `brand_map` rewrites brand names in cell text and in formula string literals.
+  Longest key first, so `The Derma Co` is not damaged by a shorter key.
+- `evidence` fills the Evidence tab from the run's own analyses, keyed by v1
+  parameter ID per creative. Without it the template's notes would print under
+  the new client's name.
+- `overrides` sets or clears any cell the template wrote by hand (headline
+  sentences, the Creatives caveat, strategy-tab examples). A `null` clears it.
+- The Fix list's Brand column is rebuilt from the matrix, and rows for creatives
+  the run does not use are removed; brand headers of unused template slots are
+  cleared.
+
+`tools/v21_localize.py` records what it changed, and the step runs after the
+build and before QC.
+
+A cell that no option can describe — a video-only check on a still, or a text
+check on an ad with no copy — is written as `n/a (<reason>)`, for example
+`n/a (image)`, `n/a (no ad text)` or `n/a (no CTA)`. `v21_rules.not_applicable()`
+drops these from scores, averages and counts instead of scoring them as misses.
+
 ## Deck stage
 
 The deck is the supplied `creative-deck` skill, vendored under
@@ -294,6 +332,7 @@ of the v2.1 delivery unless the client asks for it.
 
 - `tools/v21_flow.py` — extract/build/fill/qc CLI.
 - `tools/v21_rules.py` — 45-insight / 16-action engine.
+- `tools/v21_localize.py` — rewrite the template's client names, evidence notes and hand-written cells for the run's own brands.
 - `tools/xlsx_calc.py` — headless formula calculation for the deck extractor.
 - `tools/deck_flow.py` — deck build/render/qc CLI.
 - `tools/creative_deck/` — vendored deck skill (scripts, template, references).

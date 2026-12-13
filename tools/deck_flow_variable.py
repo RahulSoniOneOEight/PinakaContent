@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -28,6 +29,42 @@ def _month(value):
         if 1 <= month <= 12:
             return f"{names[month - 1]} {year}"
     return text[:7]
+
+
+TAIL_WORDS = {"the", "a", "an", "at", "to", "of", "and", "or", "for", "with",
+              "on", "in", "by", "as", "that", "this", "then", "from", "every"}
+
+
+def _tidy(text):
+    """Cut a shortened action without leaving a dangling article or preposition."""
+    words = str(text).strip().rstrip(",.;: ").split()
+    while len(words) > 2 and words[-1].lower() in TAIL_WORDS:
+        words.pop()
+    return " ".join(words).rstrip(",.;:")
+
+
+STALE_SO_WHAT = re.compile(
+    r"scrub|tan\b|mask|skin|serum|acne|dermat|10 minute|of 12", re.I)
+
+
+def _so_what(candidate):
+    """Template commentary is only usable when it is not about another category.
+
+    A count in the sentence ("2 of 3") describes the template's sample, not this
+    run, so it is dropped too rather than printed next to our own numbers.
+    """
+    text = candidate.get("so_what") or ""
+    if not text or STALE_SO_WHAT.search(text) or re.search(r"\d", text):
+        return None
+    return text
+
+
+def _clip(text, width=70):
+    text = " ".join(str(text).split())
+    if len(text) <= width:
+        return text
+    cut = text[:width].rsplit(" ", 1)[0]
+    return cut.rstrip(",.;:")
 
 
 def _short(action):
@@ -52,7 +89,7 @@ def _short(action):
     text = text.split(":")[0].strip()
     if len(text.split()) < 3:
         text = str(action).split(",")[0].strip()
-    return " ".join(text.split()[:6])
+    return _tidy(" ".join(text.split()[:7]))
 
 
 def _slide_data(data, name, *extra):
@@ -63,14 +100,16 @@ def cover(data, picks):
     d = _slide_data(data, "cover")
     stages = [s for s in data.stage_rows if s["name"] != "Overall" and s["gap"] is not None]
     best = max(stages, key=lambda s: s["gap"])
-    worst = min(stages, key=lambda s: s["gap"])
+    # The weakest stage is the lowest score, not the widest gap: a stage can be
+    # far behind rivals and still be the strongest thing the brand does.
+    weakest = min(stages, key=lambda s: (s.get("per_brand") or {}).get(data.focal, 1.0))
     n = d["n_focal"]
     noun = "ad" if n == 1 else "ads"
-    h1 = ("Our ad opens strong, then loses trust" if n == 1
-          else f"Our {noun} {'leads' if n == 1 else 'lead'} at {best['name']}, then {'loses' if n == 1 else 'lose'} at {worst['name']}")
+    h1 = f"Your {noun} {'opens' if n == 1 else 'open'} strong, then loses {weakest['name'].lower()}"
     if len(h1) > 55:
-        h1 = f"Strong {best['name']}, weak {worst['name']}"
-    lede = f"Fix {worst['name'].lower()} first with edits to live ads. Then test the next idea, once claims clear."
+        h1 = f"Strong {best['name']}, weak {weakest['name']}"
+    lede = (f"Fix {weakest['name'].lower()} first with edits to live ads. "
+            "Then test the next idea, once claims clear.")
     trio = d["trio"]
     trio_html = "\n".join(
         f'<div><p class="n">{esc(t["big"])}</p><p class="l">{esc(t["fact"])}</p></div>' for t in trio[:3]
@@ -118,7 +157,7 @@ def glance(data, picks):
             title = "The ask is weak"
         if not title and "stage:" in fact:
             stage = fact.split("stage:")[0].strip()
-            title = f"Our {stage} is the strength" if c["tone"] == "good" else f"The {stage} stage is weakest"
+            title = f"{stage} is the strength" if c["tone"] == "good" else f"{stage} trails rivals"
         if not title:
             title = "The numbers"
         rendered.append((c["big"], title, fact, c["link"], c["label"], c["tone"]))
@@ -189,6 +228,10 @@ Walk the pins in order. This is one ad from a small sample, not a category law.
 def choices(data, picks):
     import re
     cand = _slide_data(data, "choices")["candidates"]
+    # A buying moment earns a headline card only if an ad in the set actually
+    # uses it; untapped moments stay in the CEP annex as a table.
+    in_use = {m["moment"] for m in data.d.get("moments", [])
+              if any(float(v or 0) > 0 for v in (m.get("per_brand") or {}).values())}
 
     def option(c):
         m = re.search(r"'([^']+)'", c["fact"])
@@ -201,20 +244,35 @@ def choices(data, picks):
     filtered = []
     for c in cand:
         op = option(c)
+        if c["kind"] == "moment" and op not in in_use:
+            continue
+        if "Buying moment" in c["source"] and op not in in_use:
+            continue
+        if c["kind"] != "park" and STALE_SO_WHAT.search(op):
+            continue
         if c["kind"] == "focal_only" and op.lower() in ("unclear", "not visible", ""):
             continue
         if c["kind"] == "focal_only" and "Audience gender" in c["source"] and op.lower() not in ("men", "women"):
             continue
         filtered.append(c)
     picked, seen = [], set()
-    for c in filtered:
-        family = c["source"].split(" \u00b7 ")[0]
-        if family in seen or c["kind"] == "park":
-            continue
-        picked.append(c)
-        seen.add(family)
-        if len(picked) == 5:
+    order = {"white_space": 0, "own_asset": 1, "lever_gap": 2, "moment": 3, "focal_only": 4}
+
+    def take(candidate):
+        if candidate["source"] in seen:
+            return
+        picked.append(candidate)
+        seen.add(candidate["source"])
+
+    # With one brand ad, every parameter reads "only the brand uses it", so cap
+    # those at two and spend the rest of the slide on untapped plays.
+    for c in [x for x in filtered if x["kind"] == "focal_only"][:2]:
+        take(c)
+    for c in sorted([x for x in filtered if x["kind"] not in ("focal_only", "park")],
+                    key=lambda x: (0 if _so_what(x) else 1, order.get(x["kind"], 5))):
+        if len(picked) >= 5:
             break
+        take(c)
     if len(picked) < 4:
         extra = next((c for c in filtered if c.get("kind") == "moment" and c not in picked), None)
         if extra:
@@ -235,20 +293,20 @@ def choices(data, picks):
             move = "Brief one ad for this moment"
         elif kind == "own_asset":
             title = f"Make {op} a signature" if op and len(op) < 28 else "Make one asset a signature"
-            move = (c.get("so_what") or "Use it in every ad")[:70]
+            move = "Use it in every ad"
         elif kind == "lever_gap":
             principle = c["source"].split(" \u00b7 ")[-1]
             title = f"Add {principle}"
-            move = (c.get("so_what") or "Add the missing proof")[:70]
+            move = "Add the missing proof"
         elif kind == "focal_only":
             title = f"Own {op}" if op and len(op) < 24 else "Own the difference"
             move = "Make more of it"
         else:
             title = f"Own {op}" if op and len(op) < 24 else "Own an unmet need"
             if "Fast results" in c["fact"]:
-                move = "Make the 10-minute proof the headline"
+                move = "Make the fastest credible proof the headline"
             else:
-                move = (c.get("so_what") or "Test it in the next creative sprint").split(". ")[0][:70]
+                move = "Test it in the next creative sprint"
         cards.append((title, c["fact"], move, c["source"], kind == "park"))
     cards = cards[:6]
     cards_html = "\n".join(

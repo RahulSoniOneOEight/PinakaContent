@@ -24,6 +24,8 @@ from openpyxl.comments import Comment
 from openpyxl.drawing.image import Image as XLImage
 from openpyxl.styles import Alignment, Font, PatternFill
 
+IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
+
 S1_TABS = ["Read me", "Parameters", "Options", "How to assess", "Creatives",
            "Ad frames", "Matrix", "Scorecard", "Fix list", "Evidence", "Scores", "Codebook"]
 S2_TABS = ["Read me", "Actionables", "All insights", "Stage scores", "Landscape",
@@ -111,10 +113,14 @@ def attach_frames(matrix: dict, creatives_path: Path, run_dir: Path) -> None:
         return
     source = {c["id"]: c for c in json.loads(creatives_path.read_text(encoding="utf-8"))["creatives"]}
     for c in matrix["creatives"]:
+        # Frames named in the matrix are the author's choice; keep them.
+        if any(Path(f).is_file() for f in (c.get("frames") or [])):
+            continue
         rec = source.get(c["id"])
         if not rec:
             continue
         files = [f["file"] for f in rec.get("frames", [])] or rec.get("media", [])
+        files = [f for f in files if Path(str(f)).suffix.lower() in IMAGE_EXT]
         if c["id"] == "C2-3":
             files = files[1:5]  # skip the frame mislabelled as the opening
         resolved = []

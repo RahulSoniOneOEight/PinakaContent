@@ -43,3 +43,18 @@ def test_quality_score_blank_is_zero():
     engine = Engine(m)
     # Pick a Quality option with a blank codebook score; it must score 0, not None.
     assert engine.score("GET-06", "C0-1") in (0, 1, 2)
+
+
+def test_not_applicable_cells_are_not_scored_as_misses():
+    m = matrix()
+    # An ad with no copy has nothing to judge on a text check: the Matrix writes
+    # "n/a (no ad text)" and the cell must drop out of scores and counts.
+    for p in m["parameters"]:
+        if p["id"] == "GET-07":
+            p["labels"]["C0-1"] = "n/a (no ad text)"
+    engine = Engine(m)
+    assert engine.score("GET-07", "C0-1") is None
+    assert "C0-1" not in engine.coded("GET-07")
+    assert "C0-2" in engine.coded("GET-07")
+    # And the old convention keeps working.
+    assert engine.score("GET-07", "C0-2") is not None

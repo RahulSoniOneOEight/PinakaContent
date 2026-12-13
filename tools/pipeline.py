@@ -553,6 +553,22 @@ def v21(run):
         v21_flow.fill_sheet2(path("out2"), insights, actions)
     if not variable:
         v21_flow.update_stage_scores(path("out2"), matrix)
+    localize_config = config.get("localize") or {}
+    if isinstance(localize_config, str):
+        loc_path = Path(localize_config)
+        loc_path = loc_path if loc_path.is_absolute() else (run / loc_path)
+        localize_config = json.loads(loc_path.read_text(encoding="utf-8"))
+    if localize_config:
+        import v21_localize
+        evidence = None
+        if localize_config.get("evidence"):
+            ev = Path(localize_config["evidence"])
+            ev = ev if ev.is_absolute() else (run / ev)
+            evidence = json.loads(ev.read_text(encoding="utf-8"))
+        v21_localize.localize(path("out1"), path("out2"), matrix,
+                              brand_map=localize_config.get("brand_map") or {},
+                              evidence=evidence,
+                              overrides=localize_config.get("overrides") or {})
     cache_deliverables(path("out1"), path("out2"))
     memo = path("memo") if config.get("memo") else None
     if n_creatives > 12 or arbitrary:
