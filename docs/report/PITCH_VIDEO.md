@@ -69,7 +69,9 @@ window so the fixed close is never shortened.
 1. Meeting voice: plain, direct, “we” and “you”, contractions, one thought per
    slide. The written deck stays second-person; the spoken pitch uses the
    approved meeting voice.
-2. The client's name is never spoken. Say “your ads” and “your rivals”.
+2. Audio may use second person: “you”, “your”, “your creative”, “your ad”.
+   Never speak the client's name. Say “your ads” / “your rivals” when that is
+   the natural phrase.
 3. No filler before slide 4. Banned: “Good news first”, “But watch the end”,
    “Here's what stood out”, “Quick one”, “So”, “Clearly”, “Let's talk”.
 4. The bell strikes at 0.44 s; nothing is spoken until 1.45 s.

@@ -125,6 +125,8 @@ GAP_SHORT = {
 EXPECTED_QR = "https://calendly.com/rs-pinakaintelligence/30min"
 FILLER = ["Good news first", "But watch the end", "Here's what stood out",
           "That part's working", "Quick one", "Clearly", "Let's talk"]
+# Audio may use second person ("you", "your", "your creative/ad"). The client's
+# name is never spoken; qc_script enforces that on every line.
 
 ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
         "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",

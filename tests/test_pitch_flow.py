@@ -69,6 +69,12 @@ def test_fixed_script_accepts_the_meeting_voice():
     assert any("meeting voice" in warning for warning in qc["warnings"])
 
 
+def test_script_qc_allows_second_person_creative_language():
+    lines = pitch_flow.derive_script(fixture_data())["lines"]
+    lines["b1b"] = "Your creative sits beside your rivals'."
+    assert pitch_flow.qc_script(lines, fixture_data())["issues"] == []
+
+
 def test_script_qc_rejects_filler_and_digits():
     lines = pitch_flow.derive_script(fixture_data())["lines"]
     lines["b1b"] = "But watch the end: you lose the sale."

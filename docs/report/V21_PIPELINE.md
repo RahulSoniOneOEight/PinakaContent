@@ -149,8 +149,9 @@ pitch/script_meta.json
 
 The default voices are Kokoro `hm_omega:0.7+hm_psi:0.3` (Indian male blend) and
 `hf_alpha` (Indian female). The spoken pitch uses the approved meeting voice
-(“we” and “you”); the written deck remains second-person and never says
-“our”, “we” or “us”.
+(“we” and “you”); audio may say “you”, “your”, “your creative” or “your ad”, but
+it never speaks the client's name. The written deck remains second-person and
+never says “our”, “we” or “us”.
 
 Pitch QC checks the 55–72-word script, per-line limits, b3's word budget, four b4
 phrases, exactly two “Pinaka Studio” mentions, no client name (case-insensitive,
