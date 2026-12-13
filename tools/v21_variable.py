@@ -19,7 +19,7 @@ from openpyxl.styles import Font
 from openpyxl.cell.cell import MergedCell
 
 from v21_flow import _fill_matrix, _matrix_layout
-from v21_rules import Engine, PARAMS
+from v21_rules import Engine, PARAMS, sample_confidence
 
 SCORECARD_CREATIVE_FIRST = 3   # column C
 MATRIX_FIRST = 6               # column F
@@ -273,7 +273,7 @@ def _readme(path, matrix, sheet=1):
         f"{', '.join(brands[1:]) or 'no rival brand'}. India, Meta and YouTube/Google, Dec 2026"
     )
     ws.cell(6, 2).value = (
-        f"Confidence: {nr} rival ads from {len(brands) - 1} brands. "
+        f"Confidence: {sample_confidence(n, nr)} — {nr} rival ads from {len(brands) - 1} brands. "
         "Scores describe how ads are built, not sales."
     )
     wb.save(path)

@@ -16,6 +16,7 @@ import yaml
 
 import deck_flow as base
 from deck_flow import DeckData, pct, pts, of, esc, js, short_brand, title_ok
+from v21_rules import sample_confidence
 
 SCRIPT = base.SCRIPTS
 TEMPLATE = base.TEMPLATE
@@ -123,7 +124,7 @@ def cover(data, picks):
 <div class="txt">
 <h1>{esc(h1)}</h1>
 <p class="lede">{esc(lede)}</p>
-<p class="chip">{esc(d['confidence'])} confidence · {d['n_rival']} rival ads</p>
+<p class="chip">Confidence: {esc(d['confidence'])} · {d['n_rival']} rival ads</p>
 <div class="trio">
 {trio_html}
 </div>
@@ -435,7 +436,7 @@ def method(data, picks):
 <tr><td class="k">Rival ads</td><td>{len(data.rids)}</td></tr>
 <tr><td class="k">Parameters</td><td>69 v2.1 parameters</td></tr>
 <tr><td class="k">Evidence</td><td>Frame and link per ad; workbook notes per parameter</td></tr>
-<tr><td class="k">Confidence</td><td>{"Low ? fewer than 3 rival ads" if len(data.rids) < 3 else "Medium ? small sample"}</td></tr>
+<tr><td class="k">Confidence</td><td>{esc(sample_confidence(len(data.creatives), len(data.rids)))} — {len(data.rids)} rival ads ({len(data.creatives)} ads in all)</td></tr>
 </tbody></table>
 
 <div class="band"><p><b>Read:</b> this is direction from a small sample, not a market rule. The full benchmark needs more creatives per brand.</p></div>

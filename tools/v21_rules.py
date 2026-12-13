@@ -40,6 +40,16 @@ AUTHORITY = {"Dermat / expert", "Celebrity", "Award / ranking", "Press / TV",
              "Tested / certified", "Star rating", "Review count", "Customer quote", "User count"}
 
 
+def sample_confidence(n_creatives, n_rivals):
+    """Two-level sample label: a normal 3-ad pilot is a reading, not a weak result.
+
+    Directional = fewer than 3 rival ads, or fewer than 6 creatives in all.
+    Established = 3+ rivals and 6+ creatives. The word describes the sample,
+    never the quality of the finding.
+    """
+    return "Directional" if (n_rivals < 3 or n_creatives < 6) else "Established"
+
+
 def split(value):
     return [x.strip() for x in str(value or "").split(" + ") if x.strip()]
 

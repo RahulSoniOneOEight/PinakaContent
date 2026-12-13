@@ -26,6 +26,8 @@ from pathlib import Path
 
 import yaml
 
+from v21_rules import sample_confidence
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "tools" / "creative_deck"
 SCRIPTS = SKILL / "scripts"
@@ -264,7 +266,7 @@ def cover(data: DeckData, picks):
     brand = data.focal
     n_rival = data.m["n_rival"]
     exact = data.m["rival_exact"]
-    confidence = "High" if exact >= 6 else "Medium" if exact >= 3 else "Low"
+    confidence = sample_confidence(data.m["n_focal"] + n_rival, n_rival)
     stop = data.stages["Stop"]
     act = data.stages["Act"]
     buy_flag = data.flag("No place to buy shown") or {}
@@ -735,7 +737,7 @@ def rivals(data: DeckData, picks):
     f = frontmatter(
         "annex", eyebrow="Annex 2 · Patterns vs rivals",
         title="Rivals show a route to buy; we do not",
-        foot=f"Moderate confidence: {info['confidence_note']}. Source: Sheet 1 › Scorecard C; Sheet 2 › Landscape, Persuasion levers, Brand vs sales mix.",
+        foot=f"Sample: {info['confidence_note']}. Source: Sheet 1 › Scorecard C; Sheet 2 › Landscape, Persuasion levers, Brand vs sales mix.",
     )
     body = f"""<div class="row grow">
 {chr(10).join(card_html)}

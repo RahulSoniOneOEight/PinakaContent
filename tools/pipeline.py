@@ -569,6 +569,8 @@ def v21(run):
                               brand_map=localize_config.get("brand_map") or {},
                               evidence=evidence,
                               overrides=localize_config.get("overrides") or {})
+    import v21_sheet_tabs
+    v21_sheet_tabs.finish(path("out1"), path("out2"), matrix)
     cache_deliverables(path("out1"), path("out2"))
     memo = path("memo") if config.get("memo") else None
     if n_creatives > 12 or arbitrary:

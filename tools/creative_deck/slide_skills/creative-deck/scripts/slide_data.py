@@ -17,6 +17,11 @@ GATES = ["Stop", "Get", "Trust", "Remember", "Act", "Fit"]
 SHORT = {"Remember": "Rem"}
 
 
+def sample_confidence(n_creatives, n_rivals):
+    """Canonical rule lives in tools/v21_rules.py: a 3-ad pilot is Directional."""
+    return "Directional" if (n_rivals < 3 or n_creatives < 6) else "Established"
+
+
 def pct(v):
     return "–" if v is None else f"{round(v * 100)}%"
 
@@ -86,7 +91,7 @@ class Deck:
         g = self.glance()
         return {"client": self.focal, "n_focal": self.m["n_focal"], "n_rival": self.m["n_rival"],
                 "rival_exact": self.m["rival_exact"],
-                "confidence": "High" if self.m["rival_exact"] >= 6 else "Medium" if self.m["rival_exact"] >= 3 else "Low",
+                "confidence": sample_confidence(self.m["n_focal"] + self.m["n_rival"], self.m["n_rival"]),
                 "trio": [c for c in g["cards"] if c["tone"] == "good"][:1] + [c for c in g["cards"] if c["tone"] == "bad"][:2],
                 "hero_image_candidates": [c for c in self.fids if self.img(c)],
                 "decisions_slide": "roadmap"}
