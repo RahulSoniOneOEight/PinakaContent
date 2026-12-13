@@ -11,6 +11,9 @@ A 30-second video that sells the client's creative-benchmark pack. It shows the
 deck's real slides with a voiceover, then ends on a fixed QR screen for booking a
 call. The client's name is never spoken.
 
+For the session-derived do/don't checklist, exact line templates and failure
+modes, see [`PITCH_SCRIPT_RULES.md`](PITCH_SCRIPT_RULES.md).
+
 The video is a **separate flow**, not a third workbook. It reads the same deck
 that the `deck` stage produces. It does not re-analyse the ads or invent a second
 set of numbers.
