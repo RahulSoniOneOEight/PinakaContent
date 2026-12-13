@@ -222,7 +222,7 @@ window.renderAll = function (T) {
   if (T < 10.1) {
     show('glance');
     if (window.PAGE_OPTIONS && window.PAGE_OPTIONS.glanceMode === 'wide') {
-      cam('glance', ...WIDE);
+      cam('glance', 1 + 0.02 * easeInOut(seg(T, 6.3, 10.0)), 960, 540);
     } else if (T < 7.55) cam('glance', ...WIDE);
     else if (T < 8.45) camLerp('glance', WIDE, [1.22, 960, 320], easeInOut(seg(T, 7.55, 8.35)));
     else if (T < 9.0) cam('glance', 1.22, 960, 320);
@@ -233,7 +233,7 @@ window.renderAll = function (T) {
   if (T < 14.7) {
     show('ad');
     if (window.PAGE_OPTIONS && window.PAGE_OPTIONS.adMode === 'wide') {
-      cam('ad', ...WIDE);
+      cam('ad', 1 + 0.025 * easeInOut(seg(T, 10.1, 14.6)), 960, 540);
       return;
     }
     const AD = [1.34, 430, 430], NOTES = [1.24, 1400, 455];
