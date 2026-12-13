@@ -114,7 +114,9 @@ Excel having cached values.
 ## Pitch stage: 30-second video
 
 The pitch video is a **separate flow on the same deck**, not part of the Excel
-build. It uses the 16 rendered slide PNGs and the approved 30-second template:
+build. It uses the 16 rendered slide PNGs and the approved 30-second template.
+For the exact script do/don'ts, approved line shapes and failure modes, see
+[`PITCH_SCRIPT_RULES.md`](PITCH_SCRIPT_RULES.md).
 
 - logo intro + temple bell, then the deck cover;
 - at-a-glance, annotated ad, choices, fix/test grid, roadmap;
