@@ -10,13 +10,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 import pitch_flow  # noqa: E402
 
 
-def fixture_data():
+def fixture_data(focal="Brand"):
     return {
-        "meta": {"focal": "Brand", "focal_ids": ["A-1", "A-2", "A-3"]},
+        "meta": {"focal": focal, "focal_ids": ["A-1", "A-2", "A-3"]},
         "stages": [
-            {"name": "Stop", "per_brand": {"Brand": 0.9}, "rivals": 0.7},
-            {"name": "Act", "per_brand": {"Brand": 0.4}, "rivals": 0.8},
-            {"name": "Overall", "per_brand": {"Brand": 0.7}, "rivals": 0.7},
+            {"name": "Stop", "per_brand": {focal: 0.9}, "rivals": 0.7},
+            {"name": "Act", "per_brand": {focal: 0.4}, "rivals": 0.8},
+            {"name": "Overall", "per_brand": {focal: 0.7}, "rivals": 0.7},
         ],
         "flags": [
             {"flag": "No hard trust signal",
@@ -106,6 +106,32 @@ def test_script_qc_rejects_lowercase_client_name():
     assert any("client's name" in issue for issue in issues)
 
 
+def test_script_qc_rejects_lowercase_real_brand():
+    data = fixture_data("Foxtale")
+    lines = pitch_flow.derive_script(data)["lines"]
+    lines["b1b"] = "foxtale looked at its ads beside its rivals'."
+    issues = pitch_flow.qc_script(lines, data)["issues"]
+    assert any("client's name" in issue for issue in issues)
+
+
+def test_script_qc_allows_generic_stage_word():
+    data = fixture_data("Brand")
+    data["stages"] = [
+        {"name": "Stop", "per_brand": {"Brand": 0.9}, "rivals": 0.7},
+        {"name": "Remember", "per_brand": {"Brand": 0.4}, "rivals": 0.8},
+    ]
+    lines = pitch_flow.derive_script(data)["lines"]
+    assert "the brand" in lines["b3"]
+    assert pitch_flow.qc_script(lines, data)["issues"] == []
+
+
+def test_script_qc_rejects_million_count():
+    lines = pitch_flow.derive_script(fixture_data())["lines"]
+    lines["b5"] = "We checked every creative on sixty-nine million parameters."
+    issues = pitch_flow.qc_script(lines, fixture_data())["issues"]
+    assert any("codebook count" in issue for issue in issues)
+
+
 def test_script_qc_rejects_capitalized_name_in_b3():
     lines = pitch_flow.derive_script(fixture_data())["lines"]
     lines["b3"] = "You lose people at Brand: nowhere to buy, nothing to trust."
@@ -143,6 +169,9 @@ def test_existing_script_is_reused_and_not_overwritten(tmp_path):
     (project / "script.json").write_text(
         json.dumps({"_note": "keep this", "lines": custom}, ensure_ascii=False),
         encoding="utf-8")
+    (project / "script_meta.json").write_text(
+        json.dumps({"deck_fingerprint": pitch_flow.deck_fingerprint(data),
+                    "source": "approved"}), encoding="utf-8")
     result = pitch_flow.build(deck.parent, deck=deck, out=project, plan_only=True)
     assert Path(result["script_source"]).resolve() == (project / "script.json").resolve()
     kept = json.loads((project / "script.json").read_text(encoding="utf-8"))
@@ -151,6 +180,77 @@ def test_existing_script_is_reused_and_not_overwritten(tmp_path):
     pitch_flow.build(deck.parent, deck=deck, out=project, plan_only=True, rederive=True)
     replaced = json.loads((project / "script.json").read_text(encoding="utf-8"))
     assert replaced["lines"]["b1b"] == "We looked at your ads beside your rivals'."
+
+
+def test_changed_deck_requires_script_review(tmp_path):
+    deck, data, _ = make_deck(tmp_path)
+    project = tmp_path / "pitch"
+    project.mkdir()
+    custom = pitch_flow.derive_script(data)["lines"]
+    custom["b1b"] = "Your ads sit beside your rivals'."
+    (project / "script.json").write_text(
+        json.dumps({"lines": custom}, ensure_ascii=False), encoding="utf-8")
+    (project / "script_meta.json").write_text(
+        json.dumps({"deck_fingerprint": pitch_flow.deck_fingerprint(data),
+                    "source": "approved"}), encoding="utf-8")
+    changed = json.loads((deck / "deck-data.json").read_text(encoding="utf-8"))
+    changed["stages"][0]["per_brand"]["Brand"] = 0.1
+    (deck / "deck-data.json").write_text(json.dumps(changed), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="differs from the current deck"):
+        pitch_flow.build(deck.parent, deck=deck, out=project, plan_only=True)
+
+
+def test_missing_deck_marks_failed_and_invalidates(tmp_path):
+    project = tmp_path / "pitch"
+    project.mkdir()
+    (project / "pitch_qc.json").write_text("{}", encoding="utf-8")
+    (project / "Pinaka Studio pitch 30s - Indian male voice.mp4").write_bytes(b"old")
+    with pytest.raises(RuntimeError):
+        pitch_flow.build(tmp_path, deck=tmp_path / "missing", out=project)
+    assert not (project / "pitch_qc.json").exists()
+    assert (project / "stale" / "Pinaka Studio pitch 30s - Indian male voice.mp4").is_file()
+    status = json.loads((project / "pitch_status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "failed"
+
+
+def test_plan_only_failure_marks_planning(tmp_path):
+    project = tmp_path / "pitch"
+    project.mkdir()
+    (project / "pitch_qc.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        pitch_flow.build(tmp_path, deck=tmp_path / "missing", out=project, plan_only=True)
+    status = json.loads((project / "pitch_status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "planning"
+    assert status["mode"] == "plan"
+    assert "error" in status
+
+
+def test_plan_only_marks_planning_and_keeps_qc(tmp_path):
+    deck, _, _ = make_deck(tmp_path)
+    project = tmp_path / "pitch"
+    project.mkdir()
+    old_qc = '{"issues": []}'
+    (project / "pitch_qc.json").write_text(old_qc, encoding="utf-8")
+    (project / "pitch_status.json").write_text('{"state": "complete"}', encoding="utf-8")
+    pitch_flow.build(deck.parent, deck=deck, out=project, plan_only=True)
+    assert (project / "pitch_qc.json").read_text(encoding="utf-8") == old_qc
+    status = json.loads((project / "pitch_status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "planning"
+    assert status["mode"] == "plan"
+
+
+def test_no_film_writes_plan_not_qc(tmp_path):
+    deck, _, _ = make_deck(tmp_path)
+    project = tmp_path / "pitch"
+    project.mkdir()
+    old_qc = '{"issues": []}'
+    (project / "pitch_qc.json").write_text(old_qc, encoding="utf-8")
+    pitch_flow.build(deck.parent, deck=deck, out=project, film=False, voices=[])
+    assert (project / "pitch_qc.json").read_text(encoding="utf-8") == old_qc
+    assert (project / "pitch_plan.json").is_file()
+    status = json.loads((project / "pitch_status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "planning"
+    assert status["mode"] == "stills"
 
 
 def test_build_resolves_relative_paths(tmp_path, monkeypatch):
@@ -187,6 +287,9 @@ def test_failed_build_invalidates_qc_and_writes_failed_status(tmp_path):
     lines["b5"] = "We checked every creative on ninety-nine parameters."
     (project / "script.json").write_text(
         json.dumps({"lines": lines}, ensure_ascii=False), encoding="utf-8")
+    (project / "script_meta.json").write_text(
+        json.dumps({"deck_fingerprint": pitch_flow.deck_fingerprint(data),
+                    "source": "approved"}), encoding="utf-8")
     with pytest.raises(RuntimeError):
         pitch_flow.build(deck.parent, deck=deck, out=project)
     assert not (project / "pitch_qc.json").exists()

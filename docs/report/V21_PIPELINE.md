@@ -124,9 +124,12 @@ build. It uses the 16 rendered slide PNGs and the approved 30-second template:
 The script is derived from `deck-data.json`: the strongest stage becomes b2, the
 weakest stage plus the two most common focal red flags becomes b3 (fitted to its
 13-word limit), and the codebook count becomes b5. `b1a`, `b1b`, `b4` and `b6`
-are fixed. If `pitch/script.json` exists it is reused, so human edits are not
-overwritten; `--rederive` or `"rederive": true` replaces it with a fresh derived
-script, and `--script path` uses an explicit approved file.
+are fixed. If `pitch/script.json` exists it is reused only when
+`pitch/script_meta.json` matches the current deck fingerprint, so human edits are
+not overwritten but stale b2/b3 claims are not silently approved. `--rederive`
+or `"rederive": true` replaces it with a fresh derived script, and
+`--script path` uses an explicit approved file. A changed deck stops the run and
+asks for one of those two.
 
 ```bash
 python tools/pipeline.py <run> pitch
@@ -140,6 +143,8 @@ pitch/Pinaka Studio pitch 30s - Indian female voice.mp4
 pitch/thumbnail-1920.jpg
 pitch/thumbnail-1280.jpg
 pitch/pitch_qc.json
+pitch/pitch_status.json
+pitch/script_meta.json
 ```
 
 The default voices are Kokoro `hm_omega:0.7+hm_psi:0.3` (Indian male blend) and
@@ -148,15 +153,22 @@ The default voices are Kokoro `hm_omega:0.7+hm_psi:0.3` (Indian male blend) and
 “our”, “we” or “us”.
 
 Pitch QC checks the 55–72-word script, per-line limits, b3's word budget, four b4
-phrases, exactly two “Pinaka Studio” mentions, no client name, b5's codebook
-count, no digits, no filler before slide 4, each line inside its slot, voice
-ending by 29.0 s, exactly 30.0 s of video, H.264 1920 × 1080 at 30/1 fps, AAC
-48 kHz stereo, a 1920 × 1080 attached cover, both thumbnails, QR decoded from the
-final MP4 at 29.5 s against the exact Calendly URL, and no page errors. A rerun
-moves prior MP4s and thumbnails to `pitch/stale/`, removes the old QC and writes
-`pitch_status.json`, so a failed run cannot leave a clean report beside partial
-new files. The picture uses the deck's finished slides; the camera moves to the
-annotated notes at the `pins` cue, rather than inventing new pins.
+phrases, exactly two “Pinaka Studio” mentions, no client name (case-insensitive,
+with a narrow exception for generic stage words), b5's complete “on `<count>`
+parameters” phrase against the codebook size, no digits, no filler before slide
+4, each line inside its slot, voice ending by 29.0 s, exactly 30.0 s of video,
+H.264 1920 × 1080 at 30/1 fps, AAC 48 kHz stereo, a 1920 × 1080 attached cover,
+both thumbnails, QR decoded from the final MP4 at 29.5 s against the exact
+Calendly URL, and no page errors.
+
+A full rerun starts by moving prior MP4s and thumbnails to `pitch/stale/`,
+removing the old QC and writing `pitch_status.json`; a missing slide, malformed
+script or changed-deck preflight failure marks the run `failed`, so it cannot
+leave a clean report beside partial new files. `--plan-only` and `--no-film`
+mark the project `planning`, keep the prior delivery QC, and `--no-film` writes
+`pitch_plan.json` instead of a QC. `pitch_qc.json` records the deck fingerprint.
+The picture uses the deck's finished slides; the camera moves to the annotated
+notes at the `pins` cue, rather than inventing new pins.
 
 Config (optional; `enabled` only controls whether a `v21` run also runs the
 pitch stage):

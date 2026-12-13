@@ -9,7 +9,10 @@ count. The picture is the deck's rendered PNGs, not a second HTML build.
   python tools/pitch_flow.py runs/<run> --voice male    # one configured voice
   python tools/pitch_flow.py runs/<run> --rederive      # replace pitch/script.json
 
-An existing ``pitch/script.json`` is reused, so human edits survive a rerun.
+An existing ``pitch/script.json`` is reused only for the deck fingerprint it was
+approved for; a changed deck requires ``--script`` or ``--rederive``. Plan-only
+and no-film runs mark ``pitch_status.json`` as planning and never replace the
+delivery QC.
 
 
 The fixed shape is the supplied 30-second template: logo intro + temple bell,
@@ -19,6 +22,7 @@ offer, QR end card. Only the script lines and the slides change per client.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -73,6 +77,17 @@ STAGE_WEAK = {
     "Stop": "the opening", "Get": "the message", "Trust": "the proof",
     "Remember": "the brand", "Act": "the end", "Fit": "the placement",
 }
+GENERIC_BRAND_WORDS = {
+    "brand", "brands", "message", "messages", "proof", "proofs",
+    "opening", "openings", "end", "placement", "placements",
+    "buying step", "buying steps", "brand cue", "brand cues",
+    "proof point", "proof points",
+}
+STAGE_PHRASES = [
+    "the brand", "brand cues", "the message", "messages", "the proof",
+    "proof points", "the opening", "openings", "the end", "buying steps",
+    "the placement", "placements",
+]
 GAP_PHRASES = {
     "No place to buy shown": "nowhere to buy",
     "No hard trust signal": "nothing to trust",
@@ -134,6 +149,35 @@ def number_words(n: int) -> str:
 
 def word_count(lines: dict) -> int:
     return sum(len(str(text).replace("—", " ").split()) for text in lines.values())
+
+
+def deck_fingerprint(data: dict) -> str:
+    """Fingerprint only the fields that drive b2, b3 and b5."""
+    payload = {
+        "focal": data["meta"]["focal"],
+        "stages": [{"name": s.get("name"), "per_brand": s.get("per_brand"),
+                    "rivals": s.get("rivals")} for s in data.get("stages", [])],
+        "flags": [{"flag": f.get("flag"), "per_creative": f.get("per_creative")}
+                  for f in data.get("flags", [])],
+        "parameters": len(data.get("matrix") or data.get("parameters")
+                          or data.get("params") or []),
+    }
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:16]
+
+
+def script_payload(lines: dict) -> str:
+    return json.dumps(
+        {"_note": "One line per beat. Edit the words, keep the ids. "
+                  "b4: big calls, fix, test, when.", "lines": lines},
+        ensure_ascii=False, indent=1) + "\n"
+
+
+def write_script_meta(project: Path, fingerprint: str, source: str) -> None:
+    payload = {"deck_fingerprint": fingerprint, "source": source,
+               "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    (project / "script_meta.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def stage_rows(data: dict) -> list[dict]:
@@ -263,15 +307,21 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
         # check the other lines so a brand literally called "Brand" is not a
         # false positive, while a spoken client name anywhere else is caught.
         focal = str(data["meta"]["focal"])
-        spoken = " ".join(str(lines.get(key, "")) for key in ("b1a", "b1b", "b4", "b5", "b6"))
-        stages = " ".join(str(lines.get(key, "")) for key in ("b2", "b3"))
-        if (re.search(rf"\b{re.escape(focal)}\b", spoken, flags=re.IGNORECASE)
-                or re.search(rf"\b{re.escape(focal)}\b", stages)):
+        name_text = text
+        if focal.lower() in GENERIC_BRAND_WORDS:
+            for phrase in STAGE_PHRASES:
+                name_text = re.sub(rf"\b{re.escape(phrase)}\b", " ", name_text,
+                                   flags=re.IGNORECASE)
+        if re.search(rf"\b{re.escape(focal)}\b", name_text, flags=re.IGNORECASE):
             issues.append("the client's name must never be spoken")
         parameters = len(data.get("matrix") or data.get("parameters") or data.get("params") or [])
         if parameters:
             expected = number_words(parameters)
-            if expected not in lines.get("b5", "").lower():
+            match = re.search(r"\bon\s+(.+?)\s+parameters\b", lines.get("b5", ""),
+                              flags=re.IGNORECASE)
+            if not match:
+                issues.append("b5 must say 'on <count> parameters'")
+            elif match.group(1).strip().lower() != expected:
                 issues.append(f"b5 must state the codebook count ({expected})")
         else:
             warnings.append("deck data has no codebook count; b5 count check skipped")
@@ -310,7 +360,7 @@ def load_script(path: Path) -> dict:
 
 def write_project(project: Path, data: dict, slides: dict, lines: dict,
                   qr: Path | None = None, write_script: bool = True,
-                  script_source: str = "derived") -> dict:
+                  script_source: str = "derived", fingerprint: str = "") -> dict:
     project = Path(project)
     (project / "assets").mkdir(parents=True, exist_ok=True)
     (project / "slides").mkdir(parents=True, exist_ok=True)
@@ -326,16 +376,14 @@ def write_project(project: Path, data: dict, slides: dict, lines: dict,
         shutil.copy2(src, project / "slides" / f"{sid}.png")
 
     if write_script:
-        (project / "script.json").write_text(
-            json.dumps({"_note": "One line per beat. Edit the words, keep the ids. "
-                                 "b4: big calls, fix, test, when.", "lines": lines},
-                       ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (project / "script.json").write_text(script_payload(lines), encoding="utf-8")
     (project / "timeline.json").write_text(
         json.dumps(TIMELINE, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     report = {
         "lines": lines,
         "script_source": script_source,
+        "deck_fingerprint": fingerprint,
         "words": {key: len(value.split()) for key, value in lines.items()},
         "total_words": word_count(lines),
         "qc": qc_script(lines, data),
@@ -556,25 +604,47 @@ def build(run: Path, deck: Path | None = None, out: Path | None = None,
     deck = Path(deck).resolve() if deck else run / "deck"
     project = Path(out).resolve() if out else run / "pitch"
     script = Path(script).resolve() if script else None
-    data, slides = load_deck(deck)
-    existing = project / "script.json"
-    if script:
-        lines = load_script(script)
-        source = str(script)
-        write_script = True
-    elif existing.is_file() and not rederive:
-        lines = load_script(existing)
-        source = str(existing)
-        write_script = False
-    else:
-        lines = derive_script(data)["lines"]
-        source = "derived"
-        write_script = True
-    if film and not plan_only:
+    delivery = film and not plan_only
+    if delivery:
         _begin_run(project)
     try:
+        data, slides = load_deck(deck)
+        fingerprint = deck_fingerprint(data)
+        existing = project / "script.json"
+        meta_path = project / "script_meta.json"
+        recorded = {}
+        if meta_path.is_file():
+            try:
+                recorded = json.loads(meta_path.read_text(encoding="utf-8"))
+            except ValueError:
+                recorded = {}
+        fresh = None
+        if script:
+            lines = load_script(script)
+            source = str(script)
+            write_script = True
+        elif existing.is_file() and not rederive:
+            lines = load_script(existing)
+            if recorded.get("deck_fingerprint") == fingerprint:
+                source = str(existing)
+                write_script = False
+            else:
+                fresh = derive_script(data)["lines"]
+                if lines == fresh:
+                    source = str(existing)
+                    write_script = False
+                else:
+                    raise RuntimeError(
+                        "pitch/script.json differs from the current deck; "
+                        "pass --script to approve it or --rederive to replace it")
+        else:
+            lines = derive_script(data)["lines"]
+            source = "derived"
+            write_script = True
         report = write_project(project, data, slides, lines,
-                               write_script=write_script, script_source=source)
+                               write_script=write_script, script_source=source,
+                               fingerprint=fingerprint)
+        write_script_meta(project, fingerprint, source)
         if report["qc"]["issues"]:
             raise RuntimeError("pitch script invalid: " + "; ".join(report["qc"]["issues"]))
         for warning in report["qc"]["warnings"]:
@@ -582,17 +652,19 @@ def build(run: Path, deck: Path | None = None, out: Path | None = None,
         print(f"pitch plan: {report['total_words']} words · {len(slides)} slides · "
               f"{project} · script: {source}")
         if plan_only:
+            _status(project, "planning", mode="plan")
             return {"project": str(project), "script": report, "plan_only": True,
-                    "script_source": source}
+                    "script_source": source, "deck_fingerprint": fingerprint}
 
-        voices = voices or DEFAULT_VOICES
-        results = []
+        if voices is None:
+            voices = DEFAULT_VOICES
+        results, still_results = [], []
         for voice in voices:
             name = voice["name"]
             print(f"pitch voice: {voice.get('label', name)}")
             _run(SCRIPTS / "tts.py", project, "--voice", voice["voice"], "--name", name)
             _run(SCRIPTS / "cues.py", project, "--voice", name)
-            stills = "1,3.2,5,7.5,11,12.5,15.5,17.5,19.5,21,23,25.5,29.5"
+            stills = "1,3.2,5,7.5,11,12.5,13.2,15.5,17.5,19.5,21,23,25.5,29.5"
             still_out = _run(SCRIPTS / "film.py", project, "--voice", name, "--stills", stills)
             page_errors = []
             try:
@@ -601,6 +673,7 @@ def build(run: Path, deck: Path | None = None, out: Path | None = None,
                 page_errors = ["could not read film stills report"]
             if page_errors:
                 raise RuntimeError(f"pitch page errors: {page_errors[:3]}")
+            still_results.append({"name": name, "page_errors": page_errors})
             if film:
                 _run(SCRIPTS / "film.py", project, "--voice", name)
                 out_name = f"Pinaka Studio pitch 30s - {voice.get('label', name)}.mp4"
@@ -614,21 +687,32 @@ def build(run: Path, deck: Path | None = None, out: Path | None = None,
                         print("ISSUE", issue)
                 else:
                     print(f"pitch ready: {output.name} · {result['duration']}s · QR ok")
-        thumb_issues = _thumbnail_qc(project) if film else []
+        if not film:
+            plan = {"project": str(project), "script": report,
+                    "deck_fingerprint": fingerprint, "stills": still_results,
+                    "issues": [], "plan_only": False}
+            (project / "pitch_plan.json").write_text(
+                json.dumps(plan, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            _status(project, "planning", mode="stills")
+            return plan
+        thumb_issues = _thumbnail_qc(project)
         for issue in thumb_issues:
             print("ISSUE", issue)
-        qc = {"project": str(project), "script_source": source, "script": report,
+        qc = {"project": str(project), "script_source": source,
+              "deck_fingerprint": fingerprint, "script": report,
               "voices": results,
               "issues": [issue for result in results for issue in result["issues"]] + thumb_issues}
         (project / "pitch_qc.json").write_text(
             json.dumps(qc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        if film and not plan_only:
-            _status(project, "complete" if not qc["issues"] else "issues",
-                    voices=len(results), issues=qc["issues"])
+        _status(project, "complete" if not qc["issues"] else "issues",
+                voices=len(results), issues=qc["issues"])
         return qc
     except Exception as exc:
-        if film and not plan_only:
+        if delivery:
             _status(project, "failed", error=str(exc))
+        elif project.exists():
+            _status(project, "planning", mode="plan" if plan_only else "stills",
+                    error=str(exc))
         raise
 
 

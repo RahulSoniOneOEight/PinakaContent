@@ -77,8 +77,9 @@ window so the fixed close is never shortened.
 6. 55–72 words. Per-line limits: b1b ≤ 9, b2 ≤ 8, b3 ≤ 13, b4 ≤ 15, b5 ≤ 8.
    b3 is fitted to its 13-word limit; long flag phrases fall back to short forms.
 7. b4 is exactly four comma phrases, in order: slide 4, fix, test, when.
-8. Every spoken claim is on screen at that moment; never invent a number. b5's
-   number must match the codebook size in `deck-data.json`.
+8. Every spoken claim is on screen at that moment; never invent a number. b5
+   must say “on `<count>` parameters”, and the whole count phrase must match the
+   codebook size (e.g. “sixty-nine”, not “sixty-nine million”).
 9. Say “creative”, not “ad”, in b5. Write numbers in words. Write “A-B test”.
 10. Showing a client's ads and scores to anyone else needs the client's consent.
 
@@ -121,6 +122,7 @@ bell, end card, timeline and mix follow the supplied template.
 ```text
 pitch/
   script.json                 # editable script
+  script_meta.json            # deck fingerprint that the script was approved for
   timeline.json               # fixed starts and slots
   script_report.json          # derived placeholders + script QC
   video.html                  # the deterministic page
@@ -136,7 +138,8 @@ pitch/
   Pinaka Studio pitch 30s - Indian male voice.mp4
   Pinaka Studio pitch 30s - Indian female voice.mp4
   pitch_qc.json
-  pitch_status.json            # running / complete / issues / failed
+  pitch_status.json            # running / planning / complete / issues / failed
+  pitch_plan.json              # plan/no-film run, never delivery QC
   stale/                       # prior deliverables moved aside on a rerun
 ```
 
@@ -159,21 +162,27 @@ python tools/pitch_flow.py runs/<run> --voice female
 python tools/pitch_flow.py runs/<run> --rederive
 ```
 
-If `pitch/script.json` already exists, it is reused on the next run. Edit that
-file and rerun without `--rederive`; the edit is preserved. A new deck can also
-pass `--script path/to/approved.json`.
+If `pitch/script.json` already exists, it is reused only when
+`script_meta.json` records the current deck fingerprint. Edit the script and
+rerun; the edit is preserved. If the deck's stages, flags or parameter count
+change, the run stops and asks for `--script path/to/approved.json` (human
+approval) or `--rederive` (replace with a fresh derived script). A legacy script
+with no fingerprint is adopted only if it is identical to the fresh derived
+script.
+
+`--plan-only` and `--no-film` write planning artifacts but never replace the
+delivery QC; they mark `pitch_status.json` as `planning`. A full rerun moves
+prior MP4s and thumbnails to `pitch/stale/`, removes the old `pitch_qc.json`, and
+writes `running` → `complete`/`issues`/`failed`. A preflight failure (missing
+slide, malformed script, changed deck) also marks the project failed and moves
+the prior delivery aside.
 
 First use downloads the Kokoro model (about 120 MB) and installs `kokoro-onnx`
 and `soundfile`. A full run takes about 3 minutes per voice.
 
-A rerun moves prior MP4s and thumbnails to `pitch/stale/`, removes the old
-`pitch_qc.json`, and writes `pitch_status.json` (`running`, `complete`, `issues`
-or `failed`). A failed rerun cannot leave a clean QC report beside partial new
-files.
-
 ## QC
 
-`pitch_qc.json` records, per voice:
+`pitch_qc.json` records the deck fingerprint and, per voice:
 
 - 30.000 s; H.264 1920 × 1080 at 30/1 fps; AAC 48 kHz stereo;
 - a 1920 × 1080 MJPEG cover stream attached as `attached_pic`;
