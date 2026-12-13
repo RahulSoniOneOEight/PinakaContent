@@ -181,6 +181,8 @@ pitch stage):
     "deck_dir": "deck",
     "out_dir": "pitch",
     "rederive": false,
+    "slide_map": {},
+    "page_options": {},
     "voices": [
       {"voice": "hm_omega:0.7+hm_psi:0.3", "name": "male_blend", "label": "Indian male voice"},
       {"voice": "hf_alpha", "name": "female", "label": "Indian female voice"}
@@ -188,6 +190,13 @@ pitch stage):
   }
 }
 ```
+
+A deck with a different order supplies `slide_map`. `page_options` cover a
+three-ad comparison (`adMode: "wide"`), a full-width table glance
+(`glanceMode: "wide"`) or a three-card test slide (`gridRings: false`). The Blue
+Tokai 14-slide pilot uses `glance: 4`, `scorecard: 2`, `choices: 5`, `grid: 6`,
+`roadmap: 7`, `offer: 8`, `profile: 11`, `rivals: 12`, with all three page
+options above.
 
 ## Config
 

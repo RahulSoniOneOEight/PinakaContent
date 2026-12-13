@@ -104,6 +104,29 @@ bell, end card, timeline and mix follow the supplied template.
 - Offer: wide, slow push; the contact band stays visible.
 - End card: Pinaka branding and the large Calendly QR.
 
+## Different deck orders
+
+The template addresses logical slots: cover, glance, ad, choices, grid,
+roadmap, offer, scorecard, flags, profile, rivals. A deck with a different
+order supplies a slide map. Blue Tokai's 14-slide pilot uses:
+
+```json
+{
+  "cover": 1, "glance": 4, "ad": 3, "choices": 5, "grid": 6,
+  "roadmap": 7, "offer": 8, "scorecard": 2, "flags": 9,
+  "profile": 11, "rivals": 12
+}
+```
+
+Page options handle different slide shapes:
+
+- `adMode: "wide"` — a three-ad comparison instead of one annotated ad.
+- `glanceMode: "wide"` — a full-width table instead of five cards.
+- `gridRings: false` — a three-card test slide instead of a 2×2 grid.
+
+Set them in `v21_config.json` under `pitch.slide_map` and
+`pitch.page_options`, or pass `--slide-map` / `--page-options` JSON files.
+
 ## Audio
 
 | Setting | Value |

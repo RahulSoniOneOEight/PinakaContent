@@ -85,6 +85,7 @@ html,body{margin:0;background:#1C1730;overflow:hidden}
   <div class="qrbox"><img src="assets/qr-calendly.png" alt="QR code to book a call on Calendly"><p class="scan">Scan to book</p><p class="url">calendly.com/rs-pinakaintelligence/30min</p></div>
 </div>
 </div>
+<!--PAGE_OPTIONS-->
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -220,7 +221,9 @@ window.renderAll = function (T) {
 
   if (T < 10.1) {
     show('glance');
-    if (T < 7.55) cam('glance', ...WIDE);
+    if (window.PAGE_OPTIONS && window.PAGE_OPTIONS.glanceMode === 'wide') {
+      cam('glance', ...WIDE);
+    } else if (T < 7.55) cam('glance', ...WIDE);
     else if (T < 8.45) camLerp('glance', WIDE, [1.22, 960, 320], easeInOut(seg(T, 7.55, 8.35)));
     else if (T < 9.0) cam('glance', 1.22, 960, 320);
     else camLerp('glance', [1.22, 960, 320], [1.15, 960, 850], easeInOut(seg(T, 9.0, 9.8)));
@@ -229,6 +232,10 @@ window.renderAll = function (T) {
 
   if (T < 14.7) {
     show('ad');
+    if (window.PAGE_OPTIONS && window.PAGE_OPTIONS.adMode === 'wide') {
+      cam('ad', ...WIDE);
+      return;
+    }
     const AD = [1.34, 430, 430], NOTES = [1.24, 1400, 455];
     const pins = Math.max(11.65, Number(C.pins) || 12.0);
     if (T < 10.8) cam('ad', ...WIDE);
@@ -252,13 +259,19 @@ window.renderAll = function (T) {
 
   if (T < C.road) {
     show('grid');
-    cam('grid', 1 + 0.02 * easeInOut(seg(T, C.gridStart, C.road)), 960, 540);
-    const fix = easeOut(seg(T, C.gridStart + 0.05, C.gridStart + 0.35));
-    const test = easeOut(seg(T, C.grid[2], C.grid[2] + 0.30));
-    const fp = 0.9 + 0.1 * Math.sin(Math.PI * seg(T, C.gridStart + 0.35, C.gridStart + 0.95));
-    const tp = 0.9 + 0.1 * Math.sin(Math.PI * seg(T, C.grid[2] + 0.30, C.grid[2] + 0.90));
-    $('#grid-fix').style.opacity = fix * (1 - test) * fp;
-    $('#grid-test').style.opacity = test * tp;
+    const rings = !window.PAGE_OPTIONS || window.PAGE_OPTIONS.gridRings !== false;
+    cam('grid', 1 + (rings ? 0.02 : 0) * easeInOut(seg(T, C.gridStart, C.road)), 960, 540);
+    if (rings) {
+      const fix = easeOut(seg(T, C.gridStart + 0.05, C.gridStart + 0.35));
+      const test = easeOut(seg(T, C.grid[2], C.grid[2] + 0.30));
+      const fp = 0.9 + 0.1 * Math.sin(Math.PI * seg(T, C.gridStart + 0.35, C.gridStart + 0.95));
+      const tp = 0.9 + 0.1 * Math.sin(Math.PI * seg(T, C.grid[2] + 0.30, C.grid[2] + 0.90));
+      $('#grid-fix').style.opacity = fix * (1 - test) * fp;
+      $('#grid-test').style.opacity = test * tp;
+    } else {
+      $('#grid-fix').style.opacity = 0;
+      $('#grid-test').style.opacity = 0;
+    }
     return;
   }
 

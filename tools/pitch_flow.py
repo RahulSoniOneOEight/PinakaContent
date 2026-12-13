@@ -8,6 +8,8 @@ count. The picture is the deck's rendered PNGs, not a second HTML build.
   python tools/pitch_flow.py runs/<run> --plan-only     # script, timeline, page
   python tools/pitch_flow.py runs/<run> --voice male    # one configured voice
   python tools/pitch_flow.py runs/<run> --rederive      # replace pitch/script.json
+  python tools/pitch_flow.py runs/<run> --slide-map map.json  # different deck order
+  python tools/pitch_flow.py runs/<run> --page-options page.json  # wide ad/glance, no rings
 
 An existing ``pitch/script.json`` is reused only for the deck fingerprint it was
 approved for; a changed deck requires ``--script`` or ``--rederive``. Plan-only
@@ -72,11 +74,15 @@ DEFAULT_VOICES = [
 STAGE_STRENGTH = {
     "Stop": "openings", "Get": "messages", "Trust": "proof points",
     "Remember": "brand cues", "Act": "buying steps", "Fit": "placements",
+    "Ask": "ask", "Promise": "promise", "Proof": "proof",
 }
 STAGE_WEAK = {
     "Stop": "the opening", "Get": "the message", "Trust": "the proof",
     "Remember": "the brand", "Act": "the end", "Fit": "the placement",
+    "Ask": "the ask", "Promise": "the promise", "Proof": "the proof",
 }
+PLURAL_STRENGTHS = {"openings", "messages", "proof points", "brand cues",
+                    "buying steps", "placements"}
 GENERIC_BRAND_WORDS = {
     "brand", "brands", "message", "messages", "proof", "proofs",
     "opening", "openings", "end", "placement", "placements",
@@ -99,6 +105,8 @@ GAP_PHRASES = {
     "Opener is generic": "a generic opening",
     "Conversion ad with no incentive": "no reason to act now",
     "Ready-to-buy pitch with no offer": "no offer",
+    "Promise is a saving": "a code, not the coffee",
+    "No visible proof": "nothing to trust",
 }
 GAP_ORDER = {
     "No place to buy shown": 0,
@@ -109,6 +117,8 @@ GAP_ORDER = {
     "Key element under platform UI": 5,
     "Promise needs sound on": 6,
     "Opener is generic": 7,
+    "Promise is a saving": 8,
+    "No visible proof": 9,
 }
 GAP_SHORT = {
     "No place to buy shown": "nowhere to buy",
@@ -121,6 +131,8 @@ GAP_SHORT = {
     "Opener is generic": "a generic hook",
     "Conversion ad with no incentive": "no urgency",
     "Ready-to-buy pitch with no offer": "no offer",
+    "Promise is a saving": "a code, not the coffee",
+    "No visible proof": "nothing to trust",
 }
 EXPECTED_QR = "https://calendly.com/rs-pinakaintelligence/30min"
 FILLER = ["Good news first", "But watch the end", "Here's what stood out",
@@ -239,17 +251,23 @@ def derive_script(data: dict) -> dict:
     worst = min(rows, key=lambda row: row["gap"])
     strength = STAGE_STRENGTH.get(best["name"], best["name"].lower())
     weak = STAGE_WEAK.get(worst["name"], worst["name"].lower())
-    b2 = (f"Your {strength} are stronger than theirs." if best["gap"] > 0.02
-          else f"Your {strength} hold up best against theirs.")
+    plural = strength in PLURAL_STRENGTHS
+    if best["gap"] > 0.02:
+        b2 = f"Your {strength} {'are' if plural else 'is'} stronger than theirs."
+    else:
+        b2 = f"Your {strength} {'hold' if plural else 'holds'} up best against theirs."
     prefix = f"You lose people at {weak}:"
     gap, flag_rows = gap_phrase(data, max_words=max(3, 13 - len(prefix.split())))
     b3 = f"{prefix} {gap}."
     parameters = len(data.get("matrix") or data.get("parameters") or data.get("params") or [])
     if not parameters:
         raise RuntimeError("deck-data.json has no codebook matrix")
+    focal_ids = data["meta"].get("focal_ids") or []
+    b1b = ("We looked at your ad beside your rivals'." if len(focal_ids) == 1
+           else "We looked at your ads beside your rivals'.")
     lines = {
         "b1a": "Hi, Pinaka Studio here.",
-        "b1b": "We looked at your ads beside your rivals'.",
+        "b1b": b1b,
         "b2": b2,
         "b3": b3,
         "b4": "In the pack: the big calls, what to fix, what to A-B test, and when.",
@@ -352,15 +370,26 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
     return {"issues": issues, "warnings": warnings, "words": words, "total": total}
 
 
-def load_deck(deck: Path) -> tuple[dict, dict]:
+def normalise_slide_map(slide_map: dict | None = None) -> dict:
+    mapping = dict(SLIDE_MAP)
+    if slide_map:
+        mapping.update({str(key): int(value) for key, value in slide_map.items()})
+    missing = [sid for sid in SLIDE_ORDER if sid not in mapping]
+    if missing:
+        raise RuntimeError("slide map missing: " + ", ".join(missing))
+    return mapping
+
+
+def load_deck(deck: Path, slide_map: dict | None = None) -> tuple[dict, dict]:
     deck = Path(deck)
     data_path = deck / "deck-data.json"
     if not data_path.is_file():
         raise RuntimeError(f"{data_path} missing; run the deck stage first")
     data = json.loads(data_path.read_text(encoding="utf-8"))
+    mapping = normalise_slide_map(slide_map)
     slides, missing = {}, []
     for sid in SLIDE_ORDER:
-        path = deck / "out" / f"slide-{SLIDE_MAP[sid]}.png"
+        path = deck / "out" / f"slide-{mapping[sid]}.png"
         if path.is_file():
             slides[sid] = path
         else:
@@ -378,7 +407,9 @@ def load_script(path: Path) -> dict:
 
 def write_project(project: Path, data: dict, slides: dict, lines: dict,
                   qr: Path | None = None, write_script: bool = True,
-                  script_source: str = "derived", fingerprint: str = "") -> dict:
+                  script_source: str = "derived", fingerprint: str = "",
+                  slide_map: dict | None = None,
+                  page_options: dict | None = None) -> dict:
     project = Path(project)
     (project / "assets").mkdir(parents=True, exist_ok=True)
     (project / "slides").mkdir(parents=True, exist_ok=True)
@@ -412,16 +443,20 @@ def write_project(project: Path, data: dict, slides: dict, lines: dict,
 
     page = (TEMPLATE / "page_png.html").read_text(encoding="utf-8")
     focal = html.escape(str(data["meta"]["focal"]))
+    mapping = normalise_slide_map(slide_map)
     layers = []
     for sid in SLIDE_ORDER:
         rings = ('<div class="grid-ring" id="grid-fix"></div>'
                  '<div class="grid-ring" id="grid-test"></div>') if sid == "grid" else ""
         layers.append(
             f'<div class="layer" id="L-{sid}"><div class="cam">'
-            f'<img src="slides/{sid}.png" alt="{focal} deck slide {SLIDE_MAP[sid]}">'
+            f'<img src="slides/{sid}.png" alt="{focal} deck slide {mapping[sid]}">'
             f'{rings}</div></div>')
     layers = "\n".join(layers)
     page = page.replace("<!--LAYERS-->", layers)
+    options = json.dumps(page_options or {}, ensure_ascii=False)
+    page = page.replace("<!--PAGE_OPTIONS-->",
+                        f"<script>window.PAGE_OPTIONS = {options};</script>")
     (project / "video.html").write_text(page, encoding="utf-8")
     return report
 
@@ -617,7 +652,8 @@ def _voice_qc(project: Path, name: str, output: Path) -> dict:
 def build(run: Path, deck: Path | None = None, out: Path | None = None,
           voices: list[dict] | None = None, script: Path | None = None,
           plan_only: bool = False, film: bool = True,
-          rederive: bool = False) -> dict:
+          rederive: bool = False, slide_map: dict | None = None,
+          page_options: dict | None = None) -> dict:
     run = Path(run).resolve()
     deck = Path(deck).resolve() if deck else run / "deck"
     project = Path(out).resolve() if out else run / "pitch"
@@ -626,7 +662,7 @@ def build(run: Path, deck: Path | None = None, out: Path | None = None,
     if delivery:
         _begin_run(project)
     try:
-        data, slides = load_deck(deck)
+        data, slides = load_deck(deck, slide_map=slide_map)
         fingerprint = deck_fingerprint(data)
         existing = project / "script.json"
         meta_path = project / "script_meta.json"
@@ -661,7 +697,8 @@ def build(run: Path, deck: Path | None = None, out: Path | None = None,
             write_script = True
         report = write_project(project, data, slides, lines,
                                write_script=write_script, script_source=source,
-                               fingerprint=fingerprint)
+                               fingerprint=fingerprint, slide_map=slide_map,
+                               page_options=page_options)
         write_script_meta(project, fingerprint, source)
         if report["qc"]["issues"]:
             raise RuntimeError("pitch script invalid: " + "; ".join(report["qc"]["issues"]))
@@ -745,6 +782,10 @@ def main() -> int:
     parser.add_argument("--no-film", action="store_true")
     parser.add_argument("--rederive", action="store_true",
                         help="replace an existing pitch/script.json with a fresh derived script")
+    parser.add_argument("--slide-map", type=Path,
+                        help="JSON object mapping logical slide ids to deck slide numbers")
+    parser.add_argument("--page-options", type=Path,
+                        help="JSON object passed to the video page (e.g. gridRings: false)")
     args = parser.parse_args()
     voices = None
     if args.voice:
@@ -756,10 +797,15 @@ def main() -> int:
             voices = [v for v in DEFAULT_VOICES if v["name"] == args.voice]
         if not voices:
             parser.error(f"unknown voice: {args.voice}")
+    slide_map = (json.loads(args.slide_map.read_text(encoding="utf-8"))
+                 if args.slide_map else None)
+    page_options = (json.loads(args.page_options.read_text(encoding="utf-8"))
+                    if args.page_options else None)
     try:
         result = build(args.run, deck=args.deck, out=args.out, voices=voices,
                        script=args.script, plan_only=args.plan_only,
-                       film=not args.no_film, rederive=args.rederive)
+                       film=not args.no_film, rederive=args.rederive,
+                       slide_map=slide_map, page_options=page_options)
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
         print("BLOCKED", exc, file=sys.stderr)
         return 1

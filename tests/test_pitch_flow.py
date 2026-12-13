@@ -43,6 +43,32 @@ def make_deck(tmp_path):
     return deck, data, slides
 
 
+def blue_tokai_data():
+    matrix = {f"B{i:02d}": {} for i in range(1, 30)}
+    matrix.update({f"S{i:02d}": {} for i in range(1, 26)})
+    return {
+        "meta": {
+            "focal": "Blue Tokai",
+            "focal_ids": ["C0-1"],
+            "rivals": ["Third Wave", "Araku"],
+            "brands": ["Blue Tokai", "Third Wave", "Araku"],
+            "n_focal": 1,
+            "n_rival": 2,
+        },
+        "stages": [
+            {"name": "Ask", "per_brand": {"Blue Tokai": 1.0}, "rivals": 0.0},
+            {"name": "Promise", "per_brand": {"Blue Tokai": 0.0}, "rivals": 1.0},
+            {"name": "Proof", "per_brand": {"Blue Tokai": 0.0}, "rivals": 0.5},
+            {"name": "Overall", "per_brand": {"Blue Tokai": 0.5}, "rivals": 0.7},
+        ],
+        "flags": [
+            {"flag": "Promise is a saving", "per_creative": {"C0-1": 1}},
+            {"flag": "No visible proof", "per_creative": {"C0-1": 1}},
+        ],
+        "matrix": matrix,
+    }
+
+
 def test_number_words():
     assert pitch_flow.number_words(7) == "seven"
     assert pitch_flow.number_words(54) == "fifty-four"
@@ -60,6 +86,18 @@ def test_script_is_derived_from_deck_data():
     assert result["weak"]["name"] == "Act"
     assert result["total_words"] == 64
     assert pitch_flow.qc_script(lines, fixture_data())["issues"] == []
+
+
+def test_blue_tokai_script_derivation():
+    data = blue_tokai_data()
+    result = pitch_flow.derive_script(data)
+    lines = result["lines"]
+    assert lines["b1b"] == "We looked at your ad beside your rivals'."
+    assert lines["b2"] == "Your ask is stronger than theirs."
+    assert lines["b3"] == "You lose people at the promise: a code, not the coffee."
+    assert lines["b5"] == "We checked every creative on fifty-four parameters."
+    assert result["total_words"] == 63
+    assert pitch_flow.qc_script(lines, data)["issues"] == []
 
 
 def test_fixed_script_accepts_the_meeting_voice():
@@ -362,6 +400,27 @@ def test_project_script_round_trips_unicode(tmp_path):
     raw = (project / "script.json").read_text(encoding="utf-8")
     assert "rivals’" in raw
     assert json.loads(raw)["lines"]["b1b"].endswith("rivals’.")
+
+
+def test_custom_slide_map_uses_the_requested_pngs(tmp_path):
+    deck, _, _ = make_deck(tmp_path)
+    mapping = dict(pitch_flow.SLIDE_MAP)
+    mapping.update({"cover": 10, "glance": 11, "grid": 6})
+    _, slides = pitch_flow.load_deck(deck, slide_map=mapping)
+    assert slides["cover"].name == "slide-10.png"
+    assert slides["glance"].name == "slide-11.png"
+    assert slides["grid"].name == "slide-6.png"
+
+
+def test_page_options_are_injected(tmp_path):
+    deck, data, slides = make_deck(tmp_path)
+    lines = pitch_flow.derive_script(data)["lines"]
+    project = tmp_path / "pitch"
+    pitch_flow.write_project(project, data, slides, lines,
+                             page_options={"gridRings": False})
+    page = (project / "video.html").read_text(encoding="utf-8")
+    assert 'window.PAGE_OPTIONS = {"gridRings": false};' in page
+    assert "<!--PAGE_OPTIONS-->" not in page
 
 
 def test_write_project_builds_the_page_and_script(tmp_path):

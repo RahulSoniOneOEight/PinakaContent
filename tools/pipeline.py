@@ -486,7 +486,9 @@ def pitch_run(run, config):
             script = run / script
     result = pitch_flow.build(run, deck=deck, out=out, voices=cfg.get("voices"),
                               script=script, plan_only=cfg.get("plan_only", False),
-                              film=cfg.get("film", True), rederive=cfg.get("rederive", False))
+                              film=cfg.get("film", True), rederive=cfg.get("rederive", False),
+                              slide_map=cfg.get("slide_map"),
+                              page_options=cfg.get("page_options"))
     issues = result.get("issues", [])
     for issue in issues:
         print("ISSUE", issue)
