@@ -3,6 +3,7 @@
 **Status:** key-output flow, updated 2026-12-12.
 **Command:** `python tools/pipeline.py <run> v21`
 **Deck-only command:** `python tools/pipeline.py <run> deck`
+**Pitch-video command:** `python tools/pipeline.py <run> pitch`
 **Config:** `<run>/v21_config.json`
 
 The **two Excel workbooks and the creative deck are the key output**:
@@ -29,33 +30,37 @@ output and is not required for v2.1 delivery.
    their formulas).
 10. Extracts `deck-data.json` from the calculated copies.
 11. Builds the fixed 16-slide deck from `tools/creative_deck/`.
-12. Renders all 16 slides at 1280 × 720, runs the layout/contrast/image checks,
-    and exports `deck/out/deck.pdf`.
+12. Renders all 16 slides as 16:9 PNGs (2560 × 1440), runs the
+    layout/contrast/image checks, and exports `deck/out/deck.pdf`.
 13. Writes `deck_qc.json`.
+14. Optionally builds the separate 30-second pitch video from the rendered deck
+    (`pitch` stage; not part of the default `v21` run).
 
 The v1 report pipeline is unchanged.
 
-## Variable runs: 3?20 creatives
+## Variable runs: 3–20 creatives
 
-`schemas/v21_matrix.schema.json` accepts **3?20 creatives** and **3?20 labels
+`schemas/v21_matrix.schema.json` accepts **3–20 creatives** and **3–20 labels
 per parameter**. Two builders cover the range:
 
-- **3?12:** `tools/v21_variable.py` keeps each selected creative in its approved
+- **3–12:** `tools/v21_variable.py` keeps each selected creative in its approved
   slot and clears the rest.
-- **13?20:** `tools/v21_dynamic.py` builds N-column tables from scratch, because
+- **13–20:** `tools/v21_dynamic.py` builds N-column tables from scratch, because
   the approved template only has twelve slots.
 
 - The selected creatives stay in their original workbook slots; unselected slots
   are cleared, not filled with fake ads.
 - Scorecard gate scores are recomputed for the selected ads.
-- Flag denominators are recomputed (`of 1`, `of 2`, ?), not left at `of 3` /
+- Flag denominators are recomputed (`of 1`, `of 2`, …), not left at `of 3` /
   `of 9`.
 - Sheet 2 runs the same rule engine on the smaller matrix. Actions are filtered
   to ads that exist in the run.
-- The variable deck keeps the 7 main slides, the five comparison annexes, one
-  profile per remaining ad (up to two), and a set-comparison slide.
+- The variable deck keeps the 7 main slides and five comparison annexes. It uses
+  up to four ad profiles; when fewer than four are available it fills the
+  remaining annex slots with a set comparison and a method slide, so every run
+  stays at 16 slides.
 
-For 13?20, the dynamic builder supports four brands and recomputes the
+For 13–20, the dynamic builder supports four brands and recomputes the
 Landscape, CEP, assets, Fogg, persuasion, mix, ERRC and stage-score tabs. It does
 not invent creative rows: every row comes from the input Matrix.
 
@@ -106,6 +111,64 @@ Open the workbooks in Excel once to recalculate the formula layers. The deck
 stage does its own headless calculation for extraction, so it does not depend on
 Excel having cached values.
 
+## Pitch stage: 30-second video
+
+The pitch video is a **separate flow on the same deck**, not part of the Excel
+build. It uses the 16 rendered slide PNGs and the approved 30-second template:
+
+- logo intro + temple bell, then the deck cover;
+- at-a-glance, annotated ad, choices, fix/test grid, roadmap;
+- four annex flicks (scorecard, red flags, ad profile, rivals);
+- offer, then the Calendly QR end card.
+
+The script is derived from `deck-data.json`: the strongest stage becomes b2, the
+weakest stage plus the two most common focal red flags becomes b3, and the
+codebook count becomes b5. `b1a`, `b1b`, `b4` and `b6` are fixed; a human can
+replace `pitch/script.json` and rerun.
+
+```bash
+python tools/pipeline.py <run> pitch
+```
+
+Default outputs, one per voice:
+
+```text
+pitch/Pinaka Studio pitch 30s - Indian male voice.mp4
+pitch/Pinaka Studio pitch 30s - Indian female voice.mp4
+pitch/thumbnail-1920.jpg
+pitch/thumbnail-1280.jpg
+pitch/pitch_qc.json
+```
+
+The default voices are Kokoro `hm_omega:0.7+hm_psi:0.3` (Indian male blend) and
+`hf_alpha` (Indian female). The spoken pitch uses the approved meeting voice
+(“we” and “you”); the written deck remains second-person and never says
+“our”, “we” or “us”.
+
+Pitch QC checks the 55–72-word script, per-line limits, four b4 phrases, exactly
+two “Pinaka Studio” mentions, no client name, no digits, no filler before slide 4,
+each line inside its slot, voice ending by 29.0 s, exactly 30.0 s of video, QR
+decoding to the Calendly link, and no page errors. The picture uses the deck’s
+finished slides; the pin-drop beat is represented by a camera move to the
+annotated notes, not by inventing new pins.
+
+Config (optional; `enabled` only controls whether a `v21` run also runs the
+pitch stage):
+
+```json
+{
+  "pitch": {
+    "enabled": false,
+    "deck_dir": "deck",
+    "out_dir": "pitch",
+    "voices": [
+      {"voice": "hm_omega:0.7+hm_psi:0.3", "name": "male_blend", "label": "Indian male voice"},
+      {"voice": "hf_alpha", "name": "female", "label": "Indian female voice"}
+    ]
+  }
+}
+```
+
 ## Config
 
 ```json
@@ -154,7 +217,20 @@ Relative paths are resolved against the run folder. If `matrix` is missing, it i
 - `slides.md` has 16 layouts;
 - `deck-data.json` has 12 creatives, 7 stage rows with values, 45 insights and 16 actions;
 - all 12 ad frames exist;
-- with `render_deck`: 16 PNGs at 1280 × 720, 16 PDF pages, and `check.py` reports 0 layout/contrast/image errors.
+- with `render_deck`: 16 PNGs, 16 PDF pages, and `check.py` reports 0
+  layout/contrast/image errors.
+
+The pitch stage checks:
+
+- the script is 55–72 words and each line is inside its limit;
+- b4 has four comma phrases in the order slide 4, fix, test, when;
+- “Pinaka Studio” is spoken exactly twice; the client name is never spoken;
+- no digits and no banned filler before slide 4;
+- every voice line fits its timeline slot and b6 ends by 29.0 s;
+- each MP4 is exactly 30.0 s at 1920 × 1080 / 30 fps, with a cover image
+  attached as `attached_pic`;
+- the QR in the 29.5 s still decodes to the Calendly booking link;
+- the film page logged no errors.
 
 ## Boundary
 
@@ -170,6 +246,7 @@ of the v2.1 delivery unless the client asks for it.
 - `tests/test_v21_flow.py` — input schema, parameter code pattern, Matrix fingerprint.
 - `tests/test_v21_rules.py` — rule engine runs, structured rows, blank Quality scores.
 - `tests/test_deck_flow.py` — fixed slide order, formatting, title limit, missing-deck QC.
+- `tests/test_pitch_flow.py` — derived pitch script, script QC, project/page build, QR decode.
 
 ## Files
 
@@ -178,5 +255,7 @@ of the v2.1 delivery unless the client asks for it.
 - `tools/xlsx_calc.py` — headless formula calculation for the deck extractor.
 - `tools/deck_flow.py` — deck build/render/qc CLI.
 - `tools/creative_deck/` — vendored deck skill (scripts, template, references).
-- `tools/pipeline.py` — `v21` and `deck` stages.
+- `tools/pitch_flow.py` — 30-second pitch script, page, voice, film and QC.
+- `tools/pitch_video/` — vendored pitch toolkit (Kokoro voice, cues, film, mix, assets).
+- `tools/pipeline.py` — `v21`, `deck` and `pitch` stages.
 - `schemas/v21_matrix.schema.json` — input contract.

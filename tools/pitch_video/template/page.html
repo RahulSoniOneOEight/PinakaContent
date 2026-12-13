@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pinaka Studio pitch</title>
+<link rel="stylesheet" href="deck.css">
+<script src="icons.js"></script>
+<style>
+@font-face{font-family:'Space Grotesk';font-weight:500;src:url(assets/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;src:url(assets/space-grotesk-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;src:url(assets/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;src:url(assets/inter-latin-600-normal.woff2) format('woff2')}
+html,body{margin:0;background:#1C1730;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#1C1730}
+#cam{position:absolute;inset:0;transform-origin:30% 45%}
+section{position:absolute;inset:0;width:1920px;height:1080px}
+section aside{display:none}
+.fade{animation:none!important}
+/* intro-only layers */
+#glow{position:absolute;left:50%;top:46%;width:1400px;height:1400px;margin:-700px 0 0 -700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(3,56,85,.95) 0%,rgba(3,56,85,.45) 38%,rgba(3,56,85,0) 70%);pointer-events:none}
+.ring{position:absolute;border:3px solid #9AFFFF;border-radius:48px;pointer-events:none}
+.streak{position:absolute;height:4px;border-radius:4px;background:linear-gradient(90deg,rgba(154,255,255,0),#9AFFFF);pointer-events:none}
+#tag{position:absolute;font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:40px;letter-spacing:.06em;color:#C9C3DA;white-space:nowrap}
+#tag .plus{display:inline-block;color:#FF8A4C;font-weight:600}
+.bb-r .bb-n{white-space:nowrap;width:max-content}
+#logo{position:relative;flex:none;border-radius:0!important;overflow:visible}
+#logo img{position:absolute;inset:0;width:100%;height:100%}
+#tile{transform-origin:50% 50%}
+#clip{position:absolute;inset:0;clip-path:inset(0 round 23.4%);overflow:hidden}
+#sheen{position:absolute;top:-20%;bottom:-20%;width:35%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%)}
+.ch{display:inline-block}
+#tag .plus{font-weight:700;margin:0 6px}
+#intro{position:absolute;inset:0}
+.layer{position:absolute;inset:0;overflow:hidden;background:#F7F5F1}
+.cam2{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+x-icon{display:inline-flex;width:28px;height:28px}
+.fade{animation:none!important}
+#endcard{position:absolute;inset:0;display:none;background:radial-gradient(circle at 74% 50%,#033855 0%,#1C1730 60%);font-family:'Inter',Arial,sans-serif}
+#endcard .l{position:absolute;left:130px;top:150px;width:900px}
+#endcard .lk{display:flex;align-items:center;gap:26px}
+#endcard .lk img{width:120px;height:120px}
+#endcard .bn{font-family:'Space Grotesk';font-weight:700;font-size:64px;color:#F7F5F1;margin:0;line-height:1}
+#endcard .bn span{color:#9AFFFF}
+#endcard .bs{font-size:30px;font-weight:600;color:#A49DBA;margin:12px 0 0;letter-spacing:.04em}
+#endcard h2{font-family:'Space Grotesk';font-weight:700;font-size:92px;line-height:1.02;color:#F7F5F1;margin:110px 0 0;letter-spacing:-.02em}
+#endcard h2 b{color:#FF8A4C}
+#endcard .sub{font-size:36px;color:#C9C3DA;margin:30px 0 0;line-height:1.35}
+#endcard .who{position:absolute;left:130px;bottom:100px;font-size:30px;color:#C9C3DA;margin:0}
+#endcard .who b{color:#F7F5F1;font-weight:600}
+#endcard .qrbox{position:absolute;right:150px;top:150px;width:600px;padding:34px 34px 26px;background:#fff;border-radius:36px;box-shadow:0 30px 90px rgba(0,0,0,.5);text-align:center}
+#endcard .qrbox img{width:532px;height:532px;display:block}
+#endcard .qrbox .scan{font-family:'Space Grotesk';font-weight:700;font-size:44px;color:#1C1730;margin:18px 0 4px}
+#endcard .qrbox .url{font-size:24px;color:#5F6475;margin:0}
+#endcard .ring2{position:absolute;right:150px;top:150px;width:668px;height:714px;border:4px solid #9AFFFF;border-radius:40px}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="intro">
+  <div id="glow"></div>
+  <div id="cam">
+<!--COVER-->
+  </div>
+  <div class="ring" id="ring1"></div>
+  <div class="ring" id="ring2"></div>
+  <div class="streak" id="s1"></div><div class="streak" id="s2"></div><div class="streak" id="s3"></div>
+  <div id="tag">AI <span class="plus">+</span> Human crew</div>
+</div>
+<div id="endcard">
+  <div class="l">
+    <div class="lk"><img src="assets/logo-ice-hq.png" alt="Pinaka Studio logo"><div><p class="bn">Pinaka <span>Studio</span></p><p class="bs">AI + Human crew</p></div></div>
+    <h2>Book your <b>free</b><br>30-min call</h2>
+    <p class="sub">We walk you through your audit<br>and the plan to fix it.</p>
+  </div>
+  <p class="who"><b>Rahul Soni</b> · Founder, Pinaka Intelligence · WhatsApp +91 96643 69464</p>
+  <div class="ring2"></div>
+  <div class="qrbox"><img src="assets/qr-calendly.png" alt="QR code to book a call on Calendly"><p class="scan">Scan to book</p><p class="url">calendly.com/rs-pinakaintelligence/30min</p></div>
+</div>
+<!--LAYERS-->
+</div>
+<script>
+// Deterministic animation: render(t) draws the frame at t seconds. Film it by stepping t.
+const DUR = 2.5;
+// 3-second cut: a time warp over the full timeline (new t -> master t), so every move keeps its shape.
+const KNOTS = [[0, 0.2], [0.5, 1.25], [1.17, 2.55], [1.54, 2.8], [2.08, 3.6], [2.33, 3.95], [2.5, 4.1]];
+function warp(t) {
+  for (let i = 1; i < KNOTS.length; i++) { const [a, A] = KNOTS[i - 1], [b, B] = KNOTS[i];
+    if (t <= b) return A + (B - A) * (t - a) / (b - a); }
+  return KNOTS[KNOTS.length - 1][1];
+}
+const $ = s => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeOut5 = x => 1 - Math.pow(1 - x, 5);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeBack = (x, c = 1.6) => { const d = c + 1; return 1 + d * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+
+let L, W;
+function measure() {
+  document.querySelectorAll('[data-cover]').forEach(e => e.style.opacity = 1);
+  $('#logo').style.transform = ''; $('#word').style.transform = '';
+  L = $('#logo').getBoundingClientRect(); W = $('#word').getBoundingClientRect();
+}
+const LOGO_BIG = 260, WORD_SCALE = 2.7, GAP = 52;
+function lockupStart() {
+  const wW = W.width * WORD_SCALE, total = LOGO_BIG + GAP + wW;
+  const x0 = 960 - total / 2, yC = 490;
+  return { logo: { x: x0, y: yC - LOGO_BIG / 2, s: LOGO_BIG / L.width },
+           word: { x: x0 + LOGO_BIG + GAP, y: yC - (W.height * WORD_SCALE) / 2, s: WORD_SCALE },
+           tagY: yC + LOGO_BIG / 2 + 48, centre: { x: x0 + LOGO_BIG / 2, y: yC } };
+}
+function place(el, R, x, y, s) {
+  el.style.transformOrigin = '0 0';
+  el.style.transform = `translate(${x - R.left}px, ${y - R.top}px) scale(${s})`;
+}
+
+window.render = function (t) {
+  const S = lockupStart();
+  const h = easeInOut(seg(t, 2.8, 3.6));            // handover
+  const push = 0;         // camera push into the cover
+  $('#cam').style.transform = `scale(${1 + 0.06 * push})`;
+  document.querySelectorAll('[data-cover]').forEach(e => e.style.opacity = easeOut(seg(t, 3.65, 4.0)));   // cover content only at the very end
+  $('#glow').style.opacity = easeOut(seg(t, 0, 0.6)) * (1 - h);
+
+  // ---- logo container: big in the centre, then glides to the cover's brand bar
+  const logo = $('#logo');
+  place(logo, L, lerp(S.logo.x, L.left, h), lerp(S.logo.y, L.top, h), lerp(S.logo.s, 1, h));
+  logo.style.opacity = t < 0.25 ? 0 : 1;
+
+  // tile pops in with a slight turn (0.25 → 0.8 s), recoils when the arrow lands (1.12 → 1.4 s)
+  const a = seg(t, 0.25, 0.8), rec = Math.sin(Math.PI * seg(t, 1.12, 1.4));
+  $('#tile').style.transform = `scale(${lerp(0.35, 1, easeBack(a, 1.3)) * (1 + 0.05 * rec)}) rotate(${lerp(-10, 0, easeOut(a))}deg)`;
+  $('#tile').style.opacity = easeOut(seg(t, 0.25, 0.5));
+  $('#clip').style.transform = `scale(${lerp(0.35, 1, easeBack(a, 1.3)) * (1 + 0.05 * rec)}) rotate(${lerp(-10, 0, easeOut(a))}deg)`;
+
+  // chevrons fly in from the left, back one first, front one with overshoot
+  const b = seg(t, 0.62, 1.02), f = seg(t, 0.78, 1.18);
+  $('#cb').style.transform = `translateX(${lerp(-115, 0, easeOut5(b))}%)`;
+  $('#cf').style.transform = `translateX(${lerp(-120, 0, easeBack(f, 1.8))}%)`;
+  $('#cb').style.opacity = b > 0 ? 1 : 0; $('#cf').style.opacity = f > 0 ? 1 : 0;
+
+  // light sweep across the tile (1.35 → 1.85 s)
+  const sw = easeInOut(seg(t, 1.35, 1.85));
+  $('#sheen').style.left = lerp(-45, 115, sw) + '%';
+  $('#sheen').style.opacity = 0;   // light sweep switched off
+
+  // arrow trail outside the tile, 0.78 → 1.3 s
+  [['#s1', -0.22, 0], ['#s2', 0, 0.04], ['#s3', 0.22, 0.08]].forEach(([id, dy, dl]) => {
+    const p = seg(t, 0.78 + dl, 1.3 + dl), el = $(id), len = lerp(420, 40, easeOut(p));
+    el.style.width = len + 'px';
+    el.style.left = (S.logo.x - len - 24) + 'px';
+    el.style.top = (S.centre.y + dy * LOGO_BIG - 2) + 'px';
+    el.style.opacity = 0;   // trail lines switched off
+  });
+
+  // two rings pulse out when the arrow lands (1.15 s, 1.38 s)
+  [['#ring1', 1.15], ['#ring2', 1.38]].forEach(([id, st]) => {
+    const p = seg(t, st, st + 0.9), el = $(id), sz = LOGO_BIG * lerp(1, 2.0, easeOut(p));
+    el.style.width = el.style.height = sz + 'px';
+    el.style.left = (S.centre.x - sz / 2) + 'px'; el.style.top = (S.centre.y - sz / 2) + 'px';
+    el.style.borderRadius = (sz * 0.234) + 'px';
+    el.style.opacity = p <= 0 || p >= 1 ? 0 : 0.6 * (1 - p);
+  });
+
+  // ---- wordmark: letters rise in one by one (1.3 → 2.1 s)
+  const word = $('#word');
+  place(word, W, lerp(S.word.x, W.left, h), lerp(S.word.y, W.top, h), lerp(S.word.s, 1, h));
+  document.querySelectorAll('#word .ch').forEach((c, i) => {
+    const p = easeOut(seg(t, 1.25, 1.6));   // whole wordmark at once
+    c.style.opacity = Math.max(p, h); c.style.transform = `translateY(${lerp(14, 0, Math.max(p, h))}px)`;
+  });
+
+  // ---- tagline from the site: up at 2.05 → 2.45 s, dot pulses, gone by 3.05 s
+  const tag = $('#tag'), up = easeOut(seg(t, 1.45, 1.85)), out = seg(t, 2.8, 3.05);
+  tag.style.left = (960 - tag.offsetWidth / 2) + 'px';
+  tag.style.top = (S.tagY + lerp(18, 0, up)) + 'px';
+  tag.style.opacity = up * (1 - out);
+  $('#tag .plus').style.transform = `scale(${1 + 0.45 * Math.sin(Math.PI * seg(t, 1.7, 2.1))})`;
+};
+
+window.render3 = t => render(warp(t));
+document.fonts.ready.then(() => {
+  measure();
+  window.__ready = true;
+  if (!/film/.test(location.search) && !window.MASTER) {
+    const t0 = performance.now();
+    (function loop() { render3(((performance.now() - t0) / 1000) % (DUR + 1)); requestAnimationFrame(loop); })();
+  }
+});
+</script>
+<script src="master.js"></script>
+</body>
+</html>

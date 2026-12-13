@@ -9,6 +9,7 @@
   python tools/pipeline.py runs/<run> verify       # all gates, writes review_auto.json
   python tools/pipeline.py runs/<run> v21          # package + rule-generate Sheet 1 / Sheet 2 + QC
   python tools/pipeline.py runs/<run> deck         # build, render and QC the 16-slide deck
+  python tools/pipeline.py runs/<run> pitch        # 30-second pitch video from the rendered deck
   python tools/pipeline.py runs/<run> status       # steps done, resume point
 
 The boss still authors synthesis, recommendations, report_content and review.
@@ -463,6 +464,40 @@ def deck_run(run, config):
     return 1 if result["issues"] else 0
 
 
+def pitch_run(run, config):
+    """Build the separate 30-second pitch video from the rendered deck."""
+    import pitch_flow
+    run = Path(run)
+    cfg = config.get("pitch") or {}
+
+    def path(key, default):
+        value = cfg.get(key, config.get(key, default))
+        if not value:
+            raise RuntimeError(f"pitch config: {key} missing")
+        p = Path(value)
+        return p if p.is_absolute() else (run / p)
+
+    deck = path("deck_dir", "deck")
+    out = path("out_dir", "pitch")
+    script = None
+    if cfg.get("script"):
+        script = Path(cfg["script"])
+        if not script.is_absolute():
+            script = run / script
+    result = pitch_flow.build(run, deck=deck, out=out, voices=cfg.get("voices"),
+                              script=script, plan_only=cfg.get("plan_only", False),
+                              film=cfg.get("film", True))
+    issues = result.get("issues", [])
+    for issue in issues:
+        print("ISSUE", issue)
+    if issues:
+        print(f"pitch: {len(issues)} issues")
+        return 1
+    if not result.get("plan_only"):
+        print(f"pitch: {len(result.get('voices', []))} voice(s) ready · {out}")
+    return 0
+
+
 def v21(run):
     """Package the v2.1 Sheet 1/Sheet 2 workbooks and run their QC."""
     import v21_flow
@@ -541,7 +576,10 @@ def v21(run):
     if result["issues"]:
         return 1
     if config.get("deck", True):
-        return deck_run(run, config)
+        code = deck_run(run, config)
+        if code or not (config.get("pitch") or {}).get("enabled"):
+            return code
+        return pitch_run(run, config)
     return 0
 
 
@@ -583,7 +621,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("stage", choices=("track", "collection", "analysis", "canary", "derive",
-                                          "render", "status", "verify", "v21", "deck"))
+                                          "render", "status", "verify", "v21", "deck", "pitch"))
     args = parser.parse_args()
     try:
         if args.stage == "status":
@@ -608,6 +646,11 @@ def main():
             if not config_path.is_file():
                 raise RuntimeError("v21_config.json missing")
             return deck_run(args.run, json.loads(config_path.read_text(encoding="utf-8")))
+        elif args.stage == "pitch":
+            config_path = args.run / "v21_config.json"
+            config = (json.loads(config_path.read_text(encoding="utf-8"))
+                      if config_path.is_file() else {})
+            return pitch_run(args.run, config)
         else:
             render(args.run)
     except (OSError, ValueError, KeyError, RuntimeError) as exc:

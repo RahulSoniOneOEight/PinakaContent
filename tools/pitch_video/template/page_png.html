@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pinaka Studio pitch</title>
+<style>
+@font-face{font-family:'Space Grotesk';font-weight:500;src:url(assets/space-grotesk-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;src:url(assets/space-grotesk-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;src:url(assets/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;src:url(assets/inter-latin-600-normal.woff2) format('woff2')}
+html,body{margin:0;background:#1C1730;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#1C1730}
+#intro{position:absolute;inset:0;z-index:30;background:radial-gradient(circle at 50% 46%,#033855 0%,#1C1730 62%)}
+#glow{position:absolute;left:50%;top:46%;width:1400px;height:1400px;margin:-700px 0 0 -700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(3,56,85,.95) 0%,rgba(3,56,85,.45) 38%,rgba(3,56,85,0) 70%);pointer-events:none}
+#logo{position:absolute;left:0;top:0;width:260px;height:260px;transform-origin:0 0;opacity:0}
+#logo img{position:absolute;inset:0;width:100%;height:100%}
+#tile{transform-origin:50% 50%}
+#clip{position:absolute;inset:0;clip-path:inset(0 round 23.4%);overflow:hidden}
+#sheen{position:absolute;top:-20%;bottom:-20%;width:35%;padding:0;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 100%);opacity:0}
+#word{position:absolute;left:0;top:0;margin:0;font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;
+  font-size:66px;line-height:1;color:#F7F5F1;white-space:nowrap;transform-origin:0 0}
+#word .ch{display:inline-block;opacity:0}
+#tag{position:absolute;font-family:'Inter',Arial,sans-serif;font-weight:600;font-size:40px;letter-spacing:.06em;
+  color:#C9C3DA;white-space:nowrap;opacity:0}
+#tag .plus{display:inline-block;color:#FF8A4C;font-weight:700;margin:0 6px}
+.ring{position:absolute;border:3px solid #9AFFFF;border-radius:48px;pointer-events:none;opacity:0}
+.streak{display:none}
+#slides{position:absolute;inset:0;z-index:10}
+.layer{position:absolute;inset:0;overflow:hidden;background:#F7F5F1;display:none}
+.layer .cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.layer img{display:block;width:1920px;height:1080px}
+.grid-ring{position:absolute;border:4px solid #9AFFFF;border-radius:18px;opacity:0;pointer-events:none;
+  box-shadow:0 0 0 6px rgba(154,255,255,.18),0 0 32px rgba(154,255,255,.55)}
+#grid-fix{left:973px;top:235px;width:850px;height:370px}
+#grid-test{left:98px;top:626px;width:853px;height:370px}
+#endcard{position:absolute;inset:0;z-index:40;display:none;opacity:0;
+  background:radial-gradient(circle at 74% 50%,#033855 0%,#1C1730 60%);font-family:'Inter',Arial,sans-serif}
+#endcard .l{position:absolute;left:130px;top:150px;width:900px}
+#endcard .lk{display:flex;align-items:center;gap:26px}
+#endcard .lk img{width:120px;height:120px}
+#endcard .bn{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:64px;color:#F7F5F1;margin:0;line-height:1}
+#endcard .bn span{color:#9AFFFF}
+#endcard .bs{font-size:30px;font-weight:600;color:#A49DBA;margin:12px 0 0;letter-spacing:.04em}
+#endcard h2{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:92px;line-height:1.02;
+  color:#F7F5F1;margin:110px 0 0;letter-spacing:-.02em}
+#endcard h2 b{color:#FF8A4C}
+#endcard .sub{font-size:36px;color:#C9C3DA;margin:30px 0 0;line-height:1.35}
+#endcard .who{position:absolute;left:130px;bottom:100px;font-size:30px;color:#C9C3DA;margin:0}
+#endcard .who b{color:#F7F5F1;font-weight:600}
+#endcard .qrbox{position:absolute;right:150px;top:150px;width:600px;padding:34px 34px 26px;background:#fff;
+  border-radius:36px;box-shadow:0 30px 90px rgba(0,0,0,.5);text-align:center;transform-origin:50% 50%}
+#endcard .qrbox img{width:532px;height:532px;display:block}
+#endcard .qrbox .scan{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:44px;color:#1C1730;margin:18px 0 4px}
+#endcard .qrbox .url{font-size:24px;color:#5F6475;margin:0}
+#endcard .ring2{position:absolute;right:150px;top:150px;width:668px;height:714px;border:4px solid #9AFFFF;
+  border-radius:40px;opacity:0;transform-origin:50% 50%}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="intro">
+  <div id="glow"></div>
+  <div id="logo" role="img" aria-label="Pinaka Studio logo">
+    <img id="tile" src="assets/tile-ice.png" alt="">
+    <div id="clip"><img id="cb" src="assets/chev-back.png" alt=""><img id="cf" src="assets/chev-front.png" alt=""><div id="sheen"></div></div>
+  </div>
+  <p id="word"><span class="ch">P</span><span class="ch">i</span><span class="ch">n</span><span class="ch">a</span><span class="ch">k</span><span class="ch">a</span><span class="ch">&nbsp;</span><span class="ch" style="color:#9AFFFF">S</span><span class="ch">t</span><span class="ch">u</span><span class="ch">d</span><span class="ch">i</span><span class="ch">o</span></p>
+  <div id="tag">AI <span class="plus">+</span> Human crew</div>
+  <div class="ring" id="ring1"></div>
+  <div class="ring" id="ring2"></div>
+</div>
+<div id="slides">
+<!--LAYERS-->
+</div>
+<div id="endcard">
+  <div class="l">
+    <div class="lk"><img src="assets/logo-ice-hq.png" alt="Pinaka Studio logo"><div><p class="bn">Pinaka <span>Studio</span></p><p class="bs">AI + Human crew</p></div></div>
+    <h2>Book your <b>free</b><br>30-minute call</h2>
+    <p class="sub">We walk you through your audit<br>and the plan to fix it.</p>
+  </div>
+  <p class="who"><b>Rahul Soni</b> · Founder, Pinaka Intelligence · WhatsApp +91 96643 69464</p>
+  <div class="ring2"></div>
+  <div class="qrbox"><img src="assets/qr-calendly.png" alt="QR code to book a call on Calendly"><p class="scan">Scan to book</p><p class="url">calendly.com/rs-pinakaintelligence/30min</p></div>
+</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeOut5 = x => 1 - Math.pow(1 - x, 5);
+const easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeBack = (x, c = 1.6) => { const d = c + 1; return 1 + d * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+
+let L, W;
+function measure() {
+  $('#logo').style.transform = '';
+  $('#word').style.transform = '';
+  L = $('#logo').getBoundingClientRect();
+  W = $('#word').getBoundingClientRect();
+}
+const LOGO_BIG = 260, WORD_SCALE = 2.7, GAP = 52;
+function lockupStart() {
+  const wW = W.width * WORD_SCALE, total = LOGO_BIG + GAP + wW;
+  const x0 = 960 - total / 2, yC = 478;
+  return { logo: { x: x0, y: yC - LOGO_BIG / 2, s: LOGO_BIG / L.width },
+           word: { x: x0 + LOGO_BIG + GAP, y: yC - (W.height * WORD_SCALE) / 2, s: WORD_SCALE },
+           tagY: yC + LOGO_BIG / 2 + 44, centre: { x: x0 + LOGO_BIG / 2, y: yC } };
+}
+function place(el, R, x, y, s) {
+  el.style.transformOrigin = '0 0';
+  el.style.transform = `translate(${x - R.left}px, ${y - R.top}px) scale(${s})`;
+}
+
+function renderIntro(t) {
+  const S = lockupStart();
+  const fade = 1 - easeInOut(seg(t, 2.72, 3.12));
+  $('#intro').style.opacity = fade;
+  $('#glow').style.opacity = easeOut(seg(t, 0, 0.6)) * fade;
+
+  const logo = $('#logo');
+  place(logo, L, S.logo.x, S.logo.y, S.logo.s);
+  logo.style.opacity = t < 0.22 ? 0 : fade;
+
+  const a = seg(t, 0.24, 0.80), rec = Math.sin(Math.PI * seg(t, 1.12, 1.40));
+  $('#tile').style.transform = `scale(${lerp(0.35, 1, easeBack(a, 1.3)) * (1 + 0.05 * rec)}) rotate(${lerp(-10, 0, easeOut(a))}deg)`;
+  $('#tile').style.opacity = easeOut(seg(t, 0.24, 0.50));
+  $('#clip').style.transform = `scale(${lerp(0.35, 1, easeBack(a, 1.3)) * (1 + 0.05 * rec)}) rotate(${lerp(-10, 0, easeOut(a))}deg)`;
+
+  const b = seg(t, 0.62, 1.02), f = seg(t, 0.78, 1.18);
+  $('#cb').style.transform = `translateX(${lerp(-115, 0, easeOut5(b))}%)`;
+  $('#cf').style.transform = `translateX(${lerp(-120, 0, easeBack(f, 1.8))}%)`;
+  $('#cb').style.opacity = b > 0 ? 1 : 0;
+  $('#cf').style.opacity = f > 0 ? 1 : 0;
+
+  [['#ring1', 1.15], ['#ring2', 1.38]].forEach(([id, st]) => {
+    const p = seg(t, st, st + 0.9), el = $(id), sz = LOGO_BIG * lerp(1, 2.0, easeOut(p));
+    el.style.width = el.style.height = sz + 'px';
+    el.style.left = (S.centre.x - sz / 2) + 'px';
+    el.style.top = (S.centre.y - sz / 2) + 'px';
+    el.style.borderRadius = (sz * 0.234) + 'px';
+    el.style.opacity = p <= 0 || p >= 1 ? 0 : 0.55 * (1 - p);
+  });
+
+  const word = $('#word');
+  place(word, W, S.word.x, S.word.y, S.word.s);
+  $$('#word .ch').forEach((c, i) => {
+    const p = easeOut(seg(t, 1.22 + i * 0.025, 1.52 + i * 0.025));
+    c.style.opacity = p;
+    c.style.transform = `translateY(${lerp(16, 0, p)}px)`;
+  });
+
+  const tag = $('#tag'), up = easeOut(seg(t, 1.52, 1.92));
+  tag.style.left = (960 - tag.offsetWidth / 2) + 'px';
+  tag.style.top = (S.tagY + lerp(18, 0, up)) + 'px';
+  tag.style.opacity = up * fade;
+  $('#tag .plus').style.transform = `scale(${1 + 0.45 * Math.sin(Math.PI * seg(t, 1.72, 2.12))})`;
+}
+
+function show(id) {
+  $$('.layer').forEach(l => { l.style.display = l.id === 'L-' + id ? 'block' : 'none'; });
+}
+function cam(id, s, fx, fy) {
+  const el = document.querySelector('#L-' + id + ' .cam');
+  if (!el) return;
+  const tx = clamp(960 - fx * s, 1920 - 1920 * s, 0);
+  const ty = clamp(540 - fy * s, 1080 - 1080 * s, 0);
+  el.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+}
+function camLerp(id, a, b, x) {
+  cam(id, lerp(a[0], b[0], x), lerp(a[1], b[1], x), lerp(a[2], b[2], x));
+}
+const WIDE = [1, 960, 540];
+
+window.renderAll = function (T) {
+  const C = Object.assign({
+    pins: 11.7, gridStart: 16.2, grid: [16.28, 17.52, 18.04, 18.54], road: 18.85,
+    annex: [20.0, 20.4, 20.8, 21.2], annexEnd: 21.6, v6: 21.85, endStart: 25.2
+  }, window.CUES || {});
+  const intro = $('#intro'), end = $('#endcard');
+
+  if (T < 3.55) {
+    intro.style.display = 'block';
+    renderIntro(T);
+    show('cover');
+    cam('cover', 1, 960, 540);
+    $('#L-cover').style.opacity = easeOut(seg(T, 3.02, 3.50));
+    end.style.display = 'none';
+    return;
+  }
+  intro.style.display = 'none';
+
+  if (T >= C.endStart) {
+    show(null);
+    end.style.display = 'block';
+    const e = easeOut(seg(T, C.endStart, C.endStart + 0.35));
+    end.style.opacity = e;
+    $('#endcard .l').style.transform = `translateY(${lerp(30, 0, e)}px)`;
+    const q = seg(T, C.endStart + 0.15, C.endStart + 0.62);
+    const qs = q <= 0 ? 0 : easeBack(q, 1.6);
+    $('#endcard .qrbox').style.transform = `scale(${lerp(0.82, 1, qs)})`;
+    $('#endcard .qrbox').style.opacity = easeOut(q);
+    const r = seg(T, C.endStart + 0.65, C.endStart + 1.55);
+    $('#endcard .ring2').style.opacity = r > 0 && r < 1 ? 0.75 * (1 - r) : 0;
+    $('#endcard .ring2').style.transform = `scale(${lerp(1, 1.08, easeOut(r))})`;
+    return;
+  }
+  end.style.display = 'none';
+
+  if (T < 6.3) {
+    show('cover');
+    $('#L-cover').style.opacity = 1;
+    camLerp('cover', WIDE, [1.06, 980, 520], easeInOut(seg(T, 3.7, 6.2)));
+    return;
+  }
+
+  if (T < 10.1) {
+    show('glance');
+    if (T < 7.55) cam('glance', ...WIDE);
+    else if (T < 8.45) camLerp('glance', WIDE, [1.22, 960, 320], easeInOut(seg(T, 7.55, 8.35)));
+    else if (T < 9.0) cam('glance', 1.22, 960, 320);
+    else camLerp('glance', [1.22, 960, 320], [1.15, 960, 850], easeInOut(seg(T, 9.0, 9.8)));
+    return;
+  }
+
+  if (T < 14.7) {
+    show('ad');
+    const AD = [1.34, 430, 430], NOTES = [1.24, 1400, 455];
+    if (T < 10.8) cam('ad', ...WIDE);
+    else if (T < 11.65) camLerp('ad', WIDE, AD, easeInOut(seg(T, 10.8, 11.65)));
+    else if (T < 12.55) cam('ad', ...AD);
+    else if (T < 13.45) camLerp('ad', AD, NOTES, easeInOut(seg(T, 12.55, 13.45)));
+    else if (T < 14.1) cam('ad', ...NOTES);
+    else camLerp('ad', NOTES, WIDE, easeInOut(seg(T, 14.1, 14.65)));
+    return;
+  }
+
+  if (T < C.gridStart) {
+    show('choices');
+    const w = easeOut(seg(T, 14.7, 14.96));
+    const layer = $('#L-choices');
+    layer.style.transform = `translateX(${lerp(650, 0, w)}px)`;
+    layer.style.opacity = w;
+    cam('choices', 1 + 0.02 * easeInOut(seg(T, 15.0, 16.1)), 960, 540);
+    return;
+  }
+
+  if (T < C.road) {
+    show('grid');
+    cam('grid', 1 + 0.02 * easeInOut(seg(T, C.gridStart, C.road)), 960, 540);
+    const fix = easeOut(seg(T, C.gridStart + 0.05, C.gridStart + 0.35));
+    const test = easeOut(seg(T, C.grid[2], C.grid[2] + 0.30));
+    const fp = 0.9 + 0.1 * Math.sin(Math.PI * seg(T, C.gridStart + 0.35, C.gridStart + 0.95));
+    const tp = 0.9 + 0.1 * Math.sin(Math.PI * seg(T, C.grid[2] + 0.30, C.grid[2] + 0.90));
+    $('#grid-fix').style.opacity = fix * (1 - test) * fp;
+    $('#grid-test').style.opacity = test * tp;
+    return;
+  }
+
+  if (T < C.annex[0]) {
+    show('roadmap');
+    cam('roadmap', 1 + 0.05 * easeInOut(seg(T, C.road, 20.0)), 960, 540);
+    return;
+  }
+
+  if (T < C.annexEnd) {
+    const ids = ['scorecard', 'flags', 'profile', 'rivals'];
+    const k = Math.max(0, C.annex.filter(t => T >= t).length - 1);
+    show(ids[k]);
+    cam(ids[k], 1.02, 960, 540);
+    return;
+  }
+
+  if (T < C.endStart) {
+    show('offer');
+    const z = easeInOut(seg(T, C.v6 + 0.3, C.endStart - 0.2));
+    camLerp('offer', WIDE, [1.04, 960, 600], z);
+    return;
+  }
+};
+
+document.fonts.ready.then(() => {
+  measure();
+  window.__masterReady = true;
+  if (!/film/.test(location.search) && !window.MASTER) {
+    const t0 = performance.now();
+    (function loop() {
+      window.renderAll(((performance.now() - t0) / 1000) % 30);
+      requestAnimationFrame(loop);
+    })();
+  }
+});
+</script>
+</body>
+</html>

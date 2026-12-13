@@ -118,3 +118,10 @@ python tools/pipeline.py <run> v21
 ```
 
 This builds the two sheets, the 16-slide deck, the PDF and both QC manifests.
+
+## Pitch video
+
+The 30-second pitch is a separate flow on the rendered deck, not a second deck
+build. It uses the same slide PNGs and a fixed timeline; see
+[`PITCH_VIDEO.md`](PITCH_VIDEO.md). Run `python tools/pipeline.py <run> pitch`
+after the deck stage.
