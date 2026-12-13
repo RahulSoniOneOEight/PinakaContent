@@ -29,7 +29,7 @@ Fixed lines:
 | b1a | Name Pinaka Studio | fixed | “Hi, Pinaka Studio here.” |
 | b1b | Set up the comparison | ≤ 9 | “We looked at your ad beside your rivals'.” |
 | b2 | One real strength | ≤ 8 | “Your ask is actually stronger than theirs.” |
-| b3 | The gap, in two sentences | ≤ 13 | “Your offer code leads. The coffee promise is behind.” |
+| b3 | The gap, in two sentences | ≤ 13 | Blue Tokai example: “Your offer code leads. The coffee promise is behind.” Use the client's actual gap. |
 | b4 | What the pack gives | ≤ 15 | “This analysis pack gives you decisions, what to fix, what to A-B test, and when.” |
 | b5 | Evidence line | ≤ 8 | “Backed by a fifty-four-parameter analysis per creative.” |
 | b6 | Fixed close and ask | fixed | “That's Pinaka Studio, an AI plus human crew. Book your free call.” |
@@ -46,8 +46,10 @@ Total: **55–72 words**. “Pinaka Studio” appears exactly twice, in b1a and 
 ### b3
 
 - Write **two complete sentences**.
-- Use **“offer code”**, not just “code”.
-- Name the contrast explicitly: offer code vs coffee promise.
+- Use the client's actual offer or gap. For a discount code, say **“offer code”**,
+  not just “code”.
+- Name the contrast explicitly. Blue Tokai example: “Your offer code leads. The
+  coffee promise is behind.” For another client, name their actual promise.
 - Split the sentence at the full stop; the voice uses a 0.35 s gap.
 - Do not use “You lose people at the promise” unless the deck explicitly says
   people drop off there. That is an inference; the GPT review rejected it.
