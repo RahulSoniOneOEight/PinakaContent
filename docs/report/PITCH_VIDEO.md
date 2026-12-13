@@ -25,6 +25,17 @@ set of numbers.
 | QR end card (Calendly, Pinaka colours) | Pitch lines (b4, b5) from the deck |
 | Timeline, voices, mix, thumbnail style | Parameter count, if a different codebook was used |
 
+## Fixed opening
+
+Every video uses the supplied reference
+`tools/pitch_video/template/assets/pinaka-intro-2.5s.mp4`. The first **2.1 s**
+is the actual logo build and handover; it fades to the client's own cover at
+2.1 s. The reference's old cover is never used. The opening is identical on
+every client video; only the cover that follows it changes.
+
+Config (optional): `intro_video`, `intro_seconds` (default 2.1) and
+`intro_fade` (default 0.3).
+
 ## Timeline
 
 | Part | Line | Voice starts | Slot | On screen |
@@ -68,7 +79,9 @@ window so the fixed close is never shortened.
 
 1. Meeting voice: plain, direct, “we” and “you”, contractions, one thought per
    slide. The written deck stays second-person; the spoken pitch uses the
-   approved meeting voice.
+   approved meeting voice. A client-approved conversational variant may rewrite
+   b2–b5 as one colleague talking to another; keep one voice, the fixed opening
+   and close, and the same line limits.
 2. Audio may use second person: “you”, “your”, “your creative”, “your ad”.
    Never speak the client's name. Say “your ads” / “your rivals” when that is
    the natural phrase.
@@ -152,7 +165,7 @@ pitch/
   script_report.json          # derived placeholders + script QC
   video.html                  # the deterministic page
   slides/                     # the 11 deck slides used in the video
-  assets/                     # bell, logo, QR, fonts
+  assets/                     # bell, logo, QR, fonts, fixed intro
   audio/male_blend/           # b1a…b6.wav, lengths.json, cues.json
   audio/female/
   stills/                     # check frames

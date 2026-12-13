@@ -183,8 +183,9 @@ window.renderAll = function (T) {
     annex: [20.0, 20.4, 20.8, 21.2], annexEnd: 21.6, v6: 21.85, endStart: 25.2
   }, window.CUES || {});
   const intro = $('#intro'), end = $('#endcard');
+  const introEnd = Number((window.PAGE_OPTIONS && window.PAGE_OPTIONS.introEnd) || 3.55);
 
-  if (T < 3.55) {
+  if (T < introEnd) {
     intro.style.display = 'block';
     renderIntro(T);
     show('cover');

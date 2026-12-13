@@ -488,7 +488,10 @@ def pitch_run(run, config):
                               script=script, plan_only=cfg.get("plan_only", False),
                               film=cfg.get("film", True), rederive=cfg.get("rederive", False),
                               slide_map=cfg.get("slide_map"),
-                              page_options=cfg.get("page_options"))
+                              page_options=cfg.get("page_options"),
+                              intro_video=cfg.get("intro_video"),
+                              intro_seconds=cfg.get("intro_seconds", 2.1),
+                              intro_fade=cfg.get("intro_fade", 0.3))
     issues = result.get("issues", [])
     for issue in issues:
         print("ISSUE", issue)

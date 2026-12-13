@@ -417,10 +417,16 @@ def test_page_options_are_injected(tmp_path):
     lines = pitch_flow.derive_script(data)["lines"]
     project = tmp_path / "pitch"
     pitch_flow.write_project(project, data, slides, lines,
-                             page_options={"gridRings": False})
+                             page_options={"gridRings": False, "introEnd": 2.1})
     page = (project / "video.html").read_text(encoding="utf-8")
-    assert 'window.PAGE_OPTIONS = {"gridRings": false};' in page
+    assert 'window.PAGE_OPTIONS = {"gridRings": false, "introEnd": 2.1};' in page
     assert "<!--PAGE_OPTIONS-->" not in page
+
+
+def test_fixed_intro_asset_is_present():
+    intro = ROOT / "tools" / "pitch_video" / "template" / "assets" / "pinaka-intro-2.5s.mp4"
+    assert intro.is_file()
+    assert intro.stat().st_size > 100_000
 
 
 def test_write_project_builds_the_page_and_script(tmp_path):

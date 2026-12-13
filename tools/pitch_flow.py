@@ -11,6 +11,9 @@ count. The picture is the deck's rendered PNGs, not a second HTML build.
   python tools/pitch_flow.py runs/<run> --slide-map map.json  # different deck order
   python tools/pitch_flow.py runs/<run> --page-options page.json  # wide ad/glance, no rings
 
+Every full render starts with the fixed `assets/pinaka-intro-2.5s.mp4`:
+the actual logo build runs to 2.1 s, then fades into the client's cover.
+
 An existing ``pitch/script.json`` is reused only for the deck fingerprint it was
 approved for; a changed deck requires ``--script`` or ``--rederive``. Plan-only
 and no-film runs mark ``pitch_status.json`` as planning and never replace the
@@ -64,6 +67,7 @@ ASSETS = [
     "logo-ice-hq.png", "qr-calendly.png",
     "space-grotesk-latin-500-normal.woff2", "space-grotesk-latin-700-normal.woff2",
     "inter-latin-400-normal.woff2", "inter-latin-600-normal.woff2",
+    "pinaka-intro-2.5s.mp4",
 ]
 
 DEFAULT_VOICES = [
@@ -480,6 +484,40 @@ def _ffprobe_duration(path: Path) -> float:
     return float(out)
 
 
+def _prepend_intro(picture: Path, intro: Path, seconds: float = 2.1,
+                   fade: float = 0.3) -> None:
+    """Replace the generated page intro with the fixed Pinaka Studio intro."""
+    s, f = float(seconds), float(fade)
+    if not 0 < s < 30:
+        raise RuntimeError(f"intro seconds must be between 0 and 30: {s}")
+    tmp = picture.with_name(picture.stem + ".intro.mp4")
+    filt = (
+        f"[0:v]trim=0:{s},setpts=PTS-STARTPTS,fps=30,scale=1920:1080,setsar=1,"
+        f"fade=t=out:st={max(0, s - f)}:d={f}[a];"
+        f"[1:v]trim=start={s},setpts=PTS-STARTPTS,fps=30,scale=1920:1080,setsar=1,"
+        f"fade=t=in:st=0:d={f}[b];"
+        "[a][b]concat=n=2:v=1:a=0[v]"
+    )
+    subprocess.check_call(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(intro), "-i", str(picture),
+         "-filter_complex", filt, "-map", "[v]", "-an", "-c:v", "libx264",
+         "-crf", "17", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(tmp)])
+    picture.unlink(missing_ok=True)
+    tmp.replace(picture)
+
+
+def _intro_review_frames(output: Path, project: Path,
+                         times=(0.5, 1.0, 1.5, 2.0, 2.5)) -> None:
+    stills = project / "stills"
+    stills.mkdir(exist_ok=True)
+    for t in times:
+        path = stills / f"t{t:06.2f}.jpg"
+        subprocess.check_call(
+            ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}",
+             "-i", str(output), "-map", "0:v:0", "-frames:v", "1",
+             "-q:v", "2", str(path)])
+
+
 def _embed_cover(output: Path, still: Path, project: Path) -> dict:
     """Make 1920 and 1280 thumbnails and attach the 1920 one as MP4 cover art."""
     from PIL import Image
@@ -653,12 +691,20 @@ def build(run: Path, deck: Path | None = None, out: Path | None = None,
           voices: list[dict] | None = None, script: Path | None = None,
           plan_only: bool = False, film: bool = True,
           rederive: bool = False, slide_map: dict | None = None,
-          page_options: dict | None = None) -> dict:
+          page_options: dict | None = None, intro_video: Path | None = None,
+          intro_seconds: float = 2.1, intro_fade: float = 0.3) -> dict:
     run = Path(run).resolve()
     deck = Path(deck).resolve() if deck else run / "deck"
     project = Path(out).resolve() if out else run / "pitch"
     script = Path(script).resolve() if script else None
     delivery = film and not plan_only
+    page_options = dict(page_options or {})
+    intro_path = (Path(intro_video).resolve() if intro_video
+                  else TEMPLATE / "assets" / "pinaka-intro-2.5s.mp4")
+    if not intro_path.is_file():
+        intro_path = None
+    if intro_path:
+        page_options["introEnd"] = intro_seconds
     if delivery:
         _begin_run(project)
     try:
@@ -731,9 +777,14 @@ def build(run: Path, deck: Path | None = None, out: Path | None = None,
             still_results.append({"name": name, "page_errors": page_errors})
             if film:
                 _run(SCRIPTS / "film.py", project, "--voice", name)
+                if intro_path:
+                    _prepend_intro(project / f"picture-{name}.mp4", intro_path,
+                                   intro_seconds, intro_fade)
                 out_name = f"Pinaka Studio pitch 30s - {voice.get('label', name)}.mp4"
                 _run(SCRIPTS / "mix.py", project, "--voice", name, "--out", out_name)
                 output = project / out_name
+                if intro_path:
+                    _intro_review_frames(output, project)
                 _embed_cover(output, project / "stills" / "t005.00.jpg", project)
                 result = _voice_qc(project, name, output)
                 results.append(result)

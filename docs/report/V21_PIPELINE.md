@@ -129,7 +129,9 @@ are fixed. If `pitch/script.json` exists it is reused only when
 flags, focal IDs and parameter count), so human edits are not overwritten but
 stale b2/b3 claims are not silently approved. `--rederive` or `"rederive": true`
 replaces it with a fresh derived script, and `--script path` uses an explicit
-approved file. A changed deck stops the run and asks for one of those two.
+approved file. A changed deck stops the run and asks for one of those two. A
+client-approved script can make b2–b5 conversational (one colleague talking to
+another); keep one voice, the fixed opening and close, and the same line limits.
 
 ```bash
 python tools/pipeline.py <run> pitch
@@ -183,6 +185,9 @@ pitch stage):
     "rederive": false,
     "slide_map": {},
     "page_options": {},
+    "intro_video": "",
+    "intro_seconds": 2.1,
+    "intro_fade": 0.3,
     "voices": [
       {"voice": "hm_omega:0.7+hm_psi:0.3", "name": "male_blend", "label": "Indian male voice"},
       {"voice": "hf_alpha", "name": "female", "label": "Indian female voice"}
@@ -190,6 +195,11 @@ pitch stage):
   }
 }
 ```
+
+The opening defaults to the fixed
+`tools/pitch_video/template/assets/pinaka-intro-2.5s.mp4`: 2.1 s of the actual
+logo build, a 0.3 s fade, then the client cover. The reference's old cover is
+never used.
 
 A deck with a different order supplies `slide_map`. `page_options` cover a
 three-ad comparison (`adMode: "wide"`), a full-width table glance
