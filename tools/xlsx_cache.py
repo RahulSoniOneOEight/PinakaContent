@@ -6,6 +6,7 @@ the workbook and writes the cached value into each formula cell's XML.
 """
 from __future__ import annotations
 
+import math
 import re
 import shutil
 import zipfile
@@ -41,15 +42,18 @@ def _sheet_paths(zf: zipfile.ZipFile) -> dict[str, str]:
     return out
 
 
+ERRORS = {"#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A", "#GETTING_DATA"}
+
+
 def _cell_value(value):
     if isinstance(value, bool):
         return ("b", "1" if value else "0")
     if isinstance(value, (int, float)):
+        if not math.isfinite(float(value)):
+            return (None, None)
         return (None, repr(value))
     if isinstance(value, str):
-        if value.startswith("#"):
-            return ("e", value)
-        return ("str", value)
+        return ("e", value) if value in ERRORS else ("str", value)
     return (None, None)
 
 
@@ -60,6 +64,7 @@ def inject(src: Path, dst: Path) -> dict:
     shutil.copy2(src, dst)
     tmp = dst.with_suffix(".cache.tmp")
     filled = 0
+    skipped = 0
     with zipfile.ZipFile(src) as zin:
         paths = _sheet_paths(zin)
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
@@ -84,7 +89,7 @@ def inject(src: Path, dst: Path) -> dict:
                             c.remove(old)
                         t, text = _cell_value(value)
                         if text is None:
-                            c.attrib.pop("t", None)
+                            skipped += 1
                             continue
                         if t:
                             c.set("t", t)
@@ -96,7 +101,7 @@ def inject(src: Path, dst: Path) -> dict:
                     data = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
                 zout.writestr(item, data)
     tmp.replace(dst)
-    return {"filled": filled, "dst": str(dst)}
+    return {"filled": filled, "skipped": skipped, "dst": str(dst)}
 
 
 if __name__ == "__main__":

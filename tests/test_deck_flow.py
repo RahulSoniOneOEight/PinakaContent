@@ -42,3 +42,15 @@ def test_formula_scalar_unwraps_numpy_arrays():
 def test_deck_copy_is_second_person():
     assert deck_flow.second_person("Our ads help us; we win") == "Your ads help you; you win"
     assert deck_flow.FIRST_PERSON.search(deck_flow.second_person("Our ads help us; we win")) is None
+
+
+def test_second_person_handles_ours():
+    assert deck_flow.second_person("Our ads help ours; we win, us too.") == "Your ads help yours; you win, you too."
+
+
+def test_cache_types_keep_errors_and_strings_distinct():
+    from xlsx_cache import _cell_value
+    assert _cell_value("#N/A") == ("e", "#N/A")
+    assert _cell_value("#not-an-excel-error") == ("str", "#not-an-excel-error")
+    assert _cell_value(True) == ("b", "1")
+    assert _cell_value(float("nan")) == (None, None)

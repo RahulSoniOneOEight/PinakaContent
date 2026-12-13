@@ -37,7 +37,7 @@ def _short(action):
         "Replace soft CTAs": "Direct ask + place",
         "Run 4?6 distinct": "Run 4?6 concepts",
         "Add a conversion layer": "Add a retargeting offer",
-        "Make the purple clay": "Make purple the signature",
+        "Make the purple clay": "Make one cue the signature",
         "Keep what works": "Keep the opening",
         "Show where to buy": "Name where to buy",
         "Add one hard trust": "Add hard proof",
@@ -122,9 +122,11 @@ def glance(data, picks):
         if not title:
             title = "The numbers"
         rendered.append((c["big"], title, fact, c["link"], c["label"], c["tone"]))
+    icons = {"Red flags": "route", "Scorecard": "chart-bar", "Fogg model": "message-2"}
     cards_html = "\n".join(
-        '<StatCard big="%s" title="%s" text="%s" to="{{slide:%s}}" label="%s"%s />'
-        % (esc(big), esc(title), esc(fact), link, esc(label), ' tone="good"' if tone == "good" else "")
+        '<StatCard icon="%s" big="%s" title="%s" text="%s" to="{{slide:%s}}" label="%s"%s />'
+        % (icons.get(label, "chart-bar"), esc(big), esc(title), esc(fact), link, esc(label),
+           ' tone="good"' if tone == "good" else "")
         for big, title, fact, link, label, tone in rendered
     )
     fm = base.frontmatter(
@@ -132,7 +134,7 @@ def glance(data, picks):
         title="Strong openings, weak buying path" if len(data.fids) > 1 else "The ad opens strong, the close does not",
         foot=f"Based on {len(data.fids)} {data.focal} {'ad' if len(data.fids) == 1 else 'ads'} and {data.m['n_rival']} rival ads. Tables in the annexes.",
     )
-    body = f"""<div class="row grow">
+    body = f"""<div class="stat-grid">
 {cards_html}
 </div>
 
@@ -233,7 +235,7 @@ def choices(data, picks):
             move = "Brief one ad for this moment"
         elif kind == "own_asset":
             title = f"Make {op} a signature" if op and len(op) < 28 else "Make one asset a signature"
-            move = (c.get("so_what") or "Use it in every mask ad")[:70]
+            move = (c.get("so_what") or "Use it in every ad")[:70]
         elif kind == "lever_gap":
             principle = c["source"].split(" \u00b7 ")[-1]
             title = f"Add {principle}"
@@ -386,19 +388,18 @@ Say the sample size and the confidence before any recommendation. Do not let a s
     return fm, body
 
 
-def build(run, sheet1, sheet2, deck_dir, creatives=None):
+def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     run, deck = Path(run), Path(deck_dir)
     deck.mkdir(parents=True, exist_ok=True)
     shutil.copytree(TEMPLATE, deck, dirs_exist_ok=True)
     (deck / "slides").mkdir(exist_ok=True)
-    for old in (deck / "slides").glob("*.md"):
-        old.unlink()
     (deck / "out").mkdir(exist_ok=True)
 
-    matrix_path = run / "v21_matrix_reviewed.json"
-    if not matrix_path.is_file():
-        matrix_path = run / "v21_matrix.json"
-    matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+    if matrix is None:
+        matrix_path = run / "v21_matrix_reviewed.json"
+        if not matrix_path.is_file():
+            matrix_path = run / "v21_matrix.json"
+        matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
     creatives = Path(creatives) if creatives else run / "creatives.json"
     ads = base.prepare_ads(deck, matrix, creatives)
 
@@ -410,6 +411,7 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None):
     base.extract(calc1, calc2, data_path)
     data = DeckData(json.loads(data_path.read_text(encoding="utf-8")))
     data.path = str(data_path)
+    data.d["product"] = matrix.get("product", "")
 
     slide3 = _slide_data(data, "annotated-ad")["creative"]
     remaining_focal = [c for c in data.fids if c != slide3]
@@ -460,9 +462,9 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None):
         if sid == "facts":
             nf = len(data.fids)
             shown = min(nf, 3)
-            fm["title"] = (f"How our one mask ad is built" if nf == 1
-                           else f"How our {shown} of {nf} mask ads are built" if nf > 3
-                           else f"How our {nf} mask ads are built")
+            fm["title"] = (f"How your one ad is built" if nf == 1
+                           else f"How your {shown} of {nf} ads are built" if nf > 3
+                           else f"How your {nf} ads are built")
         base.write_slide(deck, sid, fm, body)
 
     out = base.assemble(deck)
@@ -542,10 +544,17 @@ def qc(deck_dir, data_path=None, *, rendered=False):
                             issues.append(f"PDF link points to localhost: {uri}")
                             break
             except Exception as exc:
-                warnings.append(f"PDF page count not verified: {exc}")
+                issues.append(f"PDF could not be verified: {exc}")
         report = deck / "out" / "check.txt"
-        if report.is_file():
-            warns = len(re.findall(r"\bWARN\b", report.read_text(encoding="utf-8", errors="replace")))
+        if not report.is_file():
+            issues.append("check.py output missing")
+        else:
+            check_text = report.read_text(encoding="utf-8", errors="replace")
+            if "ERROR" in check_text or "Traceback" in check_text:
+                issues.append("check.py reported layout errors")
+            elif '"errors": 0' not in check_text:
+                issues.append("check.py did not report a clean run")
+            warns = len(re.findall(r"\bWARN\b", check_text))
             if warns:
                 warnings.append(f"{warns} layout warnings (expected whitespace bands)")
     return {"issues": issues, "warnings": warnings, "slides": len(slides),

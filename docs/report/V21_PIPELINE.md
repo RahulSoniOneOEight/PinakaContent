@@ -74,8 +74,8 @@ slide from `deck-data.json`; it does not copy the example deck.
 Card rule: a findings slide always has five cards in a 3 + 2 `stat-grid`, each
 with an icon and a one-line read; never four cards or a dead lower half. An
 annotated-ad slide uses 2–3 bullet points and an icon per note, never a paragraph.
-Every deck carries annexes: business parameters, style parameters, one ad profile
-per ad, and method/sources.
+The v2.1 deck carries five comparison annexes plus up to four ad profiles. The
+separate Blue Tokai pilot has its own 14-slide annex layout.
 
 `tools/deck_flow.py`:
 

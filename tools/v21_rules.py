@@ -360,7 +360,7 @@ class Engine:
                 "CTR, CVR", "Core 70%"))
         if "Q-ACT-04" in by_rule and ads("Q-ACT-04"):
             specs.append(("P2", "Fix", "5 · Act",
-                "Replace soft CTAs with a direct verb + place: 'Shop the 10-min mask on the brand site', shown and spoken.",
+                "Replace soft CTAs with a direct verb + place: 'Shop the product on the brand site', shown and spoken.",
                 finding("Q-ACT-04"), ads("Q-ACT-04"), "Med", "Low", 6, 7, 9,
                 "CTR", "Core 70%"))
         if "CAT-NO-URGENCY" in by_rule:
@@ -400,8 +400,8 @@ class Engine:
                 "Hold rate", "Core 70%"))
         if "ASSET-COLOUR" in by_rule:
             specs.append(("P2", "Test", "4 · Remember",
-                "Make the purple clay on skin the signature: first frame of every mask ad, same purple on end card and packshots.",
-                finding("ASSET-COLOUR"), "All mask creatives", "Med", "Low", 7, 5, 8,
+                "Make one distinctive product cue the signature: first frame of every ad, same cue on end card and packshots.",
+                finding("ASSET-COLOUR"), "All creatives", "Med", "Low", 7, 5, 8,
                 "Ad recall lift; asset survey uniqueness", "Iterate 20%"))
         if "DIV-MONO" in by_rule:
             specs.append(("P2", "Test", "0 · Strategy",

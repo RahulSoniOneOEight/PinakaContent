@@ -267,7 +267,7 @@ def _readme(path, matrix, sheet=1):
     n = len(matrix["creatives"])
     nf = sum(1 for c in matrix["creatives"] if c["brand"] == focal)
     nr = n - nf
-    ws.cell(1, 1).value = f"Sheet 1 · Parameters and Scores — {focal} face masks"
+    ws.cell(1, 1).value = f"Sheet {sheet} ? {'Parameters and Scores' if sheet == 1 else 'Insights and Strategy'} ? {focal} {matrix.get('product', '')}"
     ws.cell(5, 2).value = (
         f"{n} live paid ads: {nf} {focal}, {nr} rival ads from "
         f"{', '.join(brands[1:]) or 'no rival brand'}. India, Meta and YouTube/Google, Dec 2026"

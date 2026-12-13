@@ -44,10 +44,61 @@ def tool(name, *args):
 def cache_deliverables(out1, out2):
     """Keep formulas and add cached results so previewers show values."""
     from xlsx_cache import inject
+    from openpyxl import load_workbook
     for path in (out1, out2):
+        wb = load_workbook(path, read_only=True)
+        has_formulas = any(c.data_type == "f" for ws in wb for row in ws.iter_rows() for c in row)
+        wb.close()
+        if not has_formulas:
+            continue
         tmp = path.with_name(path.stem + ".cached.xlsx")
-        inject(path, tmp)
+        result = inject(path, tmp)
+        if not result.get("filled"):
+            raise RuntimeError(f"no cached formula results injected into {path.name}")
         tmp.replace(path)
+
+
+def validate_matrix_semantics(matrix):
+    from v21_rules import PARAMS
+    issues = []
+    ids = [c.get("id") for c in matrix.get("creatives", [])]
+    if len(ids) != len(set(ids)):
+        issues.append("creative IDs are not unique")
+    pids = [p.get("id") for p in matrix.get("parameters", [])]
+    if len(pids) != len(set(pids)):
+        issues.append("parameter IDs are not unique")
+    if set(pids) != set(PARAMS):
+        missing = sorted(set(PARAMS) - set(pids))
+        extra = sorted(set(pids) - set(PARAMS))
+        issues.append(f"parameter set mismatch; missing={missing[:4]}, extra={extra[:4]}")
+    focal = [c for c in matrix.get("creatives", []) if c.get("brand") == matrix.get("brand")]
+    rivals = [c for c in matrix.get("creatives", []) if c.get("brand") != matrix.get("brand")]
+    if not focal:
+        issues.append("no focal creative")
+    if not rivals:
+        issues.append("no rival creative")
+    for p in matrix.get("parameters", []):
+        labels = p.get("labels") or {}
+        if set(labels) != set(ids):
+            issues.append(f"{p.get('id')}: labels must cover exactly the creative IDs")
+            break
+        if any(not isinstance(v, str) or not v.strip() for v in labels.values()):
+            issues.append(f"{p.get('id')}: blank label")
+            break
+    return issues
+
+
+def template_creative_ids(path):
+    from openpyxl import load_workbook
+    wb = load_workbook(path, read_only=True)
+    ws = wb["Matrix"]
+    ids = set()
+    for col in range(6, 18):
+        value = ws.cell(6, col).value
+        if value:
+            ids.add(str(value).strip())
+    wb.close()
+    return ids
 
 
 def tracked(run):
@@ -380,10 +431,11 @@ def deck_run(run, config):
     deck = path("deck_dir", "deck")
     creatives = path("creatives") if config.get("creatives") else (run / "creatives.json")
     matrix = json.loads(path("matrix").read_text(encoding="utf-8"))
-    variable = len(matrix["creatives"]) != 12
+    approved = template_creative_ids(path("sheet1_template"))
+    variable = len(matrix["creatives"]) != 12 or any(c["id"] not in approved for c in matrix["creatives"])
     if variable:
         import deck_flow_variable
-        built = deck_flow_variable.build(run, out1, out2, deck, creatives=creatives)
+        built = deck_flow_variable.build(run, out1, out2, deck, creatives=creatives, matrix=matrix)
         structural = deck_flow_variable.qc(deck, built["data"])
         rendered = False
         if config.get("render_deck", True):
@@ -391,7 +443,7 @@ def deck_run(run, config):
             rendered = True
         result = deck_flow_variable.qc(deck, built["data"], rendered=rendered)
     else:
-        built = deck_flow.build(run, out1, out2, deck, creatives=creatives)
+        built = deck_flow.build(run, out1, out2, deck, creatives=creatives, matrix=matrix)
         structural = deck_flow.qc(deck, built["data"])
         rendered = False
         if config.get("render_deck", True):
@@ -428,7 +480,7 @@ def v21(run):
         return p if p.is_absolute() else (run / p)
 
     matrix_path = path("matrix")
-    template_path = path("template_matrix", str(matrix_path))
+    template_path = path("template_matrix") if config.get("template_matrix") else (run / "v21_template_matrix.json")
     if not matrix_path.is_file():
         v21_flow.extract(path("sheet1_template"), matrix_path)
     if not template_path.is_file():
@@ -441,12 +493,17 @@ def v21(run):
     if errors:
         raise RuntimeError("v21_matrix.json invalid: " + "; ".join(errors[:6]))
     from v21_rules import Engine
+    semantic = validate_matrix_semantics(matrix)
+    if semantic:
+        raise RuntimeError("v21_matrix.json semantically invalid: " + "; ".join(semantic[:6]))
     engine = Engine(matrix)
     insights = engine.generate()
     actions = engine.actions(insights)
     n_creatives = len(matrix["creatives"])
-    variable = n_creatives != 12
-    if n_creatives > 12:
+    approved = template_creative_ids(path("sheet1_template"))
+    arbitrary = any(c["id"] not in approved for c in matrix["creatives"])
+    variable = n_creatives != 12 or arbitrary
+    if n_creatives > 12 or arbitrary:
         import v21_dynamic
         v21_dynamic.build(path("sheet1_template"), path("sheet2_template"), matrix,
                           path("out1"), path("out2"))
@@ -462,7 +519,7 @@ def v21(run):
         v21_flow.update_stage_scores(path("out2"), matrix)
     cache_deliverables(path("out1"), path("out2"))
     memo = path("memo") if config.get("memo") else None
-    if n_creatives > 12:
+    if n_creatives > 12 or arbitrary:
         import v21_dynamic
         result = v21_dynamic.qc(path("out1"), path("out2"), matrix, memo=memo,
                                 expected_insights=insights, expected_actions=actions)

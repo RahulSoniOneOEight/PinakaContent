@@ -90,3 +90,30 @@ def test_v21_schema_accepts_twenty_creatives():
 
 def test_v21_schema_rejects_twenty_one_creatives():
     assert schema_errors(_with_count(21), "v21_matrix")
+
+
+def test_semantic_validator_accepts_one_focal_and_two_rivals():
+    from pipeline import validate_matrix_semantics
+    data = matrix()
+    data["creatives"] = [
+        {"id": "C0-1", "brand": "Brand", "format": "Image"},
+        {"id": "C1-1", "brand": "Rival A", "format": "Video"},
+        {"id": "C2-1", "brand": "Rival B", "format": "Image"},
+    ]
+    for p in data["parameters"]:
+        p["labels"] = {c["id"]: "Label" for c in data["creatives"]}
+    assert validate_matrix_semantics(data) == []
+
+
+def test_semantic_validator_rejects_no_rival_and_duplicate_ids():
+    from pipeline import validate_matrix_semantics
+    data = matrix()
+    data["creatives"] = [
+        {"id": "C0-1", "brand": "Brand", "format": "Image"},
+        {"id": "C0-1", "brand": "Brand", "format": "Video"},
+    ]
+    for p in data["parameters"]:
+        p["labels"] = {"C0-1": "Label"}
+    issues = validate_matrix_semantics(data)
+    assert any("unique" in i for i in issues)
+    assert any("rival" in i for i in issues)

@@ -80,6 +80,17 @@ def title_ok(title):
     return len(title) <= 55
 
 
+def _month(value):
+    text = str(value or "")
+    if len(text) >= 7:
+        names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        try:
+            return f"{names[int(text[5:7]) - 1]} {text[:4]}"
+        except (ValueError, IndexError):
+            pass
+    return text[:7]
+
+
 # ------------------------------------------------------------------- data access
 
 def read_json(path):
@@ -259,13 +270,13 @@ def cover(data: DeckData, picks):
     hero_placement = (data.card(hero).get("placement") or data.card(hero).get("format") or "").split("(")[0].strip()
     f = frontmatter(
         "cover", client=brand,
-        subtitle="Face masks · creative benchmark · Dec 2026",
+        subtitle=f"{data.d.get('product', 'Category')} | creative benchmark | {_month(data.m.get('date_seen'))}",
         foot="<b>Today:</b> four decisions, slide {{slide:roadmap}} · Pack: this deck + Sheet 1 · more on request",
     )
     body = f"""<div class="hero">
 <div class="txt">
-<h1>Our mask ads open strong, then make buying hard</h1>
-<p class="lede">Fix the buying step in 30 days with edits to live ads. Then test speed, once “10 minutes” is cleared.</p>
+<h1>Our ads open strong, then make buying hard</h1>
+<p class="lede">Fix the buying step in 30 days with edits to live ads. Then test the next claim, once it is cleared.</p>
 <p class="chip">{confidence} confidence · {n_rival} rival ads, {exact} of them exact masks</p>
 <div class="trio">
 <div><p class="n">{pts(stop['gap'])}</p><p class="l">our ads meet the Stop benchmark (rivals: {pct(stop['rivals'])})</p></div>
@@ -342,7 +353,7 @@ def ad_slide(data: DeckData, picks):
              ("ACT-03", "Nothing says where to buy",
               "Buy path: not shown. 8 of 9 rival ads name a site, app or marketplace.")]
     notes = [("1", "The first frame stops the scroll",
-              "Purple mask, extractor and a pain-first line, all inside 3 s.", True)]
+              "A pain-first opening, product in frame, all inside 3 s.", True)]
     for n, (pid, title, text) in enumerate(order, 2):
         if pid in gaps:
             notes.append((str(n), title, text, False))
@@ -371,7 +382,7 @@ def ad_slide(data: DeckData, picks):
 <AnnotatedAd src="/ads/{cid}.jpg" alt="Frame from {data.focal} ad {cid}" :w="270" :h="480" :pins="{pins}" />
 <div class="grow" style="display:flex; flex-direction:column; gap:14px">
 {notes_html}
-<div class="band"><p><b>What it means:</b> keep the purple, pain-first opening; rebuild the close with brand, proof and a named route.</p></div>
+<div class="band"><p><b>What it means:</b> keep the pain-first opening; rebuild the close with brand, proof and a named route.</p></div>
 </div>
 </div>
 
@@ -384,11 +395,11 @@ Walk the pins in order. The same pattern shows up in the other two focal ads: a 
 def choices(data: DeckData, picks):
     f = frontmatter(
         "main", eyebrow="Strategic choices",
-        title="Our position: the fast, purple mask",
+        title="Our position: the fast, distinctive ad",
         foot=f"Each card names the Sheet 2 tab it comes from. Treat moves as bets to test: {data.m['rival_exact']} of {data.m['n_rival']} rival ads are exact masks.",
     )
     cards = [
-        ("Be the fast mask",
+        ("Be the fast choice",
          "No ad is coded with Fast results as its core promise; all 3 are coded Visible results.",
          "Make the 10-minute de-tan the headline, once legal clears it",
          "Landscape · Core promise", False),
@@ -400,9 +411,9 @@ def choices(data: DeckData, picks):
          "Dot & Key uses an expert or test in 3 of 3 ads; we use none.",
          "Add a rating, review count or ‘dermatologically tested’",
          "Persuasion levers · Authority", False),
-        ("Make purple our signature",
-         "Purple clay is in 2 of our 3 ads and in no rival’s.",
-         "Test purple as the opening frame",
+        ("Own a distinctive cue",
+         "One product cue appears in our ads and in no rival's.",
+         "Test it as the opening frame",
          "Brand assets", False),
         ("Grow the men’s angle",
          "C0-14 is the only ad in the set cast for men.",
@@ -437,7 +448,7 @@ def grid(data: DeckData, picks):
         ("dd", "Double down", "Keep in every brief", [
             ("Pain-first hook", "2 of 3 vs 1 of 8"),
             ("Product on screen early", "Ahead of rivals"),
-            ("Purple mask on skin", "2 of 3, no rival"),
+            ("Distinctive product cue", "In your ads"),
         ]),
         ("fx", "Fix", "Next 30 days", [
             ("Name where to buy", "0 of 3 vs 8 of 9"),
@@ -547,7 +558,7 @@ def facts(data: DeckData, picks):
         )
     f = frontmatter(
         "annex", eyebrow="Annex 1 · Facts about our ads",
-        title=f"How our {len(data.fids)} mask ads are built",
+        title=f"How your {len(data.fids)} ads are built",
         foot="% of benchmark met per stage (shaded = under 60%). Source: Sheet 1 ? Scorecard A, Fix list. Tables in Annex 1: scorecard (slide 9) ? Fogg (slide 10) ? red flags (slide 11).",
     )
     body = f"""<div class="row grow">
@@ -747,7 +758,7 @@ def profile(data: DeckData, picks, sid, cid, number):
     if audience and audience.lower() not in ("unclear", "not visible", "n/a", "all"):
         extras.append(audience.lower())
     if (c.get("match") or "").lower() == "exact product":
-        extras.append("exact mask")
+        extras.append(f"exact {data.d.get('product', 'product')}")
     eyebrow = f"Annex {number} · Ad-level · {info['brand']} {cid} · {placement}"
     duration = str(info.get("duration") or "").strip()
     if duration and not duration.lower().startswith("n/a"):
@@ -836,16 +847,19 @@ One ad, read end to end in the same eight rows as every other profile.
 
 # ----------------------------------------------------------------------- build
 
-FIRST_PERSON = re.compile(r"\b(our|we|us)\b", re.I)
+FIRST_PERSON = re.compile(r"\b(our|ours|we|us)\b", re.I)
 
 
 def second_person(text):
-    """Client-facing voice: our -> your, we -> you, us -> you."""
+    """Client-facing voice: our/ours -> your/yours, we/us -> you."""
+    table = {"our": "your", "ours": "yours", "we": "you", "us": "you"}
     def repl(m):
         word = m.group(1)
-        if word[0].isupper():
-            return "You" if word.lower() in ("we", "us") else "Your"
-        return "you" if word in ("we", "us") else "your"
+        low = word.lower()
+        if low.startswith("we'"):
+            return ("You" if word[0].isupper() else "you") + word[2:]
+        out = table[low]
+        return out.title() if word[0].isupper() else out
     return FIRST_PERSON.sub(repl, text)
 
 
@@ -861,7 +875,7 @@ def write_slide(deck, sid, fm, body, client_voice=True):
     (deck / "slides" / f"{sid}.md").write_text(text, encoding="utf-8")
 
 
-def build(run, sheet1, sheet2, deck_dir, creatives=None):
+def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     run = Path(run)
     deck = Path(deck_dir)
     deck.mkdir(parents=True, exist_ok=True)
@@ -869,10 +883,11 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None):
     (deck / "slides").mkdir(exist_ok=True)
     (deck / "out").mkdir(exist_ok=True)
 
-    matrix_path = run / "v21_matrix_reviewed.json"
-    if not matrix_path.is_file():
-        matrix_path = run / "v21_matrix.json"
-    matrix = read_json(matrix_path)
+    if matrix is None:
+        matrix_path = run / "v21_matrix_reviewed.json"
+        if not matrix_path.is_file():
+            matrix_path = run / "v21_matrix.json"
+        matrix = read_json(matrix_path)
     creatives = Path(creatives) if creatives else run / "creatives.json"
 
     ads = prepare_ads(deck, matrix, creatives)
@@ -884,6 +899,7 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None):
     extract(calc1, calc2, data_path)
     data = DeckData(read_json(data_path))
     data.path = str(data_path)
+    data.d["product"] = matrix.get("product", "")
     data.d["_ads_dir"] = str(deck / "public" / "ads")
     bad = [s["name"] for s in data.stage_rows if s["rivals"] is None]
     if bad:
@@ -959,6 +975,9 @@ def render(deck_dir, port=3030, count=16):
     npm = shutil.which("npm.cmd") or shutil.which("npm") or "npm"
     out = deck / "out"
     out.mkdir(exist_ok=True)
+    for stale in list(out.glob("slide-*.png")) + [out / "deck.pdf", out / "check.txt"]:
+        if stale.is_file():
+            stale.unlink()
     env = dict(os.environ, NODE_OPTIONS="--max-old-space-size=4096")
     # Never reuse a server that may still be serving another deck.
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -970,8 +989,9 @@ def render(deck_dir, port=3030, count=16):
                                  errors="replace", env=env, timeout=900)
         if install.returncode != 0:
             raise RuntimeError(f"npm install failed:\n{install.stdout}\n{install.stderr}")
+    log = (out / "slidev.log").open("w", encoding="utf-8", errors="replace")
     server = subprocess.Popen([npx, "slidev", "--port", str(port)], cwd=str(deck),
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
+                              stdout=log, stderr=subprocess.STDOUT, env=env,
                               shell=False)
     try:
         if not wait_port(port, 150):
@@ -993,8 +1013,16 @@ def render(deck_dir, port=3030, count=16):
             raise RuntimeError(f"slidev export failed:\n{export.stdout}\n{export.stderr}")
         return {"check": check_out.strip(), "pdf": str(pdf), "png": len(list(out.glob("slide-*.png")))}
     finally:
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(server.pid)],
-                       capture_output=True, text=True)
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(server.pid)],
+                           capture_output=True, text=True)
+        else:
+            server.terminate()
+            try:
+                server.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                server.kill()
+        log.close()
 
 
 # -------------------------------------------------------------------------- QC
@@ -1092,7 +1120,7 @@ def qc(deck_dir, data_path=None, *, rendered=False):
                             issues.append(f"PDF link points to localhost: {uri}")
                             break
             except Exception as exc:  # noqa: BLE001
-                warnings.append(f"PDF page count not verified: {exc}")
+                issues.append(f"PDF could not be verified: {exc}")
         report = deck / "out" / "check.txt"
         if not report.is_file():
             issues.append("check.py output missing")
