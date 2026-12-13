@@ -1,8 +1,8 @@
 # Report visual guide
 
 Notes for the `report-document` and `report-review` skills and for `report_kit/`. They make every
-benchmark report look deliberate and stay readable, in any category. The Blue Tokai report
-(`report_detailed_v3.html`) is the worked example.
+benchmark report look deliberate and stay readable, in any category. The Blue Tokai tracked
+report (`report_detailed.html`) is the worked example.
 
 ## 1. Palettes (tokens, not hex in templates)
 

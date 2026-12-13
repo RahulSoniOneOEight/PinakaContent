@@ -356,7 +356,7 @@ def main(run, gates=False):
     is_tracked = tracked(run)
     report_files = (["report_content.json", "report_summary.html", "report_detailed.html",
                      "activity_calendar.xlsx"] if is_tracked else
-                    ["report_content.json", "report.html", "report_detailed.html"])
+                    ["report_content.json", "report.md", "creative_notes.md"])
     steps = [("brief-intake", ["brief.json"]), ("competitor-discovery", ["competitors.json"]),
              ("creative-collection", ["creatives.json"]), ("creative-analysis", ["analysis/"]),
              ("benchmark-synthesis", ["synthesis.json", "decisions.json"]),
@@ -427,11 +427,9 @@ def main(run, gates=False):
             ],
             "report-document": [
                 ("report_content.json", ["synthesis.json", "recommendations.json", "stats.json", "decisions.json"]),
-                ("report.html", ["report_content.json", "stats.json", "decisions.json", *analyses]),
-                ("report_detailed.html", ["report_content.json", "stats.json", "decisions.json", *analyses]),
             ],
             "report-review": [
-                ("review.json", ["report.html", "report_detailed.html", "report.md", "report_content.json"]),
+                ("review.json", ["report.md", "report_content.json"]),
             ],
         }
         if is_tracked:

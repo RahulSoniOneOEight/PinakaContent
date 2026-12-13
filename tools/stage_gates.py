@@ -416,24 +416,6 @@ def table_status_warnings(content):
     return warnings
 
 
-def _render_compare(run):
-    from render_html import Report
-    from report_kit import kit
-    run = Path(run)
-    rep = Report(run)
-    outputs = (("report.html", "pincon_benchmark_summary.html.j2", False),
-               ("report_detailed.html", "pincon_benchmark_detailed.html.j2", True))
-    issues = [f"report: {p}" for p in dict.fromkeys(rep.problems)]
-    for name, layout, detailed in outputs:
-        expected = kit.render(layout, rep.context(detailed))
-        path = run / name
-        if not path.is_file():
-            issues.append(f"{name} missing")
-        elif path.read_text(encoding="utf-8") != expected:
-            issues.append(f"{name} is not the current render of report_content.json; rerun render_html.py")
-    return issues
-
-
 def report_gate(run):
     from validate import schema_errors
     content = load(run, "report_content.json")
@@ -472,10 +454,6 @@ def report_gate(run):
     ids = [i.get("idea_id") for i in rec if i.get("idea_id")]
     if len(ids) != len(set(ids)):
         issues.append("recommendations: duplicate idea_id")
-    try:
-        issues += _render_compare(run)
-    except (OSError, KeyError, TypeError, ValueError) as exc:
-        issues.append(f"report render check failed ({type(exc).__name__}: {exc})")
     return issues, warnings
 
 

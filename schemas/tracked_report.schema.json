@@ -390,6 +390,11 @@
               "type": {"type": "string"},
               "title": {"type": "string"},
               "summary": {"type": "string"},
+              "audience": {"type": "string"},
+              "platform": {"type": "string"},
+              "offer": {"type": "string"},
+              "style": {"type": "string"},
+              "message": {"type": "string"},
               "why": {"type": "string"},
               "stage": {"type": "string"},
               "format": {"type": "string"},
@@ -441,9 +446,11 @@
             "beat": {"type": "string"},
             "from": {"type": "number"},
             "to": {"type": "number"},
+            "span": {"type": "string"},
             "what": {"type": "string"}
           },
-          "required": ["beat", "from", "to", "what"],
+          "required": ["beat", "what"],
+          "anyOf": [{"required": ["from", "to"]}, {"required": ["span"]}],
           "additionalProperties": false
         }
       }

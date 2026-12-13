@@ -226,8 +226,7 @@ class PipelineTests(unittest.TestCase):
             now = time.time()
             for i, name in enumerate(("stats.json", "decisions.json", "synthesis.json",
                                        "recommendations.json", "report_content.json",
-                                       "report.md", "creative_notes.md", "report.html",
-                                       "report_detailed.html", "review.json"), 1):
+                                       "report.md", "creative_notes.md", "review.json"), 1):
                 os.utime(run / name, (now + i, now + i))
             notes = run / "creative_notes.md"
             notes.unlink()

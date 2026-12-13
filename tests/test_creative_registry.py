@@ -239,7 +239,7 @@ class CreativeRegistryTests(unittest.TestCase):
             self.assertEqual(len(json.loads(output)), 1)
 
     def test_registry_is_not_a_source_for_current_stats_or_reports(self):
-        for name in ("stats.py", "render_html.py", "render_report.py"):
+        for name in ("stats.py", "render_report.py"):
             self.assertNotIn("creative_registry", (ROOT / "tools" / name).read_text(encoding="utf-8"))
 
     def test_mark_verified_and_retire_are_audited(self):

@@ -4,8 +4,9 @@
 > benchmark, partial or launch and use `render_tracked.py` with the
 > `tracked_*` schemas to produce `report_summary.html`,
 > `report_detailed.html` and the three-tab `activity_calendar.xlsx`
-> (Summary / Past Activity Calendar / 90-Day Plan). The legacy
-> ten-section renderer remains for pre-migration briefs without `mode`.
+> (Summary / Past Activity Calendar / 90-Day Plan). Pre-migration briefs
+> without `mode` keep `report.md` and `creative_notes.md`; the legacy HTML
+> renderer has been removed.
 > See [`docs/report/MIGRATION.md`](docs/report/MIGRATION.md) and
 > [`docs/report/REPORT_SPEC.md`](docs/report/REPORT_SPEC.md).
 
@@ -13,7 +14,7 @@ Give it a brand and a product. It finds the competitors, collects their stronges
 
 The agent is a folder, not an app: Markdown instructions, a skill registry, knowledge files and small read-only Python tools. **OpenCode is the supported host**; Claude Code, Gemini CLI and the ChatGPT / Gemini apps remain optional. The AI you run it in does the thinking; no separate model key is needed in the project, though OpenCode/provider usage may be billed.
 
-An overview of the design for readers is in [`docs/PinCon_Benchmark_Agent1.html`](docs/PinCon_Benchmark_Agent1.html) (open in a browser), with the run flow in [`docs/PinCon_Benchmark_Run_Flow.html`](docs/PinCon_Benchmark_Run_Flow.html). The frameworks the agent uses, and the ones it refuses, are in [`docs/FRAMEWORKS.md`](docs/FRAMEWORKS.md). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). The reviewed-creative registry is documented in [`docs/creative-registry.md`](docs/creative-registry.md).
+The report format is documented in [`docs/report/REPORT_SPEC.md`](docs/report/REPORT_SPEC.md), with the track rules in [`docs/report/REPORT_TRACKS.md`](docs/report/REPORT_TRACKS.md). The frameworks the agent uses, and the ones it refuses, are in [`docs/FRAMEWORKS.md`](docs/FRAMEWORKS.md). What it does not do yet is listed in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md). The reviewed-creative registry is documented in [`docs/creative-registry.md`](docs/creative-registry.md).
 
 ## How a run works
 
@@ -41,7 +42,7 @@ Everything a run writes goes to `runs/<brand>-<date>/`, so a stopped run resumes
 - `report_detailed.html` (tracked detailed): **the combined report** — the same sections, plus Appendix A creative notes and Appendix B method and glossary.
 - `activity_calendar.xlsx`: the tracked workbook with exactly three tabs — **Summary**, **Past Activity Calendar** (weekly + monthly + creative focus) and **90-Day Plan** (phases, cadence, 13-week sprint, modules, scorecard and triggers). Legacy runs keep the older Guide / Calendar / Activity log workbook.
 
-Pre-migration briefs without `mode` still produce the legacy `report.html`, `report_detailed.html`, `report.md` and `creative_notes.md`.
+Pre-migration briefs without `mode` still produce the legacy `report.md` and `creative_notes.md`; the legacy HTML renderer is removed.
 
 Accuracy features: creatives are picked for the exact product first; on-screen text, safe zones, faces, colours, product sightings, cuts and sound are measured by code rather than guessed; every finding cites its evidence; a checker re-reads each creative without seeing the analysis and every disagreement is resolved; all counts in the report come from code; `evaluation/compare.py` scores the agent against manual analyses.
 
@@ -223,8 +224,7 @@ python tools/tracked_decide.py runs/<run>          mode-aware decision candidate
 python tools/render_tracked.py runs/<run>          build report_summary.html, report_detailed.html and the calendar
 python tools/review_tracked.py runs/<run>          track-aware review; --write saves review.json
 python tools/render_report.py runs/<run>           rebuild legacy report.md and creative_notes.md
-python tools/fetch_logo.py runs/<run> C<n> <website or image URL>   save a brand logo for the HTML reports
-python tools/render_html.py runs/<run>             build legacy report.html and report_detailed.html
+python tools/fetch_logo.py runs/<run> C<n> <website or image URL>   save a brand logo for the tracked reports
 python tools/review.py runs/<run> --links          legacy cross-file checks and link check
 python tools/clean_media.py runs/<run>             after review passes: delete downloaded videos, keep frames and evidence
 ```

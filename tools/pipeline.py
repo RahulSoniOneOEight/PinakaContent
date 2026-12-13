@@ -289,16 +289,12 @@ def render(run):
             raise RuntimeError("\n".join(problems))
     report = run / "report.md"
     notes = run / "creative_notes.md"
-    html = [run / "report.html", run / "report_detailed.html"]
     report_sources = [run / f for f in ("synthesis.json", "recommendations.json", "creatives.json")]
     report_sources += list((run / "analysis").glob("*.json"))
     if (not report.exists() or not notes.exists()
             or any(p.stat().st_mtime_ns > min(report.stat().st_mtime_ns, notes.stat().st_mtime_ns)
                    for p in report_sources)):
         tool("render_report.py", run)
-    # Render once here so the report gate compares the actual current templates,
-    # not a report that merely has a newer mtime.
-    tool("render_html.py", run)
     issues, warnings = stage_gates.gate(
         run, "decisions", lambda r: stage_gates.decision_gate(r, require_synthesis=True))
     report_gate(run, issues, warnings, "decisions")

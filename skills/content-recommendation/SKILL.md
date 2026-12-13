@@ -30,9 +30,6 @@ Read `brief.json` → `mode` first. If present, write
   first-party metric and a guardrail. Client prose follows
   `WRITING_STYLE.md`, counts, and confidence.
 
-## Legacy goal (brief without `mode`)
-`recommendations.json` (5 ideas by default), the final `report.md` (summary) and `creative_notes.md` (each creative's notes, the appendix).
-
 ## Steps
 1. Read `brief.json` and `synthesis.json` (and analyses when you need detail).
 2. Write 5 content ideas for the brand's product. Start from `brand_baseline`: what the brand is missing compared with the market. Mix:
@@ -57,8 +54,8 @@ Read `brief.json` → `mode` first. If present, write
    - `parameters`: the parameter IDs the idea is built on.
    - `based_on`: the creative ids or the market pattern it comes from (required).
 4. Write `recommendations.json` and validate it.
-5. Build the report: `python tools/render_report.py <run folder>` when Python is available; otherwise fill `templates/report.md` by hand in the same order. Every creative and competitor in the report links to its source.
-6. Continue to step 7 (report-document), which builds the HTML reports, then step 8 (report-review), before telling the user the run is done.
+5. Validate `recommendations.json`.
+6. Continue to step 7 (`report-document`), which runs `render_tracked.py` and `workbook_build.py`, then step 8 (`review_tracked.py`) before telling the user the run is done. Pre-migration runs without `mode` use `render_report.py` for markdown only; the legacy HTML path is removed.
 
 ## Rules
 - Ideas are for the brand in the brief, never copies of a competitor's creative - take the pattern, not the content.

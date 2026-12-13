@@ -9,7 +9,7 @@
   "all run files",
   "report.md",
   "report_content.json",
-  "report.html",
+  "report_summary.html",
   "report_detailed.html"
  ],
  "outputs": [
@@ -25,7 +25,6 @@
   "tools/review.py",
   "tools/review_tracked.py",
   "tools/render_report.py",
-  "tools/render_html.py",
   "tools/workbook_build.py",
   "web_fetch",
   "tools/pipeline.py",

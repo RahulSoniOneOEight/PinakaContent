@@ -14,11 +14,22 @@
   <nav class="rk-side" aria-label="Contents">
     <p class="rk-side-title">{{ side_title }}</p>
     <p class="rk-side-sub">{{ side_sub }}</p>
+    {% if toc_groups %}
+      {% for group in toc_groups %}
+      <p class="rk-side-group">{{ group.label }}</p>
+      <ol class="rk-toc">
+        {% for item in group['items'] %}
+        <li><a href="#{{ item.id }}"><span>{{ item.num }}</span><span>{{ item.title }}</span></a></li>
+        {% endfor %}
+      </ol>
+      {% endfor %}
+    {% else %}
     <ol class="rk-toc">
       {% for item in toc %}
       <li><a href="#{{ item.id }}"><span>{{ item.num }}</span><span>{{ item.title }}</span></a></li>
       {% endfor %}
     </ol>
+    {% endif %}
   </nav>
   <main class="rk-main">
     {% block main %}{% endblock %}

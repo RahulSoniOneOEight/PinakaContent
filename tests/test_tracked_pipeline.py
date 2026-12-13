@@ -10,7 +10,7 @@ from openpyxl import load_workbook
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from render_tracked import build as render_tracked  # noqa: E402
-from workbook_build import build as build_workbook, safe_text  # noqa: E402
+from workbook_build import build as build_workbook, fit_height, product_tag, purpose_tag, safe_text  # noqa: E402
 from review_tracked import check as review_tracked  # noqa: E402
 from tracked_decide import decide  # noqa: E402
 from tracked_run import tracked_issues  # noqa: E402
@@ -417,11 +417,88 @@ def test_tracked_workbook_has_the_three_report_tabs(tmp_path, mode):
     calendar = " ".join(str(c.value or "") for row in book["Past Activity Calendar"].iter_rows() for c in row)
     plan = " ".join(str(c.value or "") for row in book["90-Day Plan"].iter_rows() for c in row)
     assert "Brand snapshot" in summary and "Category benchmark" in summary
+    assert "Make the action explicit in the first and last frame" not in summary
+    assert "Ratings, reviews and creator proof are open ground" not in summary
     assert "Focus — weekly activity" in calendar and "Monthly view" in calendar and "Creative focus" in calendar
     assert "13-week sprint" in plan and "Creative component library" in plan and "Measurement scorecard" in plan
     assert "Trigger watch" in plan
+    trigger_row = next(i for i, row in enumerate(book["90-Day Plan"].iter_rows(values_only=True), 1)
+                       if str(row[0] or "").startswith("Trigger watch"))
+    for row in book["90-Day Plan"].iter_rows(min_row=trigger_row + 2,
+                                              max_row=trigger_row + 4, values_only=True):
+        assert str(row[2]).startswith("A new ")
+    assert "category is quiet" not in plan.lower()
+    assert "launches fade" not in plan.lower()
+    assert "results.." not in plan
+    assert "+15% vs baseline" not in plan
+    assert "+10% vs baseline" not in plan
     assert all(c.data_type != "f" for sh in book for row in sh for c in row)
     assert any(str(row[0].value or "").strip() == "W13" for row in book["90-Day Plan"].iter_rows())
+
+
+def test_workbook_labels_unscored_activity_and_unverified_route(tmp_path):
+    run = prepare(tmp_path / "scope", "partial")
+    creatives = json.loads((run / "creatives.json").read_text())
+    extra = dict(creatives["creatives"][-1], id="C0-3", kind="site_page")
+    creatives["creatives"].append(extra)
+    (run / "creatives.json").write_text(json.dumps(creatives), encoding="utf-8")
+    roster = json.loads((run / "roster.json").read_text())
+    event = dict(roster["activities"][0], brand="Our Brand",
+                 activity="Product page checked", source_url="https://example.com/pack",
+                 creative_ids=["C0-3"])
+    roster["activities"].append(event)
+    (run / "roster.json").write_text(json.dumps(roster), encoding="utf-8")
+    brief = json.loads((run / "brief.json").read_text())
+    brief["destination_type"] = "unknown"
+    brief["success_metric"] = "Product-page CTR"
+    (run / "brief.json").write_text(json.dumps(brief), encoding="utf-8")
+
+    build_workbook(run, overwrite=True)
+    book = load_workbook(run / "activity_calendar.xlsx", data_only=True)
+    calendar = " ".join(str(c.value or "") for row in book["Past Activity Calendar"].iter_rows() for c in row)
+    plan = " ".join(str(c.value or "") for row in book["90-Day Plan"].iter_rows() for c in row)
+    assert "C0-3 (activity only; not scored)" in calendar
+    assert "Destination click-through and conversion rates (confirm route)" in plan
+    assert "Product-page CTR" not in plan
+
+
+def test_calendar_tags_do_not_attribute_unrelated_activity_to_matched_product():
+    brief = {"product": "Brand mask"}
+    comps = {"brand": {"name": "Our Brand"}, "competitors": [
+        {"name": "Rival One", "product_name": "Rival mask"}
+    ]}
+    unrelated = {"activity": "Sunscreen launch", "type": "Organic post", "ongoing": False}
+    assert product_tag([unrelated], "Rival One", brief, comps) == "See activity"
+    assert product_tag([unrelated, unrelated], "Rival One", brief, comps) == "Products vary; see activity"
+    assert purpose_tag([unrelated]) == "Launch"  # Explicit launch in the activity.
+    assert purpose_tag([{"activity": "Sunscreen photo", "type": "Organic post",
+                         "ongoing": False}]) == "Not classified"
+    named = {"activity": "Rival mask display ad"}
+    assert product_tag([named], "Rival One", brief, comps) == "Rival mask"
+
+
+def test_workbook_allocates_height_for_long_weekly_and_monthly_cells(tmp_path):
+    run = prepare(tmp_path / "tall_cells", "partial")
+    roster = json.loads((run / "roster.json").read_text(encoding="utf-8"))
+    for i in range(3):
+        item = dict(roster["activities"][0], source_url=f"https://example.com/long/{i}",
+                    activity=("Creator clip describing texture, ingredient context, application, "
+                              "and a distinct purchase route without a verified mask claim. ") * 2,
+                    signal="The captured post shows the ingredient and product next to the caption.")
+        roster["activities"].append(item)
+    (run / "roster.json").write_text(json.dumps(roster), encoding="utf-8")
+    build_workbook(run, overwrite=True)
+    sheet = load_workbook(run / "activity_calendar.xlsx")["Past Activity Calendar"]
+    matched = 0
+    for row in sheet:
+        if any(isinstance(c.value, str) and c.value.startswith("4 · ") for c in row):
+            matched += 1
+            for cell in row[1:5]:
+                if isinstance(cell.value, str) and cell.value != "—":
+                    assert sheet.row_dimensions[cell.row].height >= fit_height(cell.value, 30, base=70)
+                    if cell.value.startswith("4 · "):
+                        assert cell.value.count("\n") >= 2
+    assert matched >= 2  # One weekly and one monthly cell.
 
 
 def test_workbook_never_writes_untrusted_copy_as_a_formula(tmp_path):

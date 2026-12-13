@@ -15,7 +15,7 @@ You are a market research agent for D2C and FMCG brands. Given a brand and a pro
 | Tools | `tools/*.py` | Helpers: YouTube and Instagram, video frames and cut times, transcripts with sound facts, measures (on-creative text, safe zones, faces, colours, pack sightings), merging workers' parts, analysis-vs-checker comparison, option counts, validation, review, report. Use them when you can run Python: measured facts are more accurate than eye judgement. Otherwise do the same step by hand. |
 | Memory | `runs/<brand>-<date>/` | One folder per run. Every step saves its output there; this is how a run resumes. |
 | Template | `templates/report.md` | The markdown report layout (fallback and AI-readable copy). |
-| Report kit | `report_kit/` | Fonts, icons, styles and page layouts for the HTML reports; `tools/render_html.py` fills them from `report_content.json`. |
+| Report kit | `report_kit/` | Fonts, icons, styles and page layouts for the tracked HTML reports; `tools/render_tracked.py` fills them from `report_content.json`. Legacy markdown uses `tools/render_report.py`. |
 | Report contract (target) | `docs/report/REPORT_TRACKS.md`, `docs/report/REPORT_SPEC.md`, `docs/report/WRITING_STYLE.md`, `docs/report/VISUAL_GUIDE.md`, `knowledge/glossary.json` | The selected seven-section specification and three-track rules. Read the tracks first. See `docs/report/MIGRATION.md` for implementation status. |
 | Team | `agents/collector.md`, `agents/analyst.md`, `agents/checker.md` (+ host files in `.opencode/agents/`, and for Claude Code in `.claude/agents/` once copied from `setup/claude-code/`) | Worker briefs for the sub-agents the boss starts in steps 3 and 4. |
 
@@ -105,9 +105,10 @@ The analyst and checker must accept images. **`deepseek/deepseek-v4-pro` is text
 **Report contract:** New scoped briefs must record `mode` (`benchmark`, `partial`,
 `launch`) and `mode_reason` after checking brand material. A tracked run uses the
 three-track tools (`tracked_stats.py`, `tracked_decide.py`, `render_tracked.py`,
-`review_tracked.py`) and the `tracked_*` schemas. The legacy ten-section path
-(`stats.py`, `render_html.py`, `review.py`) is only for pre-migration briefs
-without `mode`. Never remove `mode` to force a tracked run through legacy tools.
+`review_tracked.py`) and the `tracked_*` schemas. The legacy HTML path has
+been removed. Pre-migration briefs without `mode` keep the legacy markdown path
+(`stats.py`, `render_report.py`, `review.py`). Never remove `mode` to force a
+tracked run through legacy tools.
 For intake, record checked brand URLs, dated material and product match in
 `brief.json`, then use `python tools/select_track.py <run>` to preview and
 `--apply` only after verification. After discovery,
@@ -117,6 +118,20 @@ client's explicit track choice. The workbook requires a sourced, reviewed full
 `roster.json`; missing weeks are "not recorded", not proof of inactivity.
 Tracked runs build the three-tab Summary / Past Activity Calendar / 90-Day Plan
 workbook with `tools/workbook_build.py`; legacy runs keep `tools/calendar_build.py`.
+The v2.1 two-sheet packaging/QC + rule-engine sidecar is
+`python tools/pipeline.py <run> v21`; see `docs/report/V21_PIPELINE.md`.
+It packages a 69-parameter Matrix into the approved Sheet 1 / Sheet 2 formats,
+regenerates the 45 Sheet 2 insights and 16 actions, and runs structural QC.
+It then builds the fixed 16-slide creative deck from the calculated sheets,
+renders it at 1280 × 720, exports a PDF, and runs deck QC. The two workbooks and
+the deck are the key v2.1 output; no separate HTML build is required. The v1 HTML
+report remains a legacy output. The deck-only stage is
+`python tools/pipeline.py <run> deck`.
+Deck rule: a findings slide always has five cards, laid out 3 + 2 in `stat-grid`,
+with an icon and a one-line read on every card; never ship four cards or a dead
+lower half. Annotated-ad notes are 2–3 bullet points with an icon, not paragraphs.
+Every deck includes annexes: business parameters, style parameters, one ad
+profile per ad, and method/sources.
 With `PINCON_AUTO_REVIEW=1`, the worker runs `tools/auto_review.py` after
 discovery and approves only a clean 3–5 competitor list; weak lists stay at
 `Awaiting competitor approval` with the reasons in `auto_review.json`.
@@ -127,7 +142,7 @@ their gates pass; the paid-run checkbox, scope/budget gates and $2 cap remain.
 2. Create the run folder `runs/<brand-slug>-<YYYY-MM-DD>/` (slug = lowercase, hyphens). If it already exists, continue from the first step whose output file is missing or invalid; never redo a finished step. Use `python tools/pipeline.py <run> status` to check completion. Do not continue sending prompts once it reports `resume from: done` and the accepted worker jobs have ended. A missing `mode` is legacy-only for a pre-migration brief; do not remove it from a new scope to resume old steps.
 3. For each step: load its `SKILL.md`, follow it, write its output file, check it against its schema (`python tools/validate.py <run folder>` when Python is available), and add one line to `log.md` in the run folder: time, step, sources used, result. For a source you could not use, write a line `SKIPPED: <source> - <reason>` (the report lists these under Coverage). Use `tools/pipeline.py` for deterministic collection merge, per-creative comparison, stats/decisions and final rendering. After one image and one video are resolved, run `python tools/pipeline.py <run> canary` before scaling analysis. Before the final review run `python tools/pipeline.py <run> verify`; it writes `review_auto.json`. A v2 brief records the destination, success metric, strategy status and source plan; `run_state.json` hashes every stage so touching a file cannot hide stale output. Synthesis, recommendations and report_content remain authored and reviewed by the boss.
 4. Stop at every step whose registry entry has `"human_approval": true`. Show what you found and wait for the user to confirm or change it. Step 1 also stops once when the product names a range with several models and the user has not said which (see brief-intake).
-5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). For a tracked run give `report_summary.html`, `report_detailed.html` and `activity_calendar.xlsx` (Summary / Past Activity Calendar / 90-Day Plan); legacy runs give `report.html` and `report_detailed.html`. Include the headline findings, the idea titles (4-6 tracked, 5 default), the space freed and anything left open. If the user wants to reuse this run later, archive the reviewed creatives with `python tools/creative_registry.py add-run <run> --category <category> [--tag ...]`; do not archive media. Registry records are leads, never current evidence.
+5. Finish only after step 8 has passed. Then free the disk: `python tools/clean_media.py <run folder>` deletes the downloaded video and audio files (frames, measures, transcripts and all JSON stay; each creative keeps its link to the original). For a tracked run give `report_summary.html`, `report_detailed.html` and `activity_calendar.xlsx` (Summary / Past Activity Calendar / 90-Day Plan); legacy runs give `report.md` and `creative_notes.md`. Include the headline findings, the idea titles (4-6 tracked, 5 default), the space freed and anything left open. If the user wants to reuse this run later, archive the reviewed creatives with `python tools/creative_registry.py add-run <run> --category <category> [--tag ...]`; do not archive media. Registry records are leads, never current evidence.
 6. Steps 3 and 4 are done by workers (see "Team"); one creative per analysis, and later steps read the saved files, so long runs do not depend on what anyone remembers.
 
 | # | Skill | Output | Who |
@@ -180,7 +195,7 @@ In OpenCode, `collector1` … `collector4` are browser-locked: `collector1` can 
    ```
 5. The creative is done when `python tools/validate.py <run> analysis/<id>.json` prints `OK`. For any worker whose file fails, resend the errors once, then do the job yourself by the same brief.
 6. When all creatives are done, add one `log.md` line for the step: creatives, the average agreement rate between analysts and checker, how many disagreements were changed or kept, and any job you redid yourself.
-7. Only after all analyses pass, run `python tools/pipeline.py <run> derive` (tracked runs use `tracked_stats.py`/`tracked_decide.py`; legacy runs use `stats.py`/`decide.py`). Write/validate synthesis.json, recommendations.json and report_content.json. For a tracked run, author the 13-week `ideas.weeks` plan and each recommendation's `cta`; then run `python tools/pipeline.py <run> render`. It calls `render_tracked.py` and `workbook_build.py` (Summary / Past Activity Calendar / 90-Day Plan) and checks the tracked schemas. Review with `python tools/review_tracked.py <run>`; fix named issues and rerender only when inputs change. For a legacy run, `pipeline.py render` calls `render_report.py`/`render_html.py` and review with `tools/review.py`. If `status` marks stats or authored content stale after an upstream edit, rebuild stats/decisions, inspect the changed counts, revise the dependent authored files and both reports, then repeat the manual review; do not just change file timestamps.
+7. Only after all analyses pass, run `python tools/pipeline.py <run> derive` (tracked runs use `tracked_stats.py`/`tracked_decide.py`; legacy runs use `stats.py`/`decide.py`). Write/validate synthesis.json, recommendations.json and report_content.json. For a tracked run, author the 13-week `ideas.weeks` plan and each recommendation's `cta`; then run `python tools/pipeline.py <run> render`. It calls `render_tracked.py` and `workbook_build.py` (Summary / Past Activity Calendar / 90-Day Plan) and checks the tracked schemas. Review with `python tools/review_tracked.py <run>`; fix named issues and rerender only when inputs change. For a legacy run, `pipeline.py render` calls `render_report.py` and review with `tools/review.py`. If `status` marks stats or authored content stale after an upstream edit, rebuild stats/decisions, inspect the changed counts, revise the dependent authored files and both reports, then repeat the manual review; do not just change file timestamps.
 8. Keep the independent checker on every applicable option. `tools/check_sampling.py` is retrospective only; do not enable sampled checks without a separately reviewed accuracy experiment and a schema/validation change. Keep the 54 parameters.
 
 **Boss rules.** Only the boss writes `log.md`, `creatives.json`, the merged `analysis/<id>.json` (before `resolve`) and the step 5–8 files, and only the boss talks to the user. Never give two workers the same brand or creative. Do not edit a worker's file to fix it; send the error back to the worker, or redo the job. Without a sub-agent tool, do each job yourself, one after another, by the same brief and with the same files.

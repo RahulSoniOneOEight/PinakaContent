@@ -5,7 +5,7 @@
 Requires an explicit ``brief.mode`` and ``report_content.json`` validating
 against ``schemas/tracked_report.schema.json``. Writes the seven-section
 ``report_summary.html`` and the same plus Appendix A in
-``report_detailed.html``. Legacy ten-section output is untouched.
+``report_detailed.html``. The legacy ten-section HTML path is removed.
 """
 
 import json
@@ -151,7 +151,7 @@ class TrackedReport:
         self.date_text = f"{d.day} {d:%b %Y}"
         collage = []
         market_ids = [cid for cid in self.scoreable_ids() if self.creatives[cid]["competitor"] != self.brand_name]
-        for cid in market_ids[:3]:
+        for cid in market_ids[:2]:
             src = self.thumb(cid, 220)
             if src:
                 collage.append({"src": src, "alt": f"{cid} {self.creatives[cid]['competitor']}"})
@@ -307,11 +307,16 @@ class TrackedReport:
 
     def house(self):
         mh = self.decisions.get("message_house", {})
+        def label(item):
+            if not item or not item.get("option"):
+                return None
+            return f'{item["option"]} ({item.get("n", 0)} of {item.get("of", 0)})'
+
         def one(group):
             h = mh.get(group) or {}
-            return {"promise": (h.get("promise") or {}).get("option"),
-                    "pillars": [p["option"] for p in h.get("pillars", [])],
-                    "proofs": [p["option"] for p in h.get("proofs", [])],
+            return {"promise": label(h.get("promise")),
+                    "pillars": [label(p) for p in h.get("pillars", []) if label(p)],
+                    "proofs": [label(p) for p in h.get("proofs", []) if label(p)],
                     "creatives": h.get("creatives", 0)}
         return {"market": one("market"), "brand": one("brand") if self.mode != "launch" else None}
 
@@ -362,8 +367,13 @@ class TrackedReport:
             why = self.comps["brand"].get("why", "") if b["key"] == "C0" else \
                 next((x.get("why", "") for x in self.comps["competitors"] if x["name"] == b["name"]), "")
             mine = [x for x in self.creatives.values() if x["competitor"] == b["name"]]
+            scored = [x for x in mine if x.get("kind") in SCORED_KINDS]
+            exact = sum(x.get("product_match") == "Exact product" for x in scored)
+            sample = (f"{exact} exact" if exact == len(scored) else
+                      f"{len(scored)} range" if exact == 0 else
+                      f"{exact} exact · {len(scored) - exact} same type")
             rows.append({"brand": b, "is_brand": b["key"] == "C0", "why": why,
-                         "product": b["data"].get("product_name") or "",
+                         "product": b["data"].get("product_name") or "", "sample": sample,
                          "product_page": b["data"].get("product_page"),
                          "links": [{"url": b["data"][k], "icon": i, "label": l}
                                    for k, i, l in LINKS if b["data"].get(k)],
@@ -400,9 +410,17 @@ class TrackedReport:
         for k, i in enumerate(c["items"], 1):
             items.append({"no": f"{k:02d}", **i, "type_class": "lead",
                           "role": "", "idea": i.get("summary", ""), "fields": [
+                              {"icon": "users-three", "label": "Audience", "text": i.get("audience") or "Not specified"},
+                              {"icon": "devices", "label": "Format and platform",
+                               "text": " · ".join(x for x in (i.get("format"), i.get("platform")) if x)},
                               {"icon": "play-circle", "label": "Hook", "text": i["hook"]},
-                              {"icon": "seal-check", "label": "Proof", "text": i.get("proof") or "Proof still needed"},
-                              {"icon": "target", "label": "Serves", "text": i.get("serves") or ""},
+                              {"icon": "seal-check", "label": "Message and proof",
+                               "text": " ".join(x for x in (i.get("message") or i.get("summary"),
+                                                           i.get("proof") or "Proof still needed") if x)},
+                              {"icon": "cursor-click", "label": "Offer and CTA",
+                               "text": " ".join(x for x in (i.get("offer"), i.get("cta")) if x) or "No offer"},
+                              {"icon": "paint-brush", "label": "Style", "text": i.get("style") or "Not specified"},
+                              {"icon": "target", "label": "Serves which gap", "text": i.get("serves") or ""},
                               {"icon": "target", "label": "Test", "text": i.get("test") or ""},
                           ], "chips": self.chips(i.get("creatives", []), detailed)})
         weeks = [{**w, "phase": str(w.get("phase") or "").upper()} for w in c.get("weeks", [])]
@@ -469,7 +487,9 @@ class TrackedReport:
             for path in frame_paths:
                 if (self.run / path).exists():
                     frames.append(kit.image_uri(self.run / path, max_w=300))
-            story = [{"beat": s["beat"], "span": f'{s["from"]:g}–{s["to"]:g} s', "what": s["what"]}
+            story = [{"beat": s["beat"],
+                      "span": s.get("span") or f'{s["from"]:g}–{s["to"]:g} s',
+                      "what": s["what"]}
                      for s in stories.get(cid, [])]
             items.append({"id": cid, "brand": self.brand_of(cid), "draft": cr.get("kind") == "draft",
                           "facts": [f"{l}: {t}" for l, t in facts if t],
@@ -521,6 +541,17 @@ def compact(n):
     return str(n)
 
 
+def toc_groups(items):
+    """Keep the sidebar's report-order groups without changing the flat toc."""
+    out = []
+    for item in items:
+        label = item.get("group") or "Contents"
+        if not out or out[-1]["label"] != label:
+            out.append({"label": label, "items": []})
+        out[-1]["items"].append(item)
+    return out
+
+
 def build(run):
     run = Path(run)
     if not is_tracked(run):
@@ -536,17 +567,32 @@ def build(run):
                    "The market and your plan", "Competitor profiles", "Content ideas"],
     }[mode]
     keys = ["glance", "decisions", "brief", "findings", "vs", "notes", "ideas"]
-    S = {k: {"id": k, "num": f"{i:02d}", "title": t} for i, (k, t) in enumerate(zip(keys, titles), 1)}
-    S["creatives"] = {"id": "creatives", "num": "A", "title": "Creative-by-creative notes"}
-    S["appendix"] = {"id": "appendix", "num": "B", "title": "Method and glossary"}
+    groups = {"glance": "The answer", "decisions": "The answer",
+              "brief": "The evidence", "findings": "The evidence",
+              "vs": "The evidence", "notes": "The evidence",
+              "ideas": "The plan", "creatives": "Appendix", "appendix": "Appendix"}
+    S = {k: {"id": k, "num": f"{i:02d}", "title": t, "group": groups[k]}
+         for i, (k, t) in enumerate(zip(keys, titles), 1)}
+    S["creatives"] = {"id": "creatives", "num": "A", "title": "Creative-by-creative notes",
+                      "group": "Appendix"}
+    S["appendix"] = {"id": "appendix", "num": "B", "title": "Method and glossary",
+                     "group": "Appendix"}
     appendix = rep.appendix()
     pack = rep.brief_section()
     cover = rep.cover()
+    product_label = rep.brief["product"]
+    if product_label.lower().startswith(rep.brand_name.lower()):
+        product_label = product_label[len(rep.brand_name):].lstrip(" -·")
+    if product_label:
+        product_label = product_label[0].upper() + product_label[1:]
     ctx = {
-        "page_title": f'{rep.brand_name} {rep.brief["product"]}: {mode} report',
-        "side_title": f"{rep.brand_name} · {rep.brief['product']}",
+        "page_title": f"{rep.brand_name} {product_label}: {mode} report",
+        "brand_name": rep.brand_name,
+        "side_title": f"{rep.brand_name} · {product_label}",
         "side_sub": f"{mode.title()} · {rep.date_text}",
         "toc": [S[k] for k in ("glance", "decisions", "brief", "findings", "vs", "notes", "ideas", "appendix")],
+        "toc_groups": toc_groups([S[k] for k in ("glance", "decisions", "brief", "findings",
+                                                  "vs", "notes", "ideas", "appendix")]),
         "S": S, "cover": cover, "glance": rep.glance(detailed=False),
         "actions": rep.actions(False), "brief": pack, "plan": pack["plan"],
         "brand_material": pack["brand_material"], "pack_check": pack["pack_check"],
@@ -567,6 +613,7 @@ def build(run):
         c["detailed"] = detailed
         c["toc"] = [S[k] for k in ("glance", "decisions", "brief", "findings", "vs", "notes", "ideas",
                                    *(("creatives",) if detailed else ()), "appendix")]
+        c["toc_groups"] = toc_groups(c["toc"])
         c["glance"] = rep.glance(detailed)
         c["actions"] = rep.actions(detailed)
         c["findings"] = rep.findings(detailed)

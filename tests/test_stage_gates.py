@@ -218,16 +218,5 @@ class StageGateTests(unittest.TestCase):
             self.assertTrue(report["issues"])
             self.assertIn("artifact_hashes", report)
 
-    @unittest.skipUnless(PILOT.is_dir(), "Blue Tokai pilot is not present")
-    def test_report_gate_rejects_a_placeholder_report(self):
-        with tempfile.TemporaryDirectory() as folder:
-            run = Path(folder) / "pilot"
-            shutil.copytree(PILOT, run)
-            (run / "report.html").write_text(
-                "<!doctype html><html><body><main>WRONG REPORT</main></body></html>", encoding="utf-8")
-            issues = stage_gates.report_gate(run)[0]
-            self.assertTrue(any("not the current render" in x for x in issues))
-
-
 if __name__ == "__main__":
     unittest.main()

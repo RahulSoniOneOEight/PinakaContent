@@ -36,8 +36,8 @@ ad without a landing URL; and the pack-only track ambiguity.
 - Seven-section renderer `tools/render_tracked.py` with
   `report_summary.html` and `report_detailed.html`, Appendix A/B, glossary
   tooltips, draft labels, plan card, pack check, scorecard or market
-  standards, launch 13-week plan and three palettes. It never writes
-  the legacy ten-section output.
+  standards, launch 13-week plan and three palettes. The legacy ten-section
+  HTML path is removed.
 - `tools/review_tracked.py` checks schemas, counts, creative IDs, score
   rules, draft labels, test-card single-variable rules, the three-tab
   workbook and 13-week plan, render freshness and section presence.
@@ -68,5 +68,5 @@ ad without a landing URL; and the pack-only track ambiguity.
 - A calendar only covers the **recorded** roster. Empty weeks and launch
   quiet/busy notes are not proof of market inactivity, spend or festival
   timing.
-- The legacy ten-section renderer remains for old briefs; it is not
-  compliant with `REPORT_SPEC.md`. Do not remove `mode` to use it.
+- The legacy ten-section HTML renderer has been removed. Pre-migration briefs
+  without `mode` still render `report.md` and `creative_notes.md`, not HTML.

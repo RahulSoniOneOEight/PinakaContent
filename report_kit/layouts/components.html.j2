@@ -46,7 +46,7 @@
       <h3 class="rk-finding-title">{{ f.headline }}</h3>
     </div>
     <p class="rk-key">{{ mark(f.key_line, f.highlight) }}</p>
-    <p>{{ f.detail }}</p>
+    {% for para in f.detail.split('\n\n') %}<p>{{ para }}</p>{% endfor %}
     <div class="rk-chips">
       {% for c in f.chips %}{{ chip(c) }}{% endfor %}
     </div>

@@ -151,62 +151,6 @@ def editorial_warnings(content, syn, rec):
     return warnings
 
 
-def screen_issues(run, warnings):
-    """Optional browser QA; no screenshot files or changes to authored reports."""
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        warnings.append("screen QA unavailable: install Playwright Python and Chrome; check both widths by hand")
-        return []
-    issues = []
-    try:
-        with sync_playwright() as playwright:
-            try:
-                browser = playwright.chromium.launch(channel="chrome", headless=True)
-            except Exception as exc:
-                warnings.append(f"screen QA unavailable: Chrome could not start ({type(exc).__name__}); "
-                                "check both widths by hand")
-                return []
-            try:
-                for name in ("report.html", "report_detailed.html"):
-                    path = run / name
-                    if not path.exists():
-                        continue  # html_issues already names the missing output
-                    for width in (1280, 390):
-                        page = browser.new_page(viewport={"width": width, "height": 900})
-                        errors = []
-                        page.on("pageerror", lambda e: errors.append(str(e)))
-                        try:
-                            page.goto(path.resolve().as_uri(), wait_until="load")
-                            result = page.evaluate("""async () => {
-                              await document.fonts.ready;
-                              return {
-                                overflow: document.documentElement.scrollWidth - innerWidth,
-                                broken: [...document.images].filter(
-                                  img => !img.complete || img.naturalWidth === 0).length,
-                                main: !!document.querySelector('main')
-                              };
-                            }""")
-                            if result["overflow"] > 1:
-                                issues.append(f"{name} at {width}px: horizontal overflow "
-                                              f"({result['overflow']}px)")
-                            if result["broken"]:
-                                issues.append(f"{name} at {width}px: {result['broken']} broken images")
-                            if not result["main"]:
-                                issues.append(f"{name} at {width}px: main content missing")
-                            if errors:
-                                issues.append(f"{name} at {width}px: browser error: {errors[0][:120]}")
-                        except Exception as exc:
-                            issues.append(f"{name} at {width}px: screen QA failed ({type(exc).__name__}: {exc})")
-                        finally:
-                            page.close()
-            finally:
-                browser.close()
-    except Exception as exc:
-        warnings.append(f"screen QA unavailable ({type(exc).__name__}); check both widths by hand")
-    return issues
-
-
 def check(run, links, warnings=None, screens=False):
     from report_contract import require_implemented_track
     require_implemented_track(run)
@@ -222,8 +166,6 @@ def check(run, links, warnings=None, screens=False):
         ("synthesis.json", ["stats.json", "decisions.json"]),
         ("recommendations.json", ["synthesis.json", "decisions.json"]),
         ("report_content.json", ["stats.json", "decisions.json", "synthesis.json", "recommendations.json"]),
-        ("report.html", ["report_content.json", "stats.json", "decisions.json", *analyses]),
-        ("report_detailed.html", ["report_content.json", "stats.json", "decisions.json", *analyses]),
     ):
         issues.extend(stale_errors(run, target, sources))
     brief, comp, cr = load(run, "brief.json"), load(run, "competitors.json"), load(run, "creatives.json")["creatives"]
@@ -337,7 +279,6 @@ def check(run, links, warnings=None, screens=False):
         if not (run / "creative_notes.md").exists():
             issues.append("creative_notes.md missing - run tools/render_report.py again")
 
-    issues += html_issues(run, ids, rec=rec, warnings=warnings)
     state_issues, state_warnings = run_state.verify(run)
     issues += state_issues
     warnings += state_warnings
@@ -350,9 +291,6 @@ def check(run, links, warnings=None, screens=False):
         gate_issues, gate_warnings = gate_fn(run)
         issues += [f"{name}: {e}" if not str(e).startswith(name) else e for e in gate_issues]
         warnings += gate_warnings
-    if screens:
-        issues += screen_issues(run, warnings)
-
     if links:
         import requests
         urls = {c["link"] for c in cr} | {v for c in comp["competitors"] + [comp["brand"]]
@@ -448,43 +386,6 @@ def report_stats_issues(content, st, n_creatives):
         if (of.isdigit() and not s.get("suffix") and re.fullmatch(r"\d+(\.\d+)?", value)
                 and float(value) > int(of)):
             issues.append(f"finding '{it.get('headline', '')}': stat value={value} exceeds of={of}")
-    return issues
-
-
-def html_issues(run, ids, rec=None, warnings=None):
-    """Step 7 outputs: report_content.json is complete and both HTML reports are current."""
-    path = run / "report_content.json"
-    if not path.exists():
-        return ["report_content.json missing - run step 7 (report-document)"]
-    issues = []
-    content = json.loads(path.read_text(encoding="utf-8"))
-    for i in sorted(set(ID.findall(text_of(content))) - ids):
-        issues.append(f"report_content.json mentions {i}, which is not a collected creative")
-    for n, m in re.findall(r"\b(\d+) of (\d+)\b", text_of(content)):
-        if int(n) > int(m):
-            issues.append(f"report_content.json: count '{n} of {m}' is impossible")
-    for field, n, guide in long_text(content):
-        issues.append(f"long text in {field}: {n} words (guide {guide}) - shorten it")
-    if (run / "stats.json").exists():
-        issues += report_stats_issues(content, load(run, "stats.json").get("parameters", {}), len(ids))
-    else:
-        issues.append("stats.json missing - run tools/stats.py")
-    # Content equality and render-and-compare are owned by stage_gates.report_gate.
-    sys.path.insert(0, str(ROOT / "tools"))
-    from render_html import Report
-    try:
-        rep = Report(run)
-        rep.context(detailed=True)
-        issues += [f"report: {p}" for p in dict.fromkeys(rep.problems)]
-    except (KeyError, TypeError, ValueError) as e:
-        issues.append(f"report_content.json cannot be rendered ({type(e).__name__}: {e}) - check it with tools/validate.py")
-    newest = max((run / f).stat().st_mtime for f in ("report_content.json", "synthesis.json", "recommendations.json", "creatives.json"))
-    for name in ("report.html", "report_detailed.html"):
-        out = run / name
-        if not out.exists():
-            issues.append(f"{name} missing - run tools/render_html.py")
-        elif out.stat().st_mtime < newest:
-            issues.append(f"{name} is older than the data - run tools/render_html.py again")
     return issues
 
 

@@ -90,6 +90,14 @@ def safe_text(value) -> str:
     return value
 
 
+def safe_multiline(value) -> str:
+    """Keep intentional bullet lines in calendar summaries without enabling formulas."""
+    value = "\n".join(clean(line) for line in str(value or "").replace("\r", "").split("\n"))
+    if value and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
 def short(value, limit=180) -> str:
     value = clean(value)
     return value if len(value) <= limit else value[: limit - 1].rstrip() + "…"
@@ -207,7 +215,7 @@ def purpose_tag(events) -> str:
         return "Launch follow-up"
     if "launch" in blob or "unveil" in blob or "pre-book" in blob:
         return "Launch"
-    return "Always-on" if any(e.get("ongoing") for e in events) else "Launch"
+    return "Not classified"
 
 
 def spend_tag(events) -> str:
@@ -220,10 +228,16 @@ def spend_tag(events) -> str:
 
 
 def product_tag(events, brand: str, brief, comps) -> str:
+    # The roster has no structured per-event product field. A matched competitor
+    # product is not necessarily the subject of its wider activity log.
     if brand == comps["brand"]["name"]:
-        return clean(brief.get("product")) or "Brand"
-    match = next((c for c in comps["competitors"] if c["name"] == brand), {})
-    return clean(match.get("product_name")) or clean(brief.get("product")) or "Category"
+        named = clean(brief.get("product"))
+    else:
+        match = next((c for c in comps["competitors"] if c["name"] == brand), {})
+        named = clean(match.get("product_name"))
+    if named and all(named.casefold() in clean(e.get("activity")).casefold() for e in events):
+        return named
+    return "Products vary; see activity" if len(events) > 1 else "See activity"
 
 
 def tags(events, brand: str, brief, comps) -> str:
@@ -307,7 +321,7 @@ def benchmark_points(stats, creatives, brand):
     if market:
         paid = sum(1 for c in market if clean(c.get("paid_or_organic")) == "Paid")
         points.append((f"{paid} of {len(market)} competitor creatives are paid",
-                       "Use the paid/organic split to decide how much of the plan is always-on versus launch-led."))
+                       "This selected paid sample cannot establish the brands' organic cadence or ad effectiveness."))
 
     def top(pid):
         market_stats = stats.get("parameters", {}).get(pid, {}).get("market", {})
@@ -323,28 +337,28 @@ def benchmark_points(stats, creatives, brand):
         option, n, of = offer
         if "no offer" in option.lower() or option.lower() in ("none", "no offer"):
             points.append((f"{n} of {of} competitor creatives carry no offer",
-                           "A price or offer line on action ads can stand out if the margin allows it."))
+                           "Test an offer only after checking the margin and current terms; frequency does not establish a sales lift."))
         else:
             points.append((f"Top offer: {option} ({n} of {of})",
-                           "Match the category's offer convention only where it fits the brand's margin."))
+                           "Check the offer terms and margin before testing it in a new ad."))
     proof = top("B16")
     if proof:
         option, n, of = proof
         if "none" in option.lower() or "no " in option.lower():
             points.append((f"{n} of {of} show no social proof",
-                           "Ratings, reviews and creator proof are open ground."))
+                           "Test a sourced review only after clearing its evidence and usage rights."))
         else:
             points.append((f"Top proof: {option} ({n} of {of})",
-                           "Match or beat the proof the category already uses."))
+                           "Use only approved evidence and cleared usage rights; counts are not performance results."))
     cta = top("B23")
     if cta:
         option, n, of = cta
         if "none" in option.lower() or "no " in option.lower():
             points.append((f"{n} of {of} have no CTA",
-                           "Show and say the buy step in every asset."))
+                           "Verify the purchase destination before testing a specific action."))
         else:
             points.append((f"Top CTA: {option} ({n} of {of})",
-                           "Make the action explicit in the first and last frame."))
+                           "Some actions are platform buttons. Verify the destination before testing an in-creative action."))
     fmt = top("S01")
     if fmt:
         option, n, of = fmt
@@ -368,7 +382,9 @@ def snapshot_rows(events, brands, brand, brief, comps, content, window_days, win
             doing = (clean(note.get("strategy")) or clean(brief.get("brand_positioning"))
                      or clean(brief.get("campaign_goal")) or "Brand baseline")
             metric = clean(brief.get("success_metric"))
-            watch = (f"Set the baseline for {metric}" if metric and not metric.lower().startswith("not provided")
+            watch = ("Confirm the purchase destination and set a first-party baseline"
+                     if brief.get("destination_type") == "unknown"
+                     else f"Set the baseline for {metric}" if metric and not metric.lower().startswith("not provided")
                      else "Set a first-party baseline")
         elif not records:
             doing = "No logged activity in this sample."
@@ -459,8 +475,8 @@ def summary_sheet(wb, run, brief, comps, roster, content, stats, creatives, even
 
     tie_row = bench_start + 2 + len(points[:4])
     merged(ws, tie_row, 1, 8,
-           "So what: the 90-Day Plan turns these gaps into reusable modules — creator proof, product demo, "
-           "humour or another differentiator, ratings and an action bumper.",
+           "So what: the 90-Day Plan turns the observed patterns into testable modules. "
+           "Check the product claims, purchase route and first-party baseline before launch.",
            font=Font(name="Aptos", size=9, italic=True, color=NAVY), fill=WARM_FILL,
            align=Alignment(wrap_text=True, vertical="center"), height=30)
 
@@ -507,7 +523,7 @@ def summary_sheet(wb, run, brief, comps, roster, content, stats, creatives, even
     return ws
 
 
-def activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last):
+def activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last, scored_ids=None):
     ws = wb.create_sheet("Past Activity Calendar")
     ws.sheet_view.showGridLines = False
     ws.sheet_properties.tabColor = TEAL
@@ -547,7 +563,7 @@ def activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last)
             recs = [e for e in events if clean(e.get("brand")) == name and event_date(e)
                     and count_start <= event_date(e) <= count_end]
             counts.append(len(recs))
-            summary = safe_text(cell_summary(recs, name, brief, comps))
+            summary = safe_multiline(cell_summary(recs, name, brief, comps))
             cell = ws.cell(row=row, column=c, value=summary)
             cell.font = SMALL_FONT if recs else Font(name="Aptos", size=12, color=MUTED)
             cell.border = BORDER
@@ -573,7 +589,7 @@ def activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last)
             value = ws.cell(row=row, column=c).value
             if value and value != "—":
                 height = max(height, fit_height(value, 30, base=64))
-        ws.row_dimensions[row].height = min(180, height)
+        ws.row_dimensions[row].height = min(320, height)
         week_rows.append(row)
         row += 1
         week_start += timedelta(days=7)
@@ -602,8 +618,8 @@ def activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last)
     legend = [
         ("Spend", "Paid · Organic · Own site · Mixed"),
         ("Format", "Creator · Explainer · Static · Teaser · Other"),
-        ("Purpose", "Launch · Launch follow-up · Always-on"),
-        ("Product", "The product named in the brief or the competitor's matched product"),
+        ("Purpose", "Launch · Launch follow-up · Always-on · Not classified"),
+        ("Product", "Named only if every activity names it. Otherwise see the activity text."),
     ]
     for i, (label, value) in enumerate(legend):
         r = legend_row + 1 + i
@@ -636,7 +652,7 @@ def activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last)
             recs = [e for e in events if clean(e.get("brand")) == name and event_date(e)
                     and count_start <= event_date(e) <= count_end]
             counts.append(len(recs))
-            summary = safe_text(cell_summary(recs, name, brief, comps))
+            summary = safe_multiline(cell_summary(recs, name, brief, comps))
             cell = ws.cell(row=r, column=c, value=summary)
             cell.font = SMALL_FONT if recs else Font(name="Aptos", size=12, color=MUTED)
             cell.border = BORDER
@@ -658,7 +674,7 @@ def activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last)
             value = ws.cell(row=r, column=c).value
             if value and value != "—":
                 height = max(height, fit_height(value, 30, base=70))
-        ws.row_dimensions[r].height = min(180, height)
+        ws.row_dimensions[r].height = min(320, height)
         month_rows.append(r)
         month_cursor = (date(month_cursor.year + 1, 1, 1) if month_cursor.month == 12
                         else date(month_cursor.year, month_cursor.month + 1, 1))
@@ -711,7 +727,10 @@ def activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last)
             clean(event.get("channel")),
             clean(event.get("paid_or_organic")),
             clean(event.get("signal")) or "—",
-            ", ".join(event.get("creative_ids") or []) or "—",
+            ", ".join(
+                cid if cid in (scored_ids or set()) else f"{cid} (activity only; not scored)"
+                for cid in (event.get("creative_ids") or [])
+            ) or "—",
             "Open",
         ]
         body_row(ws, row, values,
@@ -839,8 +858,8 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
            "and the recommendations. Confirm claims, creator rights and first-party metrics before publishing.",
            font=SUBTITLE_FONT, fill=TITLE_FILL, align=Alignment(vertical="center", wrap_text=True), height=36)
     merged(ws, 3, 1, last_col,
-           "Logic: reach is creator-led, the category is quiet, and launches fade. The plan bridges launch → proof → "
-           "steady state, one new module live per week.",
+           f"Logic: test the sampled creative choices against {brand}'s verified product facts. "
+            "The weekly cadence is a proposal, not a forecast of competitor activity.",
            font=Font(name="Aptos", size=9, italic=True, color=MUTED),
            align=Alignment(wrap_text=True, vertical="center"), height=24)
 
@@ -859,9 +878,9 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
             "name": name,
             "label": label,
             "objective": {
-                "PROVE": "Set the baseline and ship the first proven pattern.",
-                "SCALE": "Add proof and social proof; scale the winning cell.",
-                "COMPOUND": "Own the differentiator and lock the operating rhythm.",
+                "PROVE": "Set the baseline and try a pattern observed in the sample.",
+                "SCALE": "Test approved proof and refine the modules that clear the guardrails.",
+                "COMPOUND": "Reuse checked modules and review the next brief.",
             }[name],
             "moves": " · ".join(moves[:3]) or "Baseline + audit · weekly scan",
             "gate": gate,
@@ -901,7 +920,7 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
         ("Tue", "Brief", "One-page brief: hook, proof, CTA, module and owner.", "Approved brief", "Brand + research", "45 min"),
         ("Wed", "Make", "Shoot or design one module; first frame first.", "Draft asset", "Creator + design", "2–4 h"),
         ("Thu", "QA", "Claims, captions, CTA, first frame and rights.", "Signed-off asset", "Brand + legal", "30 min"),
-        ("Fri", "Launch + read", "Ship, then read 3-sec hold, CTR and CPA.", "Live + readout", "Growth", "30 min"),
+        ("Fri", "Launch + read", "Launch or review a test; read first-party results when available.", "Test + readout", "Growth", "30 min"),
     ]
     for i, values in enumerate(cadence):
         r = 14 + i
@@ -910,8 +929,8 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
         ws.cell(row=r, column=1).font = Font(name="Aptos", size=9, bold=True, color=TEAL)
         ws.cell(row=r, column=2).font = Font(name="Aptos", size=9, bold=True, color=NAVY)
     merged_block(ws, 14, 18, 7, 9,
-                 "One new module live per week.\nNo more than two new assets in flight.\nFriday's read decides keep, fix or kill.\n"
-                 "Every asset needs a named action, shown and spoken.",
+                 "Plan one testable deliverable per week; reuse modules.\nNo more than two new assets in flight.\n"
+                 "Use a mature readout to decide keep, fix or stop.\nShow the action; speak it in video when relevant.",
                  font=SMALL_FONT, fill=SOFT_FILL, align=Alignment(wrap_text=True, vertical="center"))
 
     # Sprint
@@ -935,10 +954,10 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
     # Module library
     section(ws, 36, "Creative component library — reusable modules", last_col)
     merged(ws, 37, 1, last_col,
-           "Product names and prices are examples from this run; substitute the reviewing brand's hero SKU where needed. "
-           "Evidence codes refer to the report's creative ids.",
+           f"Modules are proposals for {brand}. Verify each claim and purchase route before production. "
+            "Evidence codes refer to scored creative ids.",
            font=MUTED_FONT, align=Alignment(wrap_text=True), height=24)
-    header_row(ws, 38, ["Module", "Name", "Hook at 0 s", "Proof", "CTA", "Best use", "Weeks", "Evidence", "Status"])
+    header_row(ws, 38, ["Module", "Name", "Opening hook", "Proof", "CTA", "Best use", "Weeks", "Evidence", "Status"])
     for i, module in enumerate(modules):
         r = 39 + i
         values = [module["id"], module["name"], module["hook"], module["proof"], module["cta"],
@@ -964,20 +983,22 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
            align=Alignment(vertical="center"), height=28)
     primary = clean(brief.get("success_metric"))
     if not primary or primary.lower().startswith("not provided"):
-        primary = "Incremental orders"
+        primary = "First-party conversion rate (confirm destination)"
+    elif brief.get("destination_type") == "unknown":
+        primary = "Destination click-through and conversion rates (confirm route)"
     metrics = [
-        (primary, f"{primary} from the plan vs a holdout or geo test.", "Agree in W1",
-         "Positive and repeatable", "No causality claim without a test", "First-party + geo test", "Growth · final"),
-        ("Product-page CTR", "PDP clicks ÷ impressions.", "Set in W1", "+15% vs baseline",
-         "No clickbait hook", "Ads + analytics", "Growth · weekly"),
-        ("3-sec hold", "Share who watch past 3 s.", "Set in W1", "+10% vs baseline",
-         "Do not buy cheap holds", "Platform", "Creative · weekly"),
-        ("CPA / CPO", "Blended cost per order.", "Set in W1", "≤ baseline",
-         "Do not scale a losing cell", "Ads + store", "Growth · weekly"),
-        ("Brand search", "Branded search volume.", "Set in W1", "Stable or up",
-         "No competitor conquesting", "Search trends", "Brand · monthly"),
-        ("Share of activity", "Logged competitor records vs total.", f"{len(weeks)} logged weeks", "Weekly log complete",
-         "Missing ≠ inactivity", "Activity log", "Research · weekly"),
+        (primary, f"Measure at the verified destination using {brand}'s own analytics.", "Set in W1",
+         "Agree after W1 baseline", "No causal claim without a controlled test", "First-party analytics", "Growth · weekly"),
+        ("Destination click-through rate", "Verified destination clicks ÷ ad impressions.", "Set in W1", "Agree after W1 baseline",
+         "No misleading hook", "Ads + verified destination", "Growth · weekly"),
+        ("3-second video hold", "Share of video viewers who watch past 3 s.", "Set in W1", "Agree after W1 baseline",
+         "Review alongside conversion", f"{brand}'s video account", "Creative · weekly"),
+        ("Cost per order", f"{brand}'s ad cost ÷ attributed orders, if attribution is available.", "Set in W1", "Agree after W1 baseline",
+         "Cost must not rise without conversion gain", f"{brand}'s ads + store", "Growth · weekly"),
+        ("Conversion rate", "Orders ÷ visits at the verified destination.", "Set in W1", "Agree after W1 baseline",
+         "Conversion must not fall", f"{brand}'s analytics", "Growth · weekly"),
+        ("Activity log coverage", "Logged public records; missing records do not prove inactivity.", "Audit in W1", "Review every week",
+         "Missing ≠ inactive", "Sourced activity log", "Research · weekly"),
     ]
     for i, values in enumerate(metrics):
         r = score_start + 2 + i
@@ -1008,10 +1029,13 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
     for i, comp in enumerate(comps.get("competitors", [])[:5]):
         r = trigger_start + 2 + i
         note = notes.get(comp["name"], {})
-        repeats = [clean(x) for x in (note.get("repeats") or []) if clean(x)]
-        signal = repeats[0] if repeats else "New launch, paid burst or creator collaboration"
+        product_word = "mask" if "mask" in clean(brief.get("product")).lower() else "product-matched"
+        no_match = any(any(word in clean(x).lower() for word in ("non-mask", "mask ad", "mask-specific"))
+                       for x in (note.get("does_not") or [])) if product_word == "mask" else False
+        signal = (f"A new verified {product_word} ad appears." if no_match
+                  else f"A new {product_word} ad changes offer, format or route.")
         why = clean(note.get("strategy")) or "Their current pattern is visible in the sample."
-        response = "Check placement and offer; protect branded search and product-page conversion."
+        response = "Check the source and product fit. Compare it with the saved sample before revising the plan."
         row_height = max(40, fit_height(signal, 30, base=40),
                          fit_height(short(why, 100), 24, base=40),
                          fit_height(response, 38, base=40))
@@ -1033,9 +1057,10 @@ def plan_sheet(wb, brief, comps, content, recommendations, brand):
     guard = ("Do not copy competitor IP; do not use a gap as proof of inactivity; do not ship an unverified claim; "
              "do not scale a losing cell; do not publish a rating without a source.")
     if constraints:
-        guard += " Brief constraints: " + "; ".join(constraints[:3]) + "."
+        guard += " Brief constraints: " + "; ".join(c.rstrip(". ") for c in constraints[:3]) + "."
     merged(ws, guard_row + 1, 1, last_col, guard, font=Font(name="Aptos", size=9, bold=True, color="6B4A00"),
-           fill=AMBER_FILL, align=Alignment(wrap_text=True, vertical="center"), height=44)
+           fill=AMBER_FILL, align=Alignment(wrap_text=True, vertical="center"),
+           height=fit_height(guard, 150, base=52))
 
     ws.freeze_panes = "A3"
     ws.print_area = f"A1:I{guard_row + 1}"
@@ -1066,7 +1091,8 @@ def build(run, overwrite=False):
     wb.properties.subject = "Sourced observations, not measured ad performance"
     summary_sheet(wb, run, brief, comps, roster, content, stats, creatives, events,
                   snapshot_brands, brand, first, last)
-    activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last)
+    activity_sheet(wb, brief, comps, roster, events, brands, brand, first, last,
+                   scored_ids={c["id"] for c in creatives if c.get("kind") in ("ad", "organic", "draft")})
     plan_sheet(wb, brief, comps, content, recommendations, brand)
     wb.active = 0
 

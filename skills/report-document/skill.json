@@ -33,7 +33,6 @@
  ],
  "tools": [
   "tools/fetch_logo.py",
-  "tools/render_html.py",
   "tools/render_tracked.py",
   "tools/workbook_build.py",
   "tools/validate.py",

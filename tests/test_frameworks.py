@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 from review import (coverage_issues, decision_gate_issues, editorial_warnings,
-                    report_decision_issues, report_idea_issues, screen_issues,
+                    report_decision_issues, report_idea_issues,
                     test_card_issues as card_issues)  # noqa: E402
 from validate import schema_errors  # noqa: E402
 import decision_view as dv  # noqa: E402
@@ -205,50 +205,6 @@ class EditorialReviewTests(unittest.TestCase):
         self.assertFalse(any("status" in w for w in editorial_warnings(
             content, {"test_candidates": []}, [{"idea": "Sell the coffee"}])))
 
-    def test_optional_screens_detect_overflow_and_missing_main(self):
-        import tempfile
-        try:
-            from playwright.sync_api import sync_playwright
-            with sync_playwright() as p:
-                browser = p.chromium.launch(channel="chrome", headless=True)
-                browser.close()
-        except Exception:
-            self.skipTest("Chrome or Playwright unavailable")
-        with tempfile.TemporaryDirectory() as d:
-            run = Path(d)
-            (run / "report.html").write_text(
-                '<main>OK</main><div style="width:1500px">wide</div>', encoding="utf-8")
-            (run / "report_detailed.html").write_text("<div>No main</div>", encoding="utf-8")
-            warnings = []
-            issues = screen_issues(run, warnings)
-            self.assertTrue(any("report.html at 390px: horizontal overflow" in i for i in issues))
-            self.assertTrue(any("report_detailed.html at 1280px: main content missing" in i for i in issues))
-            self.assertEqual(warnings, [])
-
-    def test_optional_screens_detect_broken_images(self):
-        import tempfile
-        try:
-            from playwright.sync_api import sync_playwright
-            with sync_playwright() as p:
-                browser = p.chromium.launch(channel="chrome", headless=True)
-                browser.close()
-        except Exception:
-            self.skipTest("Chrome or Playwright unavailable")
-        with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "report.html").write_text(
-                '<main><img src="missing.png" alt="missing"></main>', encoding="utf-8")
-            issues = screen_issues(Path(d), [])
-            self.assertTrue(any("broken images" in i for i in issues))
-
-    def test_screens_unavailable_warn_without_failing(self):
-        import tempfile
-        from unittest.mock import patch
-        with tempfile.TemporaryDirectory() as d, patch.dict(sys.modules, {"playwright.sync_api": None}):
-            warnings = []
-            self.assertEqual(screen_issues(Path(d), warnings), [])
-            self.assertTrue(any("unavailable" in w for w in warnings))
-
-
 class PerFileValidationTests(unittest.TestCase):
     def test_named_schemas_are_not_parsed_as_creative_ids(self):
         import tempfile
@@ -274,19 +230,6 @@ class ReportViewTests(unittest.TestCase):
         self.assertEqual(dv.evidence("B18 Superlative claim", "double_down", rows)["option"],
                          "Superlative claim")
         self.assertEqual(dv.evidence("B18", "double_down", rows)["option"], "No claims")
-
-    @unittest.skipUnless((ROOT / "runs" / "blue-tokai-2026-11-29").is_dir(),
-                         "Blue Tokai pilot is not present")
-    def test_empty_board_reason_and_test_card_pointer_render(self):
-        from report_kit import kit
-        from render_html import Report
-        rep = Report(ROOT / "runs" / "blue-tokai-2026-11-29")
-        rep.decisions_data = {**rep.decisions_data, "empty_reasons": {
-            "double_down": "Need more market evidence.", "fix": "Need more market evidence.",
-            "test": "Need more market evidence."}}
-        html = kit.render("pincon_benchmark_summary.html.j2", rep.context(False))
-        self.assertIn("Need more market evidence.", html)
-        self.assertIn("See the test cards below (3).", html)
 
     def test_board_keeps_four_categories(self):
         syn = {"decision_summary": {"double_down": ["B21 logo"], "fix": [],

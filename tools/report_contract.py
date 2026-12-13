@@ -1,9 +1,9 @@
 """Shared, deterministic rules for the report-track migration.
 
-The new seven-section reports are specified in docs/report/. The current renderer
-still implements the old ten-section benchmark. Until a new renderer is shipped,
-explicitly tracked runs must fail closed rather than silently produce the wrong
-client deliverable. Runs without ``brief.mode`` remain legacy-compatible.
+The new seven-section reports are specified in docs/report/ and built by
+``render_tracked.py``. The legacy ten-section HTML path is removed.
+Explicitly tracked runs use the tracked contracts; runs without ``brief.mode``
+keep the legacy markdown path (``render_report.py``).
 """
 
 import json

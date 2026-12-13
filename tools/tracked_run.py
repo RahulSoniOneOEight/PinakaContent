@@ -1,12 +1,11 @@
 """Shared, deterministic rules for explicitly tracked (three-track) runs.
 
-The legacy tools in this repo still implement the ten-section benchmark report.
-These helpers let the new path collect and validate a run without changing
-legacy behaviour: a brief without ``mode`` never enters this module.
+The tracked path builds the seven-section report. The legacy ten-section HTML
+path is removed; pre-migration briefs without ``mode`` use the markdown tools
+only and never enter this module.
 
 A tracked run may finish scope (steps 1-2). Collection and analysis after that
-must use the tracked contracts; the report pipeline refuses to write legacy
-HTML for it.
+must use the tracked contracts.
 """
 
 import json

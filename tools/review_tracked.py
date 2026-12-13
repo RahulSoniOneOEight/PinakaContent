@@ -3,7 +3,8 @@
     python tools/review_tracked.py runs/<brand>-<date> [--write]
 
 Prints every problem and, with --write, saves review.json. This checks the
-three-track contract; it never turns a legacy ten-section report into a pass.
+three-track contract; it never treats a pre-migration markdown run as a
+tracked pass.
 """
 
 import json

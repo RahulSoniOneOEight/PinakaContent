@@ -248,7 +248,7 @@ def build_manifest(run, brief, competitors, review, review_hash, category, tags)
     artifacts = {}
     for name in ("brief.json", "competitors.json", "creatives.json", "stats.json", "decisions.json",
                  "synthesis.json", "recommendations.json", "report_content.json", "report.md",
-                 "report.html", "report_detailed.html", "creative_notes.md"):
+                 "creative_notes.md"):
         path = run / name
         if path.is_file():
             artifacts[name] = sha(path)

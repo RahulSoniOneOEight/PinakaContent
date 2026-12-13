@@ -216,7 +216,7 @@ mark.rk-mark {
 .rk-table th { text-align: left; font: 500 13px/1.3 var(--sans); letter-spacing: .01em; color: var(--ink-2); background: var(--sunken); padding: 12px 14px; border-bottom: 1px solid var(--rule); position: sticky; top: 0; }
 .rk-table td { padding: 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .rk-table tr:last-child td { border-bottom: 0; }
-.rk-table tbody tr:nth-child(even) td { background: #F9F5EC; }
+.rk-table tbody tr:nth-child(even) td { background: var(--sunken); }
 .rk-table .rk-param { white-space: nowrap; font-weight: 500; }
 .rk-table .rk-param small { display: block; font-weight: 400; color: var(--ink-3); white-space: normal; }
 .rk-table .rk-chips { margin-top: 0; }
