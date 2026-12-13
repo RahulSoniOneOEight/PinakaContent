@@ -155,6 +155,7 @@ def deck_fingerprint(data: dict) -> str:
     """Fingerprint only the fields that drive b2, b3 and b5."""
     payload = {
         "focal": data["meta"]["focal"],
+        "focal_ids": sorted(str(x) for x in (data["meta"].get("focal_ids") or [])),
         "stages": [{"name": s.get("name"), "per_brand": s.get("per_brand"),
                     "rivals": s.get("rivals")} for s in data.get("stages", [])],
         "flags": [{"flag": f.get("flag"), "per_creative": f.get("per_creative")}
@@ -307,12 +308,19 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
         # check the other lines so a brand literally called "Brand" is not a
         # false positive, while a spoken client name anywhere else is caught.
         focal = str(data["meta"]["focal"])
-        name_text = text
-        if focal.lower() in GENERIC_BRAND_WORDS:
-            for phrase in STAGE_PHRASES:
-                name_text = re.sub(rf"\b{re.escape(phrase)}\b", " ", name_text,
+        non_stage = " ".join(str(lines.get(key, ""))
+                            for key in ("b1a", "b1b", "b4", "b5", "b6"))
+        stage = " ".join(str(lines.get(key, "")) for key in ("b2", "b3"))
+        name_match = re.search(rf"\b{re.escape(focal)}\b", non_stage, flags=re.IGNORECASE)
+        if not name_match:
+            stage_text = stage
+            if focal.lower() in GENERIC_BRAND_WORDS:
+                for phrase in STAGE_PHRASES:
+                    stage_text = re.sub(rf"\b{re.escape(phrase)}\b", " ",
+                                        stage_text, flags=re.IGNORECASE)
+            name_match = re.search(rf"\b{re.escape(focal)}\b", stage_text,
                                    flags=re.IGNORECASE)
-        if re.search(rf"\b{re.escape(focal)}\b", name_text, flags=re.IGNORECASE):
+        if name_match:
             issues.append("the client's name must never be spoken")
         parameters = len(data.get("matrix") or data.get("parameters") or data.get("params") or [])
         if parameters:

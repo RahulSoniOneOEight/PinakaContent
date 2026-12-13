@@ -125,11 +125,11 @@ The script is derived from `deck-data.json`: the strongest stage becomes b2, the
 weakest stage plus the two most common focal red flags becomes b3 (fitted to its
 13-word limit), and the codebook count becomes b5. `b1a`, `b1b`, `b4` and `b6`
 are fixed. If `pitch/script.json` exists it is reused only when
-`pitch/script_meta.json` matches the current deck fingerprint, so human edits are
-not overwritten but stale b2/b3 claims are not silently approved. `--rederive`
-or `"rederive": true` replaces it with a fresh derived script, and
-`--script path` uses an explicit approved file. A changed deck stops the run and
-asks for one of those two.
+`pitch/script_meta.json` matches the current deck fingerprint (stages, rivals,
+flags, focal IDs and parameter count), so human edits are not overwritten but
+stale b2/b3 claims are not silently approved. `--rederive` or `"rederive": true`
+replaces it with a fresh derived script, and `--script path` uses an explicit
+approved file. A changed deck stops the run and asks for one of those two.
 
 ```bash
 python tools/pipeline.py <run> pitch

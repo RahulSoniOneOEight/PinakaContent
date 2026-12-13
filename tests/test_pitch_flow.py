@@ -125,6 +125,21 @@ def test_script_qc_allows_generic_stage_word():
     assert pitch_flow.qc_script(lines, data)["issues"] == []
 
 
+def test_script_qc_rejects_generic_brand_in_b1b():
+    data = fixture_data("Brand")
+    lines = pitch_flow.derive_script(data)["lines"]
+    lines["b1b"] = "The Brand looked at your ads beside your rivals'."
+    issues = pitch_flow.qc_script(lines, data)["issues"]
+    assert any("client's name" in issue for issue in issues)
+
+
+def test_fingerprint_tracks_focal_ids():
+    base = fixture_data()
+    changed = fixture_data()
+    changed["meta"]["focal_ids"] = ["A-3"]
+    assert pitch_flow.deck_fingerprint(base) != pitch_flow.deck_fingerprint(changed)
+
+
 def test_script_qc_rejects_million_count():
     lines = pitch_flow.derive_script(fixture_data())["lines"]
     lines["b5"] = "We checked every creative on sixty-nine million parameters."
@@ -223,6 +238,24 @@ def test_plan_only_failure_marks_planning(tmp_path):
     assert status["state"] == "planning"
     assert status["mode"] == "plan"
     assert "error" in status
+
+
+def test_changed_focal_ids_requires_script_review(tmp_path):
+    deck, data, _ = make_deck(tmp_path)
+    project = tmp_path / "pitch"
+    project.mkdir()
+    custom = pitch_flow.derive_script(data)["lines"]
+    custom["b1b"] = "Your ads sit beside your rivals'."
+    (project / "script.json").write_text(
+        json.dumps({"lines": custom}, ensure_ascii=False), encoding="utf-8")
+    (project / "script_meta.json").write_text(
+        json.dumps({"deck_fingerprint": pitch_flow.deck_fingerprint(data),
+                    "source": "approved"}), encoding="utf-8")
+    changed = json.loads((deck / "deck-data.json").read_text(encoding="utf-8"))
+    changed["meta"]["focal_ids"] = ["A-3"]
+    (deck / "deck-data.json").write_text(json.dumps(changed), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="differs from the current deck"):
+        pitch_flow.build(deck.parent, deck=deck, out=project, plan_only=True)
 
 
 def test_plan_only_marks_planning_and_keeps_qc(tmp_path):

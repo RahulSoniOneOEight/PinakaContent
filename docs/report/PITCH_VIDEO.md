@@ -163,12 +163,12 @@ python tools/pitch_flow.py runs/<run> --rederive
 ```
 
 If `pitch/script.json` already exists, it is reused only when
-`script_meta.json` records the current deck fingerprint. Edit the script and
-rerun; the edit is preserved. If the deck's stages, flags or parameter count
-change, the run stops and asks for `--script path/to/approved.json` (human
-approval) or `--rederive` (replace with a fresh derived script). A legacy script
-with no fingerprint is adopted only if it is identical to the fresh derived
-script.
+`script_meta.json` records the current deck fingerprint (stages, rivals, flags,
+focal IDs and parameter count). Edit the script and rerun; the edit is preserved.
+If those deck facts change, the run stops and asks for
+`--script path/to/approved.json` (human approval) or `--rederive` (replace with a
+fresh derived script). A legacy script with no fingerprint is adopted only if it
+is identical to the fresh derived script.
 
 `--plan-only` and `--no-film` write planning artifacts but never replace the
 delivery QC; they mark `pitch_status.json` as `planning`. A full rerun moves
