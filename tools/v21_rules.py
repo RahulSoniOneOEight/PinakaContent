@@ -36,7 +36,7 @@ Q_INSIGHTS = [
     ("ACT-04", "CTA wording"), ("FIT-03", "Safe zones"),
     ("FIT-13", "Subject size"),
 ]
-AUTHORITY = {"Dermat / expert", "Celebrity", "Award / ranking", "Press / TV",
+AUTHORITY = {"Dermat / expert", "Roaster / coffee expert", "Celebrity", "Award / ranking", "Press / TV",
              "Tested / certified", "Star rating", "Review count", "Customer quote", "User count"}
 
 
@@ -64,8 +64,11 @@ def not_applicable(value):
 
 
 class Engine:
-    def __init__(self, matrix):
+    def __init__(self, matrix, options=None, not_applicable=None):
         self.m = matrix
+        self.options = options if options is not None else (matrix.get("_pack_options") or OPTIONS)
+        self.na_params = set(not_applicable if not_applicable is not None
+                             else (matrix.get("_pack_na") or ()))
         self.brand = matrix["brand"]
         self.creatives = {c["id"]: c for c in matrix["creatives"]}
         self.ids = [c["id"] for c in matrix["creatives"]]
@@ -74,6 +77,8 @@ class Engine:
         self.rivals = [cid for cid in self.ids if cid not in self.focal]
 
     def label(self, pid, cid):
+        if pid in self.na_params:
+            return "n/a (not in pack)"
         return self.labels.get(pid, {}).get(cid, "")
 
     def parts(self, pid, cid):
@@ -104,7 +109,7 @@ class Engine:
             if "Silent" in parts:
                 return 0
             return 2 if any(x in ("Voiceover", "Creator voice", "Dialogue") for x in parts) else 1
-        for o in OPTIONS.get(pid, []):
+        for o in self.options.get(pid, []):
             if o["option"] == self.label(pid, cid):
                 if o["score"] in ("0", "1", "2"):
                     return int(o["score"])

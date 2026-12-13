@@ -102,6 +102,62 @@ check on an ad with no copy — is written as `n/a (<reason>)`, for example
 `n/a (image)`, `n/a (no ad text)` or `n/a (no CTA)`. `v21_rules.not_applicable()`
 drops these from scores, averages and counts instead of scoring them as misses.
 
+## Vertical packs: one spine, many categories
+
+The 69 parameter definitions live in `knowledge/v21/core-2.1.json` and never
+fork. Six parameters carry category-bound option vocabulary, and a **vertical
+pack** supplies that vocabulary:
+
+```text
+knowledge/v21/verticals/beauty-1.0.json   # the original skincare wording (frozen)
+knowledge/v21/verticals/coffee-1.0.json   # coffee buying moments, roaster authority
+```
+
+- A run pins its pack in `v21_config.json`: `"pack": "coffee-1.0"`. Runs without
+  a pack keep the beauty vocabulary, so old results stay reproducible.
+- `tools/v21_pack.py` loads the pack, merges its option sets over the core
+  options, rewrites the codebook tabs and the counting tabs (Landscape, CEP
+  map), and exposes `select()` — a deterministic match of `brief.json`
+  `product_type` against each pack's `fits` block. No match means the run needs
+  a new vertical, never the closest pack.
+- A pack may mark a parameter `not_applicable`. The engine then writes
+  `n/a (not in pack)`, drops it from denominators, coded counts and CEP rows,
+  instead of coding it as a miss or an empty opportunity.
+
+### Authoring a pack without a human gate
+
+`tools/v21_pack_author.py` takes a drafted pack (GPT) plus a QC verdict per
+parameter (DeepSeek Pro), validates it mechanically (option count, unique
+labels, allowed parameters) and applies the fail-closed rule:
+
+- QC says there is no genuine equivalent → the parameter becomes
+  `not_applicable_in_pack`.
+- QC clears it with a reservation → the parameter ships marked `provisional`.
+- QC confidence is low → it does not ship.
+
+Every outcome is written to `pack_qc.json` in the run folder, so the absence of
+human review is replaced by a decision trail.
+
+## Strategy-tab takeaways and creative links
+
+`tools/v21_sheet_tabs.py` finishes Sheet 2 after the matrix is filled:
+
+- three computed takeaways on every strategy tab (Landscape, CEP map, Brand
+  assets, Fogg, Persuasion, Concept diversity, Brand vs sales mix, ERRC),
+  worded as a direction when the sample is small;
+- a hyperlink from every creative code to its original ad, on every tab;
+- Concept diversity ranged over the run's own columns (it used to divide by
+  zero on a 3-ad run) and unused template ad columns hidden;
+- hand-typed template notes that describe another category cleared, and old
+  "of 12" counts corrected to the run's size.
+
+## Confidence label
+
+The sample label has two levels, not three: **Directional** (fewer than 3 rival
+ads, or fewer than 6 creatives in all) and **Established** (3+ rivals and 6+
+creatives). It describes the sample, never the quality of the finding, and it
+appears on the deck cover, the method slide and the workbook Read me.
+
 ## Deck stage
 
 The deck is the supplied `creative-deck` skill, vendored under

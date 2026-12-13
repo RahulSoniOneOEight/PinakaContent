@@ -240,7 +240,7 @@ def _takeaways(matrix):
     for pid, p in PARAMS.items():
         if p["type"] != "Choice":
             continue
-        for o in OPTIONS.get(pid, []):
+        for o in engine.options.get(pid, []):
             considered += 1
             n_f = sum(1 for c in focal if o["option"] in engine.parts(pid, c))
             n_r = sum(1 for c in rivals if o["option"] in engine.parts(pid, c))
@@ -261,7 +261,7 @@ def _takeaways(matrix):
     ]
 
     # CEP: who owns which buying moment.
-    moments = [o["option"] for o in OPTIONS.get("STR-11", [])]
+    moments = [o["option"] for o in engine.options.get("STR-11", [])]
     coded = [m for m in moments if any(m in engine.parts("STR-11", c) for c in ads)]
     own_f = [m for m in coded if any(m in engine.parts("STR-11", c) for c in focal)]
     own_r = [m for m in coded if any(m in engine.parts("STR-11", c) for c in rivals)]
@@ -273,7 +273,7 @@ def _takeaways(matrix):
     ]
 
     # Brand assets: cue coverage.
-    cues = [o["option"] for o in OPTIONS.get("REM-01", [])]
+    cues = [o["option"] for o in engine.options.get("REM-01", [])]
     used_f = [c for c in cues if any(c in engine.parts("REM-01", cid) for cid in focal)]
     used_r = [c for c in cues if any(c in engine.parts("REM-01", cid) for cid in rivals)]
     out["Brand assets"] = [

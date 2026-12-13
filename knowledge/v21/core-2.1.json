@@ -1,0 +1,626 @@
+{
+ "codebook": "core-2.1",
+ "parameters": [
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-01",
+   "name": "Persona summary",
+   "question": "One-line description of who the ad is for (free text; the coded fields are STR-12 to STR-14).",
+   "type": "Note",
+   "pick": "Free text",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-12",
+   "name": "Audience gender",
+   "question": "Who is the ad cast and written for?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-13",
+   "name": "Age band",
+   "question": "Which age group does the ad speak to?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-14",
+   "name": "Skin concern",
+   "question": "Which skin problems does the ad name or show? (pick all)",
+   "type": "Choice",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-02",
+   "name": "Buyer readiness",
+   "question": "How much does the ad assume the viewer already knows?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-03",
+   "name": "Funnel job",
+   "question": "What job is this ad doing in the campaign?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-04",
+   "name": "Core promise",
+   "question": "What one benefit should the viewer remember?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-05",
+   "name": "Appeal mode",
+   "question": "Is the ad selling with facts, feelings or both?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-06",
+   "name": "Lead emotion",
+   "question": "Which feeling, if any, is the ad pulling on?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-07",
+   "name": "Moment",
+   "question": "Is the ad riding a time, season or trend?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-08",
+   "name": "Language",
+   "question": "What language do the text and voice use?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-09",
+   "name": "Format",
+   "question": "What production format is it?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-10",
+   "name": "Ad source",
+   "question": "Whose handle runs the ad, and with which partner?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "0 · Strategy",
+   "id": "STR-11",
+   "name": "Buying moment",
+   "question": "Which real-life moment does the ad link the product to? (Category Entry Point)",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "1 · Stop",
+   "id": "STP-01",
+   "name": "Hook line",
+   "question": "What exactly stops the scroll? (words, frame or first spoken line)",
+   "type": "Note",
+   "pick": "Free text",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "1 · Stop",
+   "id": "STP-02",
+   "name": "Hook sharpness",
+   "question": "Is the opener specific to a pain or promise, or just a product name?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "1 · Stop",
+   "id": "STP-03",
+   "name": "Hook tactic",
+   "question": "Which tactic does the opener use?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "1 · Stop",
+   "id": "STP-04",
+   "name": "3-second hook",
+   "question": "Does the hook land within 0–3 s, and through which channel?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "1 · Stop",
+   "id": "STP-05",
+   "name": "Opening frame",
+   "question": "Would the first frame work as a thumbnail?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "1 · Stop",
+   "id": "STP-06",
+   "name": "Edit pace",
+   "question": "How fast is the edit rhythm?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "1 · Stop",
+   "id": "STP-07",
+   "name": "Production feel",
+   "question": "Does it look like an ad or like a post?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-01",
+   "name": "Message clarity",
+   "question": "Can the main message be said in one sentence, and does it land early?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-02",
+   "name": "Problem → fix link",
+   "question": "Is a problem shown and the product shown as the fix?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-03",
+   "name": "Reasons to believe",
+   "question": "What facts back the message? (pick all)",
+   "type": "Quality",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-04",
+   "name": "Product role",
+   "question": "How central is the product on screen?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-05",
+   "name": "Story arc",
+   "question": "What narrative shape does the video follow?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-06",
+   "name": "Sound-off ready",
+   "question": "Does the message survive on mute?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-07",
+   "name": "Text legibility",
+   "question": "Does text stand out from what is behind it?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-08",
+   "name": "Text load",
+   "question": "How much of the frame is covered by text?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-09",
+   "name": "Font count",
+   "question": "How many typefaces are used?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-10",
+   "name": "Text hierarchy",
+   "question": "Is there a clear big → small order in the text?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-11",
+   "name": "Mobile readability",
+   "question": "Can the smallest key text be read on a phone?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-12",
+   "name": "Single focus",
+   "question": "Is there one dominant point of attention?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-13",
+   "name": "Reading order",
+   "question": "Does the eye move brand → product → message → CTA as intended?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "2 · Get",
+   "id": "GET-14",
+   "name": "Breathing room",
+   "question": "Is there enough empty space around the content?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "3 · Trust",
+   "id": "TRU-01",
+   "name": "Trust signals",
+   "question": "What third-party validation is shown? (pick all)",
+   "type": "Quality",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "3 · Trust",
+   "id": "TRU-02",
+   "name": "Why us",
+   "question": "Why this brand over any other?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "3 · Trust",
+   "id": "TRU-03",
+   "name": "Claim type",
+   "question": "What kind of claims are made? (pick all)",
+   "type": "Choice",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "3 · Trust",
+   "id": "TRU-04",
+   "name": "Messenger",
+   "question": "Who delivers the message?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "4 · Remember",
+   "id": "REM-01",
+   "name": "Brand cues",
+   "question": "Which brand signals are present? (pick all)",
+   "type": "Quality",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "4 · Remember",
+   "id": "REM-02",
+   "name": "Brand reveal time",
+   "question": "When is the brand first recognisable?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "4 · Remember",
+   "id": "REM-03",
+   "name": "Product reveal time",
+   "question": "When is the product first recognisable?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "4 · Remember",
+   "id": "REM-04",
+   "name": "Brand colour use",
+   "question": "Do the brand's own colours lead the frame?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "4 · Remember",
+   "id": "REM-05",
+   "name": "Logo position",
+   "question": "Where does the logo sit?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "4 · Remember",
+   "id": "REM-06",
+   "name": "Logo prominence",
+   "question": "How easy is the logo to notice?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "5 · Act",
+   "id": "ACT-01",
+   "name": "Offer",
+   "question": "What incentive or price framing is shown? (pick all)",
+   "type": "Choice",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "5 · Act",
+   "id": "ACT-02",
+   "name": "Urgency",
+   "question": "Is there time or stock pressure?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "5 · Act",
+   "id": "ACT-03",
+   "name": "Buy path",
+   "question": "Where can the viewer buy it? (pick all)",
+   "type": "Quality",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "5 · Act",
+   "id": "ACT-04",
+   "name": "CTA wording",
+   "question": "How clear is the call to action?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "5 · Act",
+   "id": "ACT-05",
+   "name": "CTA format",
+   "question": "How is the CTA delivered?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "5 · Act",
+   "id": "ACT-06",
+   "name": "CTA timing",
+   "question": "When does the CTA appear?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "5 · Act",
+   "id": "ACT-07",
+   "name": "Copy tone",
+   "question": "What is the voice of the copy?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "5 · Act",
+   "id": "ACT-08",
+   "name": "Copy fit",
+   "question": "Is the key message cut off by '…more'?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-01",
+   "name": "Aspect ratio",
+   "question": "What frame ratio is it?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-02",
+   "name": "Placement fit",
+   "question": "Was it built for this placement?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-03",
+   "name": "Safe zones",
+   "question": "Are key text, logo, CTA and product clear of platform buttons?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-04",
+   "name": "Duration",
+   "question": "How long is the video?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-05",
+   "name": "Sound design",
+   "question": "What is the soundtrack made of? (pick all)",
+   "type": "Quality",
+   "pick": "Many",
+   "applies_to": "Video"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-06",
+   "name": "Look & feel",
+   "question": "What is the overall aesthetic?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-07",
+   "name": "Product shot",
+   "question": "How is the product pictured? (pick all)",
+   "type": "Choice",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-08",
+   "name": "Setting",
+   "question": "What sits behind the subject?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-09",
+   "name": "Palette mood",
+   "question": "What is the colour character?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-10",
+   "name": "Colour count",
+   "question": "How many dominant colours?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-11",
+   "name": "Badges & stickers",
+   "question": "Which graphic add-ons are used? (pick all)",
+   "type": "Choice",
+   "pick": "Many",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-12",
+   "name": "Composition",
+   "question": "How is the frame arranged?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-13",
+   "name": "Subject size",
+   "question": "How much of the frame does the key person or product fill?",
+   "type": "Quality",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-14",
+   "name": "People on screen",
+   "question": "Are people shown?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-15",
+   "name": "Eye contact",
+   "question": "Where is the person looking?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  },
+  {
+   "gate": "6 · Fit",
+   "id": "FIT-16",
+   "name": "Expression",
+   "question": "What is the person's expression?",
+   "type": "Choice",
+   "pick": "One",
+   "applies_to": "Both"
+  }
+ ]
+}

@@ -1,0 +1,403 @@
+{
+ "pack_id": "beauty-1.0",
+ "version": "1.0",
+ "category": "beauty / skincare",
+ "fits": {
+  "product_types": [
+   "skincare",
+   "serum",
+   "face mask",
+   "moisturiser",
+   "moisturizer",
+   "face wash",
+   "sunscreen",
+   "face serum"
+  ],
+  "excludes": [
+   "coffee",
+   "food",
+   "beverage",
+   "electronics"
+  ],
+  "keywords": [
+   "skin",
+   "acne",
+   "glow",
+   "spf"
+  ]
+ },
+ "parameters": {
+  "STR-11": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Quick fix before plans",
+     "explainer": "need to look good fast",
+     "score": "–",
+     "replaces": "(new parameter)"
+    },
+    {
+     "option": "Post-sun / tan repair",
+     "explainer": "after sun or travel",
+     "score": "–",
+     "replaces": "(new parameter)"
+    },
+    {
+     "option": "Weekly self-care",
+     "explainer": "pamper ritual",
+     "score": "–",
+     "replaces": "(new parameter)"
+    },
+    {
+     "option": "Breakout / oil flare",
+     "explainer": "skin acting up",
+     "score": "–",
+     "replaces": "(new parameter)"
+    },
+    {
+     "option": "Daily routine",
+     "explainer": "everyday regimen step",
+     "score": "–",
+     "replaces": "(new parameter)"
+    },
+    {
+     "option": "Festive / event prep",
+     "explainer": "weddings, festivals",
+     "score": "–",
+     "replaces": "(new parameter)"
+    },
+    {
+     "option": "Stock-up / deal",
+     "explainer": "buying on offer",
+     "score": "–",
+     "replaces": "(new parameter)"
+    },
+    {
+     "option": "Not clear",
+     "explainer": "no moment signalled",
+     "score": "–",
+     "replaces": "(new parameter)"
+    }
+   ]
+  },
+  "TRU-01": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Star rating",
+     "explainer": "★ score shown",
+     "score": "by rule",
+     "replaces": "Rating / stars"
+    },
+    {
+     "option": "Review count",
+     "explainer": "number of reviews",
+     "score": "by rule",
+     "replaces": "Review count"
+    },
+    {
+     "option": "Customer quote",
+     "explainer": "user's own words",
+     "score": "by rule",
+     "replaces": "Testimonial"
+    },
+    {
+     "option": "User count",
+     "explainer": "'10 lakh+ customers'",
+     "score": "by rule",
+     "replaces": "Customer numbers"
+    },
+    {
+     "option": "Dermat / expert",
+     "explainer": "credentialed voice",
+     "score": "by rule",
+     "replaces": "Expert / doctor"
+    },
+    {
+     "option": "Celebrity",
+     "explainer": "famous face",
+     "score": "by rule",
+     "replaces": "Celebrity"
+    },
+    {
+     "option": "Creator as user",
+     "explainer": "creator vouches",
+     "score": "by rule",
+     "replaces": "Creator / UGC"
+    },
+    {
+     "option": "Award / ranking",
+     "explainer": "#1, award badge",
+     "score": "by rule",
+     "replaces": "Awards / records"
+    },
+    {
+     "option": "Press / TV",
+     "explainer": "as seen on",
+     "score": "by rule",
+     "replaces": "Press / Shark Tank"
+    },
+    {
+     "option": "Tested / certified",
+     "explainer": "derm-tested, seals",
+     "score": "by rule",
+     "replaces": "Certification"
+    },
+    {
+     "option": "Guarantee",
+     "explainer": "money-back promise",
+     "score": "by rule",
+     "replaces": "Guarantee"
+    },
+    {
+     "option": "None",
+     "explainer": "no validation",
+     "score": "by rule",
+     "replaces": "None"
+    }
+   ]
+  },
+  "TRU-04": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Celebrity",
+     "explainer": "famous face",
+     "score": "–",
+     "replaces": "Celebrity"
+    },
+    {
+     "option": "Founder",
+     "explainer": "brand's founder",
+     "score": "–",
+     "replaces": "Founder"
+    },
+    {
+     "option": "Creator",
+     "explainer": "known influencer",
+     "score": "–",
+     "replaces": "Creator / influencer"
+    },
+    {
+     "option": "Dermat / expert",
+     "explainer": "credentials shown",
+     "score": "–",
+     "replaces": "Expert"
+    },
+    {
+     "option": "Real customer",
+     "explainer": "actual user",
+     "score": "–",
+     "replaces": "Customer"
+    },
+    {
+     "option": "Presenter",
+     "explainer": "scripted, to camera",
+     "score": "–",
+     "replaces": "Presenter / actor"
+    },
+    {
+     "option": "Silent model",
+     "explainer": "on screen, no lines",
+     "score": "–",
+     "replaces": "Model"
+    },
+    {
+     "option": "Mascot",
+     "explainer": "brand character",
+     "score": "–",
+     "replaces": "Mascot"
+    },
+    {
+     "option": "No person",
+     "explainer": "product only",
+     "score": "–",
+     "replaces": "No person"
+    }
+   ]
+  },
+  "STR-04": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Visible results",
+     "explainer": "skin looks better",
+     "score": "–",
+     "replaces": "Results / transformation"
+    },
+    {
+     "option": "Fast results",
+     "explainer": "works in minutes",
+     "score": "–",
+     "replaces": "Speed"
+    },
+    {
+     "option": "Gentle & safe",
+     "explainer": "kind, protective, no harm",
+     "score": "–",
+     "replaces": "Safety / trust"
+    },
+    {
+     "option": "Premium quality",
+     "explainer": "better made",
+     "score": "–",
+     "replaces": "Quality"
+    },
+    {
+     "option": "Easy routine",
+     "explainer": "simpler, fewer steps",
+     "score": "–",
+     "replaces": "Convenience"
+    },
+    {
+     "option": "Value / deal",
+     "explainer": "more for less",
+     "score": "–",
+     "replaces": "Price / savings"
+    },
+    {
+     "option": "Wellness",
+     "explainer": "overall well-being",
+     "score": "–",
+     "replaces": "Health"
+    },
+    {
+     "option": "Status",
+     "explainer": "prestige image",
+     "score": "–",
+     "replaces": "Status"
+    },
+    {
+     "option": "Identity",
+     "explainer": "who I am, my values",
+     "score": "–",
+     "replaces": "Identity"
+    }
+   ]
+  },
+  "FIT-07": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Packshot",
+     "explainer": "pack on plain",
+     "score": "–",
+     "replaces": "Packshot on plain"
+    },
+    {
+     "option": "3D render",
+     "explainer": "CGI pack",
+     "score": "–",
+     "replaces": "3D render"
+    },
+    {
+     "option": "On skin",
+     "explainer": "applied / in use",
+     "score": "–",
+     "replaces": "Lifestyle in use"
+    },
+    {
+     "option": "In hand",
+     "explainer": "held to camera",
+     "score": "–",
+     "replaces": "Hand-held"
+    },
+    {
+     "option": "Texture / swatch",
+     "explainer": "formula close-up",
+     "score": "–",
+     "replaces": "Serving / usage suggestion"
+    },
+    {
+     "option": "Range line-up",
+     "explainer": "variants together",
+     "score": "–",
+     "replaces": "Variant line-up"
+    },
+    {
+     "option": "No product",
+     "explainer": "not pictured",
+     "score": "–",
+     "replaces": "Not shown"
+    }
+   ]
+  },
+  "STR-14": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Acne / breakouts",
+     "explainer": "pimples, active acne",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "Oil / pores",
+     "explainer": "oily skin, open pores",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "Blackheads",
+     "explainer": "nose / T-zone plugs",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "Tan / dullness",
+     "explainer": "sun tan, dull skin",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "Dryness",
+     "explainer": "dehydrated, flaky",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "Marks / pigmentation",
+     "explainer": "spots, dark marks",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "Ageing",
+     "explainer": "fine lines, firmness",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "Sensitivity",
+     "explainer": "redness, irritation",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "General glow",
+     "explainer": "glow without a problem",
+     "score": "–",
+     "replaces": "(new)"
+    },
+    {
+     "option": "None stated",
+     "explainer": "no concern named",
+     "score": "–",
+     "replaces": "(new)"
+    }
+   ],
+   "applicability": {
+    "requires_product_attributes": [
+     "skin",
+     "beauty",
+     "skincare"
+    ],
+    "excludes_product_types": [
+     "coffee",
+     "food",
+     "beverage"
+    ]
+   }
+  }
+ }
+}

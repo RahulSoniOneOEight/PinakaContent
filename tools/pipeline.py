@@ -532,6 +532,14 @@ def v21(run):
     semantic = validate_matrix_semantics(matrix)
     if semantic:
         raise RuntimeError("v21_matrix.json semantically invalid: " + "; ".join(semantic[:6]))
+    import v21_pack
+    pack_id = config.get("pack")
+    pack = None
+    if pack_id:
+        pack = v21_pack.load(pack_id)
+        from v21_rules import OPTIONS as CORE_OPTIONS
+        matrix["_pack_options"] = pack.engine_options(CORE_OPTIONS)
+        matrix["_pack_na"] = pack.not_applicable
     engine = Engine(matrix)
     insights = engine.generate()
     actions = engine.actions(insights)
@@ -569,6 +577,13 @@ def v21(run):
                               brand_map=localize_config.get("brand_map") or {},
                               evidence=evidence,
                               overrides=localize_config.get("overrides") or {})
+    if pack is not None:
+        from openpyxl import load_workbook
+        for target in (path("out1"), path("out2")):
+            book = load_workbook(target)
+            v21_pack.apply_to_workbook(book, pack)
+            v21_pack.apply_to_lookup_tabs(book, pack)
+            book.save(target)
     import v21_sheet_tabs
     v21_sheet_tabs.finish(path("out1"), path("out2"), matrix)
     cache_deliverables(path("out1"), path("out2"))

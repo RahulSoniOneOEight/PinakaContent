@@ -1,0 +1,229 @@
+"""Vertical packs: the layer that lets one 69-parameter spine serve many categories.
+
+The core codebook (parameter definitions) never changes. A vertical pack supplies
+the option vocabulary for the six category-bound parameters, declares which
+product types it fits, and can mark a parameter as not applicable to the category.
+
+A run pins its pack in the matrix (``"pack": "coffee-1.0"``) or in
+``v21_config.json``. Runs without a pack keep the beauty vocabulary, so old
+results stay reproducible.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KNOW = ROOT / "knowledge" / "v21"
+VERTICALS = KNOW / "verticals"
+
+DEFAULT_PACK = "beauty-1.0"
+
+
+class Pack:
+    """One resolved pack: options, applicability and fit metadata."""
+
+    def __init__(self, data, path=None):
+        self.data = data
+        self.path = path
+        self.id = data["pack_id"]
+        self.version = data.get("version", "1.0")
+        self.fits = data.get("fits", {})
+        self.options = {pid: v["options"] for pid, v in (data.get("parameters") or {}).items()
+                        if v.get("status") != "not_applicable"}
+        self.not_applicable = {pid for pid, v in (data.get("parameters") or {}).items()
+                               if v.get("status") == "not_applicable"}
+        self.relabel = {}
+        for pid, v in (data.get("parameters") or {}).items():
+            for old, new in (v.get("relabel") or {}).items():
+                self.relabel[old] = new
+
+    # -- engine ---------------------------------------------------------
+    def engine_options(self, base):
+        """Base options (core/beauty) with this pack's option sets on top."""
+        merged = dict(base)
+        for pid, opts in self.options.items():
+            merged[pid] = [{"id": pid, "option": o["option"], "explainer": o.get("explainer", ""),
+                            "score": o.get("score", "–")} for o in opts]
+        return merged
+
+    # -- reporting ------------------------------------------------------
+    def describe(self):
+        return {"pack": self.id, "version": self.version,
+                "not_applicable": sorted(self.not_applicable),
+                "overrides": sorted(set(self.options) | set(self.not_applicable))}
+
+
+def _read(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def load(pack_id=DEFAULT_PACK, verticals=VERTICALS):
+    path = Path(verticals) / f"{pack_id}.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"pack not found: {pack_id} ({path})")
+    return Pack(_read(path), path)
+
+
+def available(verticals=VERTICALS):
+    return sorted(p.stem for p in Path(verticals).glob("*.json"))
+
+
+def select(brief, verticals=VERTICALS, threshold=0.5):
+    """Deterministic pack choice from brief.json. Returns (pack_id, basis, score).
+
+    Exact product_type wins; a keyword hit is low confidence; an explicit exclude
+    blocks the pack. Nothing above the threshold means the run needs a new pack.
+    """
+    product = str(brief.get("product_type") or brief.get("product") or "").strip().lower()
+    scored = []
+    for pack_id in available(verticals):
+        pack = load(pack_id, verticals)
+        fits = pack.fits or {}
+        types = [t.lower() for t in fits.get("product_types", [])]
+        excludes = [t.lower() for t in fits.get("excludes", [])]
+        if any(x and x in product for x in excludes):
+            continue
+        if product in types:
+            scored.append((1.0, pack_id))
+        elif any(t in product or product in t for t in types):
+            scored.append((0.75, pack_id))
+        elif any(w in product for w in fits.get("keywords", [])):
+            scored.append((0.5, pack_id))
+    if not scored:
+        return None, "new_vertical_required", 0.0
+    score, pack_id = max(scored)
+    if score < threshold:
+        return None, "new_vertical_required", score
+    basis = "exact_product_type" if score == 1.0 else "approved_exception"
+    return pack_id, basis, score
+
+
+def flags_for_brief(brief, pack):
+    """Which parameters the brief itself suggests are a poor fit for this pack."""
+    product = str(brief.get("product_type") or brief.get("product") or "").lower()
+    out = {}
+    for pid, spec in (pack.data.get("parameters") or {}).items():
+        app = spec.get("applicability") or {}
+        excludes = [x.lower() for x in app.get("excludes_product_types", [])]
+        requires = [x.lower() for x in app.get("requires_product_attributes", [])]
+        if excludes and any(x in product for x in excludes):
+            out[pid] = "LIKELY_INAPPLICABLE"
+        elif requires and not any(x in product for x in requires):
+            out[pid] = "LIKELY_INAPPLICABLE"
+        else:
+            out.setdefault(pid, "OK")
+    return out
+
+
+# ------------------------------------------------------------ workbook display
+
+def apply_to_workbook(wb, pack):
+    """Rewrite the codebook tabs so they show this pack's vocabulary."""
+    changed = 0
+    for name in ("Options", "Codebook"):
+        if name not in wb.sheetnames:
+            continue
+        ws = wb[name]
+        header = None
+        for row in range(1, 12):
+            values = [str(ws.cell(row, c).value or "") for c in range(1, 9)]
+            if "Option" in values or "ID" in values:
+                header = row
+                break
+        if header is None:
+            continue
+        cols = {str(ws.cell(header, c).value or "").strip(): c for c in range(1, 9)}
+        id_col = cols.get("ID")
+        opt_col = cols.get("Option")
+        exp_col = cols.get("Explainer")
+        score_col = cols.get("Score")
+        if not (id_col and opt_col):
+            continue
+        rows_by_pid = {}
+        for row in range(header + 1, ws.max_row + 1):
+            pid = str(ws.cell(row, id_col).value or "").strip()
+            if pid:
+                rows_by_pid.setdefault(pid, []).append(row)
+        for pid, rows in rows_by_pid.items():
+            if pid in pack.not_applicable:
+                for i, row in enumerate(rows):
+                    ws.cell(row, opt_col).value = "n/a (not in pack)" if i == 0 else None
+                    if exp_col:
+                        ws.cell(row, exp_col).value = "excluded from scores for this category" if i == 0 else None
+                    if score_col:
+                        ws.cell(row, score_col).value = None
+                changed += 1
+                continue
+            opts = pack.options.get(pid)
+            if not opts:
+                continue
+            for row, opt in zip(rows, opts):
+                ws.cell(row, opt_col).value = opt["option"]
+                if exp_col:
+                    ws.cell(row, exp_col).value = opt.get("explainer")
+                if score_col:
+                    ws.cell(row, score_col).value = opt.get("score")
+            for row in rows[len(opts):]:
+                ws.cell(row, opt_col).value = None
+                if exp_col:
+                    ws.cell(row, exp_col).value = None
+                if score_col:
+                    ws.cell(row, score_col).value = None
+            changed += 1
+    # The Parameters tab carries the option list as one text cell.
+    if "Parameters" in wb.sheetnames:
+        ws = wb["Parameters"]
+        for row in range(4, ws.max_row + 1):
+            pid = str(ws.cell(row, 2).value or "").strip()
+            if pid in pack.not_applicable:
+                ws.cell(row, 8).value = "n/a (not in pack) ? excluded from scores for this category."
+                changed += 1
+            elif pid in pack.options:
+                ws.cell(row, 8).value = "\n".join(
+                    f"{o['option']} ? {o.get('explainer', '')}" for o in pack.options[pid])
+                changed += 1
+    return changed
+
+
+def apply_to_lookup_tabs(wb, pack):
+    """Rewrite the option rows the counting tabs read (Landscape, CEP map)."""
+    from v21_rules import PARAMS
+    changed = 0
+    if "Landscape" in wb.sheetnames:
+        ws = wb["Landscape"]
+        rows_by_name = {}
+        for row in range(5, ws.max_row + 1):
+            name = str(ws.cell(row, 2).value or "").strip()
+            if name:
+                rows_by_name.setdefault(name, []).append(row)
+        for pid, opts in pack.options.items():
+            name = PARAMS.get(pid, {}).get("name")
+            rows = rows_by_name.get(name or "", [])
+            if not rows:
+                continue
+            for row, opt in zip(rows, opts):
+                ws.cell(row, 3).value = opt["option"]
+                ws.cell(row, 4).value = opt.get("explainer")
+            for row in rows[len(opts):]:
+                ws.cell(row, 3).value = None
+                ws.cell(row, 4).value = None
+            changed += 1
+        for pid in pack.not_applicable:
+            name = PARAMS.get(pid, {}).get("name")
+            for row in rows_by_name.get(name or "", []):
+                ws.cell(row, 3).value = None
+                ws.cell(row, 4).value = None
+            changed += 1
+    if "CEP map" in wb.sheetnames:
+        ws = wb["CEP map"]
+        opts = pack.options.get("STR-11") or []
+        start = 6
+        for i, opt in enumerate(opts):
+            ws.cell(start + i, 1).value = opt["option"]
+            ws.cell(start + i, 2).value = opt.get("explainer")
+        for row in range(start + len(opts), start + 12):
+            ws.cell(row, 1).value = None
+            ws.cell(row, 2).value = None
+        changed += 1
+    return changed
