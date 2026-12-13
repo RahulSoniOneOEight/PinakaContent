@@ -40,11 +40,20 @@
 
 ## Pass 4 — `b35a85d`
 
-**Verdict: FAIL.** One remaining finding; fixed in the current working tree.
+**Verdict: FAIL.** One remaining finding; fixed in `2fa7377`.
 
 | Severity | Finding | Disposition |
 |---|---|---|
 | P1 | For a client named `Brand`, an edited b3 “the Brand” was removed as a stage phrase and passed | Generic stage-word removal now applies only when b2/b3 exactly match the derived stage lines; edited lines are checked raw. Regression test added. |
+
+## Pass 5 — `2fa7377`
+
+**Verdict: PASS.** The edited-generic-name finding is closed; no new blocking
+findings were identified.
+
+Verified: `31` targeted tests and `327` full-suite tests passed; canonical QC and
+script metadata both record fingerprint `0e5eced805c324f0`; status is `complete`
+with two voices and no issues.
 
 ## Verification after fixes
 
@@ -65,7 +74,10 @@ script metadata: deck fingerprint 0e5eced805c324f0
 - The spoken pitch uses “we” twice by the supplied meeting-voice template; the written deck remains second-person.
 - The 3-ad, 20-ad and non-mask fixtures are plan-only builds; they do not render full MP4s.
 - Camera timing is cue-driven; a human should still watch one full cut for pacing.
+- Generic stage words remain inherently ambiguous when they also sound like a
+  client name; the exception relies on exact agreement with the derived text.
 
 ## Final confirmation
 
-Fifth GPT pass is running on the working-tree fix; this section is updated with its verdict.
+**PASS** — GPT-6.1 Terra, fifth pass on `2fa7377`. The prior edited-generic-name
+finding is closed, with no new blocking findings.
