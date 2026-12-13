@@ -122,9 +122,11 @@ build. It uses the 16 rendered slide PNGs and the approved 30-second template:
 - offer, then the Calendly QR end card.
 
 The script is derived from `deck-data.json`: the strongest stage becomes b2, the
-weakest stage plus the two most common focal red flags becomes b3, and the
-codebook count becomes b5. `b1a`, `b1b`, `b4` and `b6` are fixed; a human can
-replace `pitch/script.json` and rerun.
+weakest stage plus the two most common focal red flags becomes b3 (fitted to its
+13-word limit), and the codebook count becomes b5. `b1a`, `b1b`, `b4` and `b6`
+are fixed. If `pitch/script.json` exists it is reused, so human edits are not
+overwritten; `--rederive` or `"rederive": true` replaces it with a fresh derived
+script, and `--script path` uses an explicit approved file.
 
 ```bash
 python tools/pipeline.py <run> pitch
@@ -145,12 +147,16 @@ The default voices are Kokoro `hm_omega:0.7+hm_psi:0.3` (Indian male blend) and
 (“we” and “you”); the written deck remains second-person and never says
 “our”, “we” or “us”.
 
-Pitch QC checks the 55–72-word script, per-line limits, four b4 phrases, exactly
-two “Pinaka Studio” mentions, no client name, no digits, no filler before slide 4,
-each line inside its slot, voice ending by 29.0 s, exactly 30.0 s of video, QR
-decoding to the Calendly link, and no page errors. The picture uses the deck’s
-finished slides; the pin-drop beat is represented by a camera move to the
-annotated notes, not by inventing new pins.
+Pitch QC checks the 55–72-word script, per-line limits, b3's word budget, four b4
+phrases, exactly two “Pinaka Studio” mentions, no client name, b5's codebook
+count, no digits, no filler before slide 4, each line inside its slot, voice
+ending by 29.0 s, exactly 30.0 s of video, H.264 1920 × 1080 at 30/1 fps, AAC
+48 kHz stereo, a 1920 × 1080 attached cover, both thumbnails, QR decoded from the
+final MP4 at 29.5 s against the exact Calendly URL, and no page errors. A rerun
+moves prior MP4s and thumbnails to `pitch/stale/`, removes the old QC and writes
+`pitch_status.json`, so a failed run cannot leave a clean report beside partial
+new files. The picture uses the deck's finished slides; the camera moves to the
+annotated notes at the `pins` cue, rather than inventing new pins.
 
 Config (optional; `enabled` only controls whether a `v21` run also runs the
 pitch stage):
@@ -161,6 +167,7 @@ pitch stage):
     "enabled": false,
     "deck_dir": "deck",
     "out_dir": "pitch",
+    "rederive": false,
     "voices": [
       {"voice": "hm_omega:0.7+hm_psi:0.3", "name": "male_blend", "label": "Indian male voice"},
       {"voice": "hf_alpha", "name": "female", "label": "Indian female voice"}

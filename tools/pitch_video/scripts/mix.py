@@ -12,7 +12,7 @@ ap.add_argument("project"); ap.add_argument("--voice", default="hm_omega"); ap.a
 ap.add_argument("--seconds", type=float, default=30.0); ap.add_argument("--bell-volume", type=float, default=0.55)
 a = ap.parse_args()
 P = pathlib.Path(a.project).resolve(); A = P / "audio" / a.voice
-st = json.load(open(A / "cues.json"))["voStart"]
+st = json.load(open(A / "cues.json", encoding="utf-8"))["voStart"]
 keys = ["b1a", "b1b", "b2", "b3", "b4", "b5", "b6"]
 cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(P / "assets" / "bell.wav")]
 for k in keys:

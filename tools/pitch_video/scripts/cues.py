@@ -41,12 +41,13 @@ def gaps(path):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("project"); ap.add_argument("--voice", default="hm_omega")
     a = ap.parse_args()
-    P = pathlib.Path(a.project); A = P / "audio" / a.voice; tl = json.load(open(P / "timeline.json"))
+    P = pathlib.Path(a.project); A = P / "audio" / a.voice
+    tl = json.load(open(P / "timeline.json", encoding="utf-8"))
     st = tl["start"]; warn = []
     # slide 3: a voiced split after the first sentence is exact; fall back to a pause
     b3p = A / "b3_parts.json"
     if b3p.exists():
-        pins = st["b3"] + json.load(open(b3p))["split"] - 0.05
+        pins = st["b3"] + json.load(open(b3p, encoding="utf-8"))["split"] - 0.05
     else:
         g3, d3 = gaps(A / "b3.wav")
         apart = next((g for g in g3 if g[0] > 0.8 and g[1] - g[0] >= 0.2), None)
@@ -56,8 +57,8 @@ def main():
     # its last three pauses mark the cut to slide 5, the Test box, and the cut to slide 6.
     g4, d4 = gaps(A / "b4.wav")
     ph = A / "b4_phrases.json"
-    if ph.exists() and len(json.load(open(ph))["phrase_starts"]) == 4:
-        bounds = json.load(open(ph))["phrase_starts"][1:]       # exact: tts.py voiced b4 phrase by phrase
+    if ph.exists() and len(json.load(open(ph, encoding="utf-8"))["phrase_starts"]) == 4:
+        bounds = json.load(open(ph, encoding="utf-8"))["phrase_starts"][1:]  # exact: tts.py voiced b4 phrase by phrase
     else:
         bounds = None
     # the last three pauses of 0.1 s or more (the opening words may have their own pause, e.g. "Inside the pack:")
@@ -87,14 +88,14 @@ def main():
     # end card (large Calendly QR) comes in after "That's Pinaka Studio,"
     b6p = A / "b6_parts.json"
     if b6p.exists():
-        end_start = round(v6 + json.load(open(b6p))["split"] - 0.05, 2)
+        end_start = round(v6 + json.load(open(b6p, encoding="utf-8"))["split"] - 0.05, 2)
     else:
         first6 = next((g for g in g6 if g[0] > 0.6 and g[1] - g[0] >= 0.15), (d6 * 0.3, d6 * 0.32))
         end_start = round(v6 + first6[1] - 0.1, 2)
     cues = {"endStart": end_start, "pins": round(pins, 2), "pulse": round(pins + 0.32, 2), "grid": grid, "gridStart": grid_start, "road": road,
             "annex": annex, "annexEnd": annex_end, "v6": v6, "cta": round(v6 + book[1] - 0.05, 2),
             "voStart": {**st, "b6": v6}}
-    json.dump(cues, open(A / "cues.json", "w"), indent=1)
+    json.dump(cues, open(A / "cues.json", "w", encoding="utf-8"), indent=1)
     print(json.dumps({"cues": cues, "warnings": warn}, indent=1))
 
 

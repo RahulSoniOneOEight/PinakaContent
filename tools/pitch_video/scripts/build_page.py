@@ -34,7 +34,7 @@ def main():
         elif not dst.exists() or f.name in ("page.html", "master.js", "icons.js", "brand-blobs.json"):
             shutil.copy(f, dst)
     shutil.copy(D / "deck.css", P / "deck.css")
-    brand = {k: v for k, v in json.load(open(P / "brand-blobs.json")).items() if not k.startswith("_")}
+    brand = {k: v for k, v in json.load(open(P / "brand-blobs.json", encoding="utf-8")).items() if not k.startswith("_")}
     files = {p.stem: p for p in U.iterdir()} if U.exists() else {}
     missing = []
 

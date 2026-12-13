@@ -1,6 +1,9 @@
 import json
+import shutil
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -25,6 +28,19 @@ def fixture_data():
         ],
         "matrix": {f"P{i}": {} for i in range(69)},
     }
+
+
+def make_deck(tmp_path):
+    from PIL import Image
+    deck = tmp_path / "deck"
+    (deck / "out").mkdir(parents=True)
+    for n in range(1, 17):
+        Image.new("RGB", (32, 18), "white").save(deck / "out" / f"slide-{n}.png")
+    data = fixture_data()
+    (deck / "deck-data.json").write_text(json.dumps(data), encoding="utf-8")
+    slides = {sid: deck / "out" / f"slide-{pitch_flow.SLIDE_MAP[sid]}.png"
+              for sid in pitch_flow.SLIDE_ORDER}
+    return deck, data, slides
 
 
 def test_number_words():
@@ -81,6 +97,121 @@ def test_script_qc_rejects_missing_brand_mention():
     lines["b6"] = "That's the studio, an AI plus human crew. Book your free call."
     issues = pitch_flow.qc_script(lines, fixture_data())["issues"]
     assert any("Pinaka Studio" in issue for issue in issues)
+
+
+def test_script_qc_rejects_lowercase_client_name():
+    lines = pitch_flow.derive_script(fixture_data())["lines"]
+    lines["b1b"] = "brand looked at its ads beside its rivals'."
+    issues = pitch_flow.qc_script(lines, fixture_data())["issues"]
+    assert any("client's name" in issue for issue in issues)
+
+
+def test_script_qc_rejects_capitalized_name_in_b3():
+    lines = pitch_flow.derive_script(fixture_data())["lines"]
+    lines["b3"] = "You lose people at Brand: nowhere to buy, nothing to trust."
+    issues = pitch_flow.qc_script(lines, fixture_data())["issues"]
+    assert any("client's name" in issue for issue in issues)
+
+
+def test_script_qc_rejects_wrong_parameter_count():
+    lines = pitch_flow.derive_script(fixture_data())["lines"]
+    lines["b5"] = "We checked every creative on ninety-nine parameters."
+    issues = pitch_flow.qc_script(lines, fixture_data())["issues"]
+    assert any("codebook count" in issue for issue in issues)
+
+
+def test_b3_stays_within_limit_for_long_flags():
+    data = fixture_data()
+    data["flags"] = [
+        {"flag": "Low text legibility",
+         "per_creative": {"A-1": 1, "A-2": 1, "A-3": 1}},
+        {"flag": "Key element under platform UI",
+         "per_creative": {"A-1": 1, "A-2": 1, "A-3": 1}},
+    ]
+    result = pitch_flow.derive_script(data)
+    assert len(result["lines"]["b3"].split()) <= 13
+    assert "text you cannot read" in result["lines"]["b3"]
+    assert "hidden text" in result["lines"]["b3"]
+
+
+def test_existing_script_is_reused_and_not_overwritten(tmp_path):
+    deck, data, _ = make_deck(tmp_path)
+    project = tmp_path / "pitch"
+    project.mkdir()
+    custom = pitch_flow.derive_script(data)["lines"]
+    custom["b1b"] = "Your ads sit beside your rivals'."
+    (project / "script.json").write_text(
+        json.dumps({"_note": "keep this", "lines": custom}, ensure_ascii=False),
+        encoding="utf-8")
+    result = pitch_flow.build(deck.parent, deck=deck, out=project, plan_only=True)
+    assert Path(result["script_source"]).resolve() == (project / "script.json").resolve()
+    kept = json.loads((project / "script.json").read_text(encoding="utf-8"))
+    assert kept["_note"] == "keep this"
+    assert kept["lines"]["b1b"] == "Your ads sit beside your rivals'."
+    pitch_flow.build(deck.parent, deck=deck, out=project, plan_only=True, rederive=True)
+    replaced = json.loads((project / "script.json").read_text(encoding="utf-8"))
+    assert replaced["lines"]["b1b"] == "We looked at your ads beside your rivals'."
+
+
+def test_build_resolves_relative_paths(tmp_path, monkeypatch):
+    deck, _, _ = make_deck(tmp_path)
+    run = tmp_path / "run"
+    shutil.copytree(deck, run / "deck")
+    monkeypatch.chdir(tmp_path)
+    result = pitch_flow.build(Path("run"), plan_only=True)
+    assert Path(result["project"]).is_absolute()
+    assert (run / "pitch" / "script.json").is_file()
+
+
+def test_begin_run_invalidates_prior_deliverables(tmp_path):
+    project = tmp_path / "pitch"
+    project.mkdir()
+    (project / "Pinaka Studio pitch 30s - Indian male voice.mp4").write_bytes(b"old")
+    (project / "thumbnail-1920.jpg").write_bytes(b"old")
+    (project / "pitch_qc.json").write_text("{}", encoding="utf-8")
+    pitch_flow._begin_run(project)
+    assert not (project / "pitch_qc.json").exists()
+    assert (project / "stale" / "Pinaka Studio pitch 30s - Indian male voice.mp4").is_file()
+    assert (project / "stale" / "thumbnail-1920.jpg").is_file()
+    status = json.loads((project / "pitch_status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "running"
+
+
+def test_failed_build_invalidates_qc_and_writes_failed_status(tmp_path):
+    deck, data, _ = make_deck(tmp_path)
+    project = tmp_path / "pitch"
+    project.mkdir()
+    (project / "pitch_qc.json").write_text("{}", encoding="utf-8")
+    (project / "Pinaka Studio pitch 30s - Indian male voice.mp4").write_bytes(b"old")
+    lines = pitch_flow.derive_script(data)["lines"]
+    lines["b5"] = "We checked every creative on ninety-nine parameters."
+    (project / "script.json").write_text(
+        json.dumps({"lines": lines}, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(RuntimeError):
+        pitch_flow.build(deck.parent, deck=deck, out=project)
+    assert not (project / "pitch_qc.json").exists()
+    assert (project / "stale" / "Pinaka Studio pitch 30s - Indian male voice.mp4").is_file()
+    status = json.loads((project / "pitch_status.json").read_text(encoding="utf-8"))
+    assert status["state"] == "failed"
+    assert "codebook count" in status["error"]
+
+
+def test_page_uses_the_pins_cue():
+    page = (ROOT / "tools" / "pitch_video" / "template" / "page_png.html").read_text(
+        encoding="utf-8")
+    assert "const pins = Math.max(11.65, Number(C.pins) || 12.0)" in page
+    assert "pins + 0.9" in page
+
+
+def test_project_script_round_trips_unicode(tmp_path):
+    deck, data, slides = make_deck(tmp_path)
+    lines = pitch_flow.derive_script(data)["lines"]
+    lines["b1b"] = "We looked at your ads beside your rivals’."
+    project = tmp_path / "pitch"
+    pitch_flow.write_project(project, data, slides, lines)
+    raw = (project / "script.json").read_text(encoding="utf-8")
+    assert "rivals’" in raw
+    assert json.loads(raw)["lines"]["b1b"].endswith("rivals’.")
 
 
 def test_write_project_builds_the_page_and_script(tmp_path):

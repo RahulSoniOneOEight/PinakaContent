@@ -80,7 +80,8 @@ def main():
     import soundfile as sf
     from kokoro_onnx import Kokoro
     k = Kokoro(str(models / FILES[0]), str(models / FILES[1]))
-    script = json.load(open(P / "script.json"))["lines"]; tl = json.load(open(P / "timeline.json"))
+    script = json.load(open(P / "script.json", encoding="utf-8"))["lines"]
+    tl = json.load(open(P / "timeline.json", encoding="utf-8"))
     voice = a.voice
     if ":" in a.voice:   # blend of preset voices
         voice = sum(float(w) * k.get_voice_style(n) for n, w in (part.split(":") for part in a.voice.split("+")))
@@ -110,15 +111,16 @@ def main():
             problems.append(f"{key}: {dur:.2f}s at speed {speed} is longer than its {slot}s slot: cut words")
         sf.write(out / f"{key}.wav", s, sr)
         if key == "b4":
-            json.dump({"phrase_starts": starts}, open(out / "b4_phrases.json", "w"))
+            json.dump({"phrase_starts": starts}, open(out / "b4_phrases.json", "w", encoding="utf-8"))
         elif key in ("b3", "b6"):
-            json.dump({"split": round(split, 3), "gap": 0.25}, open(out / f"{key}_parts.json", "w"))
+            json.dump({"split": round(split, 3), "gap": 0.25},
+                      open(out / f"{key}_parts.json", "w", encoding="utf-8"))
         lengths[key] = {"seconds": round(dur, 3), "speed": speed}
     # the close must end by b6_must_end_by
     b6_start = tl["start"]["b5"] + lengths["b5"]["seconds"] + 0.35
     if b6_start + lengths["b6"]["seconds"] > tl["slot"]["b6_must_end_by"]:
         problems.append(f"b6 ends at {b6_start + lengths['b6']['seconds']:.2f}s, after {tl['slot']['b6_must_end_by']}s: shorten b5 or b6")
-    json.dump(lengths, open(out / "lengths.json", "w"), indent=1)
+    json.dump(lengths, open(out / "lengths.json", "w", encoding="utf-8"), indent=1)
     print(json.dumps({"voice": a.voice, "name": name, "lengths": lengths, "problems": problems}, indent=1))
     sys.exit(1 if problems else 0)
 

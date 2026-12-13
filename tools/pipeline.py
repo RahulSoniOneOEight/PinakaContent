@@ -486,7 +486,7 @@ def pitch_run(run, config):
             script = run / script
     result = pitch_flow.build(run, deck=deck, out=out, voices=cfg.get("voices"),
                               script=script, plan_only=cfg.get("plan_only", False),
-                              film=cfg.get("film", True))
+                              film=cfg.get("film", True), rederive=cfg.get("rederive", False))
     issues = result.get("issues", [])
     for issue in issues:
         print("ISSUE", issue)
@@ -653,7 +653,7 @@ def main():
             return pitch_run(args.run, config)
         else:
             render(args.run)
-    except (OSError, ValueError, KeyError, RuntimeError) as exc:
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
         print("BLOCKED", exc, file=sys.stderr)
         return 1
     return 0

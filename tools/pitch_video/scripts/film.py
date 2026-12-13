@@ -15,7 +15,7 @@ ap.add_argument("project"); ap.add_argument("--voice", default="hm_omega"); ap.a
 ap.add_argument("--fps", type=int, default=30); ap.add_argument("--seconds", type=float, default=30.0)
 a = ap.parse_args()
 P = pathlib.Path(a.project).resolve()
-cues = json.load(open(P / "audio" / a.voice / "cues.json"))
+cues = json.load(open(P / "audio" / a.voice / "cues.json", encoding="utf-8"))
 out = P / ("stills" if a.stills else f"frames-{a.voice}")
 shutil.rmtree(out, ignore_errors=True); out.mkdir(parents=True)
 errors = []

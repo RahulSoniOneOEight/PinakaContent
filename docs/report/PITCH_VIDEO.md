@@ -75,8 +75,10 @@ window so the fixed close is never shortened.
 4. The bell strikes at 0.44 s; nothing is spoken until 1.45 s.
 5. One ask: “Book your free call.” The 30-minute length is on screen, not spoken.
 6. 55–72 words. Per-line limits: b1b ≤ 9, b2 ≤ 8, b3 ≤ 13, b4 ≤ 15, b5 ≤ 8.
+   b3 is fitted to its 13-word limit; long flag phrases fall back to short forms.
 7. b4 is exactly four comma phrases, in order: slide 4, fix, test, when.
-8. Every spoken claim is on screen at that moment; never invent a number.
+8. Every spoken claim is on screen at that moment; never invent a number. b5's
+   number must match the codebook size in `deck-data.json`.
 9. Say “creative”, not “ad”, in b5. Write numbers in words. Write “A-B test”.
 10. Showing a client's ads and scores to anyone else needs the client's consent.
 
@@ -88,9 +90,9 @@ bell, end card, timeline and mix follow the supplied template.
 
 - Cover: slow push into the headline and numbers.
 - Glance: push into the five cards, then pan to the so-what band.
-- Annotated ad: push into the ad, then move to the annotated notes at the b3
-  split. The pins are already part of the deck slide; the flow does not invent
-  new pins.
+- Annotated ad: push into the ad, then move to the annotated notes at the
+  `C.pins` cue (the b3 split). The pins are already part of the deck slide; the
+  flow does not invent new pins.
 - Choices: whip in, slow push.
 - Fix/test: cyan rings on the Fix card, then the Test card. The slide stays wide
   so the title is never cut.
@@ -134,6 +136,8 @@ pitch/
   Pinaka Studio pitch 30s - Indian male voice.mp4
   Pinaka Studio pitch 30s - Indian female voice.mp4
   pitch_qc.json
+  pitch_status.json            # running / complete / issues / failed
+  stale/                       # prior deliverables moved aside on a rerun
 ```
 
 ## Run it
@@ -150,22 +154,35 @@ python tools/pipeline.py runs/<run> pitch
 
 # one voice
 python tools/pitch_flow.py runs/<run> --voice female
+
+# replace an existing pitch/script.json with a fresh derived script
+python tools/pitch_flow.py runs/<run> --rederive
 ```
+
+If `pitch/script.json` already exists, it is reused on the next run. Edit that
+file and rerun without `--rederive`; the edit is preserved. A new deck can also
+pass `--script path/to/approved.json`.
 
 First use downloads the Kokoro model (about 120 MB) and installs `kokoro-onnx`
 and `soundfile`. A full run takes about 3 minutes per voice.
+
+A rerun moves prior MP4s and thumbnails to `pitch/stale/`, removes the old
+`pitch_qc.json`, and writes `pitch_status.json` (`running`, `complete`, `issues`
+or `failed`). A failed rerun cannot leave a clean QC report beside partial new
+files.
 
 ## QC
 
 `pitch_qc.json` records, per voice:
 
-- 30.000 s, 1920 × 1080, 30 fps, H.264/AAC;
-- every line inside its slot, b6 ending by 29.0 s;
+- 30.000 s; H.264 1920 × 1080 at 30/1 fps; AAC 48 kHz stereo;
 - a 1920 × 1080 MJPEG cover stream attached as `attached_pic`;
-- QR decoding to `https://calendly.com/rs-pinakaintelligence/30min` from the
-  29.5 s still;
+- 1920 × 1080 and 1280 × 720 thumbnails;
+- every line inside its slot, b6 ending by 29.0 s;
+- QR decoded from a frame extracted from the **final MP4** at 29.5 s, compared
+  to the exact `https://calendly.com/rs-pinakaintelligence/30min` URL;
 - no page errors;
-- the script rules above.
+- the script rules above, including b3's word budget and b5's codebook count.
 
 The Foxtale run passes with 0 issues for both voices:
 
@@ -180,11 +197,12 @@ female      30.000 s  QR ok  issues []
 2. There is no filler before slide 4.
 3. “Pinaka Studio” is said exactly twice.
 4. b4 has four comma phrases.
-5. The voice ends by 29.0 s.
-6. The file is exactly 30.0 s.
-7. The page logged no errors.
-8. The QR scans from a frame.
-9. The client has agreed to their ads being shown.
+5. b5's number matches the codebook size.
+6. The voice ends by 29.0 s.
+7. The file is exactly 30.0 s.
+8. The page logged no errors.
+9. The QR scans from the final MP4 at 29.5 s.
+10. The client has agreed to their ads being shown.
 
 The voice is AI. This flow can check duration, levels, cues and the QR, but it
 cannot judge how the voice sounds; listen once through before sending.

@@ -230,10 +230,11 @@ window.renderAll = function (T) {
   if (T < 14.7) {
     show('ad');
     const AD = [1.34, 430, 430], NOTES = [1.24, 1400, 455];
+    const pins = Math.max(11.65, Number(C.pins) || 12.0);
     if (T < 10.8) cam('ad', ...WIDE);
     else if (T < 11.65) camLerp('ad', WIDE, AD, easeInOut(seg(T, 10.8, 11.65)));
-    else if (T < 12.55) cam('ad', ...AD);
-    else if (T < 13.45) camLerp('ad', AD, NOTES, easeInOut(seg(T, 12.55, 13.45)));
+    else if (T < pins) cam('ad', ...AD);
+    else if (T < pins + 0.9) camLerp('ad', AD, NOTES, easeInOut(seg(T, pins, pins + 0.9)));
     else if (T < 14.1) cam('ad', ...NOTES);
     else camLerp('ad', NOTES, WIDE, easeInOut(seg(T, 14.1, 14.65)));
     return;

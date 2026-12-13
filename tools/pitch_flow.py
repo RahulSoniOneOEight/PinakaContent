@@ -7,6 +7,10 @@ count. The picture is the deck's rendered PNGs, not a second HTML build.
   python tools/pitch_flow.py runs/<run>                 # plan + both voices + QC
   python tools/pitch_flow.py runs/<run> --plan-only     # script, timeline, page
   python tools/pitch_flow.py runs/<run> --voice male    # one configured voice
+  python tools/pitch_flow.py runs/<run> --rederive      # replace pitch/script.json
+
+An existing ``pitch/script.json`` is reused, so human edits survive a rerun.
+
 
 The fixed shape is the supplied 30-second template: logo intro + temple bell,
 cover, glance, annotated ad, choices, fix/test grid, roadmap, four annexes,
@@ -21,6 +25,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,6 +95,19 @@ GAP_ORDER = {
     "Promise needs sound on": 6,
     "Opener is generic": 7,
 }
+GAP_SHORT = {
+    "No place to buy shown": "nowhere to buy",
+    "No hard trust signal": "nothing to trust",
+    "CTA is not a direct action": "no next step",
+    "Brand appears after 2 s": "no brand early",
+    "Low text legibility": "unreadable text",
+    "Key element under platform UI": "hidden text",
+    "Promise needs sound on": "a silent promise",
+    "Opener is generic": "a generic hook",
+    "Conversion ad with no incentive": "no urgency",
+    "Ready-to-buy pitch with no offer": "no offer",
+}
+EXPECTED_QR = "https://calendly.com/rs-pinakaintelligence/30min"
 FILLER = ["Good news first", "But watch the end", "Here's what stood out",
           "That part's working", "Quick one", "Clearly", "Let's talk"]
 
@@ -135,7 +153,7 @@ def stage_rows(data: dict) -> list[dict]:
     return rows
 
 
-def gap_phrase(data: dict) -> tuple[str, list[dict]]:
+def gap_phrase(data: dict, max_words: int = 7) -> tuple[str, list[dict]]:
     focal_ids = set(data["meta"]["focal_ids"])
     rows = []
     for index, flag in enumerate(data.get("flags", [])):
@@ -146,17 +164,22 @@ def gap_phrase(data: dict) -> tuple[str, list[dict]]:
     rows.sort(key=lambda row: (-row[0], GAP_ORDER.get(row[2], 99), row[1]))
     phrases = []
     for _, _, flag in rows:
-        phrase = GAP_PHRASES.get(flag)
-        if not phrase:
-            phrase = flag.lower()
-            if not phrase.startswith("no "):
-                phrase = "no " + phrase
-        if phrase not in phrases:
-            phrases.append(phrase)
+        long = GAP_PHRASES.get(flag)
+        if not long:
+            long = flag.lower()
+            if not long.startswith("no "):
+                long = "no " + long
+        short = GAP_SHORT.get(flag, long)
+        for phrase in (long, short):
+            if phrase in phrases:
+                break
+            if len(", ".join(phrases + [phrase]).split()) <= max_words:
+                phrases.append(phrase)
+                break
         if len(phrases) == 2:
             break
     if not phrases:
-        phrases = ["no clear reason to act"]
+        phrases = ["no clear ask"]
     detail = [{"flag": flag, "focal_ads": n} for n, _, flag in rows]
     return ", ".join(phrases), detail
 
@@ -169,8 +192,9 @@ def derive_script(data: dict) -> dict:
     weak = STAGE_WEAK.get(worst["name"], worst["name"].lower())
     b2 = (f"Your {strength} are stronger than theirs." if best["gap"] > 0.02
           else f"Your {strength} hold up best against theirs.")
-    gap, flag_rows = gap_phrase(data)
-    b3 = f"You lose people at {weak}: {gap}."
+    prefix = f"You lose people at {weak}:"
+    gap, flag_rows = gap_phrase(data, max_words=max(3, 13 - len(prefix.split())))
+    b3 = f"{prefix} {gap}."
     parameters = len(data.get("matrix") or data.get("parameters") or data.get("params") or [])
     if not parameters:
         raise RuntimeError("deck-data.json has no codebook matrix")
@@ -235,9 +259,22 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
     if re.search(r"\bads?\b", b5):
         issues.append('b5 must not say "ad"')
     if data:
+        # b2/b3 legitimately contain generic stage words such as "brand cues";
+        # check the other lines so a brand literally called "Brand" is not a
+        # false positive, while a spoken client name anywhere else is caught.
         focal = str(data["meta"]["focal"])
-        if re.search(rf"\b{re.escape(focal)}\b", text):
+        spoken = " ".join(str(lines.get(key, "")) for key in ("b1a", "b1b", "b4", "b5", "b6"))
+        stages = " ".join(str(lines.get(key, "")) for key in ("b2", "b3"))
+        if (re.search(rf"\b{re.escape(focal)}\b", spoken, flags=re.IGNORECASE)
+                or re.search(rf"\b{re.escape(focal)}\b", stages)):
             issues.append("the client's name must never be spoken")
+        parameters = len(data.get("matrix") or data.get("parameters") or data.get("params") or [])
+        if parameters:
+            expected = number_words(parameters)
+            if expected not in lines.get("b5", "").lower():
+                issues.append(f"b5 must state the codebook count ({expected})")
+        else:
+            warnings.append("deck data has no codebook count; b5 count check skipped")
     if lines.get("b1a") != "Hi, Pinaka Studio here.":
         issues.append("b1a is fixed")
     if lines.get("b6") != "That's Pinaka Studio, an AI plus human crew. Book your free call.":
@@ -272,7 +309,8 @@ def load_script(path: Path) -> dict:
 
 
 def write_project(project: Path, data: dict, slides: dict, lines: dict,
-                  qr: Path | None = None) -> dict:
+                  qr: Path | None = None, write_script: bool = True,
+                  script_source: str = "derived") -> dict:
     project = Path(project)
     (project / "assets").mkdir(parents=True, exist_ok=True)
     (project / "slides").mkdir(parents=True, exist_ok=True)
@@ -287,15 +325,17 @@ def write_project(project: Path, data: dict, slides: dict, lines: dict,
     for sid, src in slides.items():
         shutil.copy2(src, project / "slides" / f"{sid}.png")
 
-    (project / "script.json").write_text(
-        json.dumps({"_note": "One line per beat. Edit the words, keep the ids. "
-                             "b4: big calls, fix, test, when.", "lines": lines},
-                   ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if write_script:
+        (project / "script.json").write_text(
+            json.dumps({"_note": "One line per beat. Edit the words, keep the ids. "
+                                 "b4: big calls, fix, test, when.", "lines": lines},
+                       ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (project / "timeline.json").write_text(
         json.dumps(TIMELINE, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     report = {
         "lines": lines,
+        "script_source": script_source,
         "words": {key: len(value.split()) for key, value in lines.items()},
         "total_words": word_count(lines),
         "qc": qc_script(lines, data),
@@ -375,6 +415,69 @@ def _qr_decode(path: Path) -> dict:
     return {"ok": bool(data), "data": data}
 
 
+def _status(project: Path, state: str, **extra) -> None:
+    payload = {"state": state,
+               "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    payload.update(extra)
+    (project / "pitch_status.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def _begin_run(project: Path) -> None:
+    """Invalidate prior deliverables before a new render starts."""
+    project.mkdir(parents=True, exist_ok=True)
+    (project / "pitch_qc.json").unlink(missing_ok=True)
+    old = (list(project.glob("Pinaka Studio pitch 30s - *.mp4"))
+           + list(project.glob("thumbnail-*.jpg"))
+           + list(project.glob("qr-check-*.jpg")))
+    if old:
+        stale = project / "stale"
+        stale.mkdir(exist_ok=True)
+        for path in old:
+            target = stale / path.name
+            target.unlink(missing_ok=True)
+            path.replace(target)
+    _status(project, "running")
+
+
+def _probe_media(output: Path) -> dict:
+    raw = subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json",
+         str(output)], text=True)
+    data = json.loads(raw)
+    streams = data.get("streams", [])
+    video = next((s for s in streams if s.get("codec_type") == "video"
+                  and s.get("disposition", {}).get("attached_pic") != 1), {})
+    audio = next((s for s in streams if s.get("codec_type") == "audio"), {})
+    cover = next((s for s in streams
+                  if s.get("disposition", {}).get("attached_pic") == 1), {})
+    return {"video": video, "audio": audio, "cover": cover,
+            "format": data.get("format", {})}
+
+
+def _qr_from_video(output: Path, project: Path, name: str) -> dict:
+    frame = project / f"qr-check-{name}.jpg"
+    subprocess.check_call(
+        ["ffmpeg", "-y", "-loglevel", "error", "-ss", "29.5", "-i", str(output),
+         "-map", "0:v:0", "-frames:v", "1", "-q:v", "2", str(frame)])
+    return _qr_decode(frame)
+
+
+def _thumbnail_qc(project: Path) -> list[str]:
+    from PIL import Image
+    issues = []
+    for name, size in (("thumbnail-1920.jpg", (1920, 1080)),
+                       ("thumbnail-1280.jpg", (1280, 720))):
+        path = project / name
+        if not path.is_file():
+            issues.append(f"{name} missing")
+            continue
+        with Image.open(path) as image:
+            if image.size != size:
+                issues.append(f"{name} is {image.size}, expected {size}")
+    return issues
+
+
 def _voice_qc(project: Path, name: str, output: Path) -> dict:
     issues = []
     duration = _ffprobe_duration(output)
@@ -383,15 +486,26 @@ def _voice_qc(project: Path, name: str, output: Path) -> dict:
     if output.stat().st_size < 500_000:
         issues.append(f"{name}: output is under 500 KB")
     try:
-        probe = json.loads(subprocess.check_output(
-            ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(output)],
-            text=True))
-        cover = any(stream.get("disposition", {}).get("attached_pic") == 1
-                    for stream in probe.get("streams", []))
+        media = _probe_media(output)
     except (ValueError, subprocess.SubprocessError):
-        cover = False
-    if not cover:
-        issues.append(f"{name}: cover art is not attached")
+        media = {"video": {}, "audio": {}, "cover": {}, "format": {}}
+    video, audio, cover = media["video"], media["audio"], media["cover"]
+    if video.get("codec_name") != "h264":
+        issues.append(f"{name}: video codec is {video.get('codec_name')!r}, expected h264")
+    if (video.get("width"), video.get("height")) != (1920, 1080):
+        issues.append(f"{name}: video is {video.get('width')}x{video.get('height')}, expected 1920x1080")
+    if video.get("r_frame_rate") != "30/1":
+        issues.append(f"{name}: frame rate is {video.get('r_frame_rate')!r}, expected 30/1")
+    if audio.get("codec_name") != "aac":
+        issues.append(f"{name}: audio codec is {audio.get('codec_name')!r}, expected aac")
+    if str(audio.get("sample_rate")) != "48000":
+        issues.append(f"{name}: audio rate is {audio.get('sample_rate')!r}, expected 48000")
+    if int(audio.get("channels") or 0) != 2:
+        issues.append(f"{name}: audio has {audio.get('channels')} channels, expected 2")
+    if cover.get("codec_name") != "mjpeg":
+        issues.append(f"{name}: cover art is not an attached mjpeg stream")
+    if (cover.get("width"), cover.get("height")) != (1920, 1080):
+        issues.append(f"{name}: cover art is {cover.get('width')}x{cover.get('height')}, expected 1920x1080")
     cues = json.loads((project / "audio" / name / "cues.json").read_text(encoding="utf-8"))
     lengths = json.loads((project / "audio" / name / "lengths.json").read_text(encoding="utf-8"))
     if not 10.1 < cues.get("pins", 0) < 14.7:
@@ -411,69 +525,111 @@ def _voice_qc(project: Path, name: str, output: Path) -> dict:
     b6_end = float(cues["voStart"]["b6"]) + float(lengths["b6"]["seconds"])
     if b6_end > 29.01:
         issues.append(f"{name}: voice ends at {b6_end:.2f}s, after 29.0s")
-    still = project / "stills" / "t029.50.jpg"
-    qr = _qr_decode(still) if still.is_file() else {"ok": False, "reason": "still missing"}
+    try:
+        qr = _qr_from_video(output, project, name)
+    except (OSError, subprocess.SubprocessError):
+        qr = {"ok": False, "reason": "could not extract the 29.5s frame"}
     if not qr.get("ok"):
-        issues.append(f"{name}: QR did not decode from the 29.5s still")
-    elif "calendly.com/rs-pinakaintelligence/30min" not in str(qr.get("data")):
-        issues.append(f"{name}: QR points to {qr.get('data')!r}, not the booking link")
+        issues.append(f"{name}: QR did not decode from the final MP4 at 29.5s")
+    elif str(qr.get("data")).strip().rstrip("/") != EXPECTED_QR:
+        issues.append(f"{name}: QR points to {qr.get('data')!r}, not {EXPECTED_QR}")
     return {"name": name, "output": str(output), "duration": round(duration, 3),
-            "cover": bool(cover), "thumbnail_1920": str(project / "thumbnail-1920.jpg"),
+            "cover": cover.get("codec_name") == "mjpeg",
+            "media": {
+                "video": {key: video.get(key) for key in
+                          ("codec_name", "width", "height", "r_frame_rate")},
+                "audio": {key: audio.get(key) for key in
+                          ("codec_name", "sample_rate", "channels")},
+                "cover": {key: cover.get(key) for key in
+                          ("codec_name", "width", "height")},
+            },
+            "thumbnail_1920": str(project / "thumbnail-1920.jpg"),
             "thumbnail_1280": str(project / "thumbnail-1280.jpg"),
             "cues": cues, "lengths": lengths, "qr": qr, "issues": issues}
 
 
 def build(run: Path, deck: Path | None = None, out: Path | None = None,
           voices: list[dict] | None = None, script: Path | None = None,
-          plan_only: bool = False, film: bool = True) -> dict:
-    run = Path(run)
-    deck = Path(deck) if deck else run / "deck"
-    project = Path(out) if out else run / "pitch"
+          plan_only: bool = False, film: bool = True,
+          rederive: bool = False) -> dict:
+    run = Path(run).resolve()
+    deck = Path(deck).resolve() if deck else run / "deck"
+    project = Path(out).resolve() if out else run / "pitch"
+    script = Path(script).resolve() if script else None
     data, slides = load_deck(deck)
-    lines = load_script(script) if script else derive_script(data)["lines"]
-    report = write_project(project, data, slides, lines)
-    if report["qc"]["issues"]:
-        raise RuntimeError("pitch script invalid: " + "; ".join(report["qc"]["issues"]))
-    for warning in report["qc"]["warnings"]:
-        print("WARN", warning)
-    print(f"pitch plan: {report['total_words']} words · {len(slides)} slides · {project}")
-    if plan_only:
-        return {"project": str(project), "script": report, "plan_only": True}
+    existing = project / "script.json"
+    if script:
+        lines = load_script(script)
+        source = str(script)
+        write_script = True
+    elif existing.is_file() and not rederive:
+        lines = load_script(existing)
+        source = str(existing)
+        write_script = False
+    else:
+        lines = derive_script(data)["lines"]
+        source = "derived"
+        write_script = True
+    if film and not plan_only:
+        _begin_run(project)
+    try:
+        report = write_project(project, data, slides, lines,
+                               write_script=write_script, script_source=source)
+        if report["qc"]["issues"]:
+            raise RuntimeError("pitch script invalid: " + "; ".join(report["qc"]["issues"]))
+        for warning in report["qc"]["warnings"]:
+            print("WARN", warning)
+        print(f"pitch plan: {report['total_words']} words · {len(slides)} slides · "
+              f"{project} · script: {source}")
+        if plan_only:
+            return {"project": str(project), "script": report, "plan_only": True,
+                    "script_source": source}
 
-    voices = voices or DEFAULT_VOICES
-    results = []
-    for voice in voices:
-        name = voice["name"]
-        print(f"pitch voice: {voice.get('label', name)}")
-        _run(SCRIPTS / "tts.py", project, "--voice", voice["voice"], "--name", name)
-        _run(SCRIPTS / "cues.py", project, "--voice", name)
-        stills = "1,3.2,5,7.5,11,12.5,15.5,17.5,19.5,21,23,25.5,29.5"
-        still_out = _run(SCRIPTS / "film.py", project, "--voice", name, "--stills", stills)
-        page_errors = []
-        try:
-            page_errors = json.loads(still_out.splitlines()[-1]).get("page_errors", [])
-        except (ValueError, IndexError):
-            page_errors = ["could not read film stills report"]
-        if page_errors:
-            raise RuntimeError(f"pitch page errors: {page_errors[:3]}")
-        if film:
-            _run(SCRIPTS / "film.py", project, "--voice", name)
-            out_name = f"Pinaka Studio pitch 30s - {voice.get('label', name)}.mp4"
-            _run(SCRIPTS / "mix.py", project, "--voice", name, "--out", out_name)
-            output = project / out_name
-            _embed_cover(output, project / "stills" / "t005.00.jpg", project)
-            result = _voice_qc(project, name, output)
-            results.append(result)
-            if result["issues"]:
-                for issue in result["issues"]:
-                    print("ISSUE", issue)
-            else:
-                print(f"pitch ready: {output.name} · {result['duration']}s · QR ok")
-    qc = {"project": str(project), "script": report, "voices": results,
-          "issues": [issue for result in results for issue in result["issues"]]}
-    (project / "pitch_qc.json").write_text(
-        json.dumps(qc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return qc
+        voices = voices or DEFAULT_VOICES
+        results = []
+        for voice in voices:
+            name = voice["name"]
+            print(f"pitch voice: {voice.get('label', name)}")
+            _run(SCRIPTS / "tts.py", project, "--voice", voice["voice"], "--name", name)
+            _run(SCRIPTS / "cues.py", project, "--voice", name)
+            stills = "1,3.2,5,7.5,11,12.5,15.5,17.5,19.5,21,23,25.5,29.5"
+            still_out = _run(SCRIPTS / "film.py", project, "--voice", name, "--stills", stills)
+            page_errors = []
+            try:
+                page_errors = json.loads(still_out.splitlines()[-1]).get("page_errors", [])
+            except (ValueError, IndexError):
+                page_errors = ["could not read film stills report"]
+            if page_errors:
+                raise RuntimeError(f"pitch page errors: {page_errors[:3]}")
+            if film:
+                _run(SCRIPTS / "film.py", project, "--voice", name)
+                out_name = f"Pinaka Studio pitch 30s - {voice.get('label', name)}.mp4"
+                _run(SCRIPTS / "mix.py", project, "--voice", name, "--out", out_name)
+                output = project / out_name
+                _embed_cover(output, project / "stills" / "t005.00.jpg", project)
+                result = _voice_qc(project, name, output)
+                results.append(result)
+                if result["issues"]:
+                    for issue in result["issues"]:
+                        print("ISSUE", issue)
+                else:
+                    print(f"pitch ready: {output.name} · {result['duration']}s · QR ok")
+        thumb_issues = _thumbnail_qc(project) if film else []
+        for issue in thumb_issues:
+            print("ISSUE", issue)
+        qc = {"project": str(project), "script_source": source, "script": report,
+              "voices": results,
+              "issues": [issue for result in results for issue in result["issues"]] + thumb_issues}
+        (project / "pitch_qc.json").write_text(
+            json.dumps(qc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        if film and not plan_only:
+            _status(project, "complete" if not qc["issues"] else "issues",
+                    voices=len(results), issues=qc["issues"])
+        return qc
+    except Exception as exc:
+        if film and not plan_only:
+            _status(project, "failed", error=str(exc))
+        raise
 
 
 def main() -> int:
@@ -485,6 +641,8 @@ def main() -> int:
     parser.add_argument("--voice", help="voice folder name from v21_config.json")
     parser.add_argument("--plan-only", action="store_true")
     parser.add_argument("--no-film", action="store_true")
+    parser.add_argument("--rederive", action="store_true",
+                        help="replace an existing pitch/script.json with a fresh derived script")
     args = parser.parse_args()
     voices = None
     if args.voice:
@@ -498,8 +656,9 @@ def main() -> int:
             parser.error(f"unknown voice: {args.voice}")
     try:
         result = build(args.run, deck=args.deck, out=args.out, voices=voices,
-                       script=args.script, plan_only=args.plan_only, film=not args.no_film)
-    except (OSError, ValueError, KeyError, RuntimeError) as exc:
+                       script=args.script, plan_only=args.plan_only,
+                       film=not args.no_film, rederive=args.rederive)
+    except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
         print("BLOCKED", exc, file=sys.stderr)
         return 1
     return 1 if result.get("issues") else 0
