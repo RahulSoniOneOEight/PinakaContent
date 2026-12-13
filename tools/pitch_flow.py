@@ -172,7 +172,9 @@ def deck_fingerprint(data: dict) -> str:
 def script_payload(lines: dict) -> str:
     return json.dumps(
         {"_note": "One line per beat. Edit the words, keep the ids. "
-                  "b4: big calls, fix, test, when.", "lines": lines},
+                  "b4: big calls, fix, test, when. Audio may use you/your/"
+                  "your creative/ad; never speak the client's name.",
+         "lines": lines},
         ensure_ascii=False, indent=1) + "\n"
 
 
