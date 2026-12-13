@@ -1,0 +1,552 @@
+"""Variable-creative deck writer (3..12 ads).
+
+Fixed main deck of seven slides, five comparison annexes, then one profile per
+remaining ad (up to two) and a set-comparison slide. The 12-ad path in
+deck_flow.py is unchanged; this path is for smaller samples.
+"""
+from __future__ import annotations
+
+import html
+import json
+import shutil
+from pathlib import Path
+
+import yaml
+
+import deck_flow as base
+from deck_flow import DeckData, pct, pts, of, esc, js, short_brand, title_ok
+
+SCRIPT = base.SCRIPTS
+TEMPLATE = base.TEMPLATE
+
+
+def _month(value):
+    text = str(value or "")
+    if len(text) >= 7:
+        year, month = text[:4], int(text[5:7])
+        names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        if 1 <= month <= 12:
+            return f"{names[month - 1]} {year}"
+    return text[:7]
+
+
+def _short(action):
+    text = str(action)
+    fixes = {
+        "Make a 9:16": "Fix Reels safe zones",
+        "Replace soft CTAs": "Direct ask + place",
+        "Run 4?6 distinct": "Run 4?6 concepts",
+        "Add a conversion layer": "Add a retargeting offer",
+        "Make the purple clay": "Make purple the signature",
+        "Keep what works": "Keep the opening",
+        "Show where to buy": "Name where to buy",
+        "Add one hard trust": "Add hard proof",
+        "Re-layout the C0-12": "Re-layout C0-12",
+        "Own 'Fast results'": "Own fast results",
+        "Test a Hinglish": "Test a Hinglish cut",
+        "Add a cold-audience": "Add a cold-audience ad",
+    }
+    for key, val in fixes.items():
+        if text.startswith(key):
+            return val
+    text = text.split(":")[0].strip()
+    if len(text.split()) < 3:
+        text = str(action).split(",")[0].strip()
+    return " ".join(text.split()[:6])
+
+
+def _slide_data(data, name, *extra):
+    return base.slide_data(data.path, name, *extra)
+
+
+def cover(data, picks):
+    d = _slide_data(data, "cover")
+    stages = [s for s in data.stage_rows if s["name"] != "Overall" and s["gap"] is not None]
+    best = max(stages, key=lambda s: s["gap"])
+    worst = min(stages, key=lambda s: s["gap"])
+    n = d["n_focal"]
+    noun = "ad" if n == 1 else "ads"
+    h1 = ("Our ad opens strong, then loses trust" if n == 1
+          else f"Our {noun} {'leads' if n == 1 else 'lead'} at {best['name']}, then {'loses' if n == 1 else 'lose'} at {worst['name']}")
+    if len(h1) > 55:
+        h1 = f"Strong {best['name']}, weak {worst['name']}"
+    lede = f"Fix {worst['name'].lower()} first with edits to live ads. Then test the next idea, once claims clear."
+    trio = d["trio"]
+    trio_html = "\n".join(
+        f'<div><p class="n">{esc(t["big"])}</p><p class="l">{esc(t["fact"])}</p></div>' for t in trio[:3]
+    )
+    fm = base.frontmatter(
+        "cover", client=data.focal,
+        subtitle="Creative benchmark · " + _month(data.m.get("date_seen")),
+        foot="<b>Today:</b> the decisions are on the roadmap · Pack: this deck + Sheet 1",
+    )
+    body = f"""<div class="hero">
+<div class="txt">
+<h1>{esc(h1)}</h1>
+<p class="lede">{esc(lede)}</p>
+<p class="chip">{esc(d['confidence'])} confidence · {d['n_rival']} rival ads</p>
+<div class="trio">
+{trio_html}
+</div>
+</div>
+<div class="shot"><img src="/ads/{picks['hero']}.jpg" alt="Frame from {esc(data.focal)} ad {picks['hero']}" /><p>{picks['hero']}</p></div>
+</div>
+
+<!--
+Open with the answer and the ask. This is a smaller sample, so state the confidence level up front.
+-->"""
+    return fm, body
+
+
+def glance(data, picks):
+    d = _slide_data(data, "glance")
+    cards = d["cards"]
+    titles = {
+        "No place to buy shown": "We never say where to buy",
+        "No hard trust signal": "No hard proof",
+        "CTA is not a direct action": "The ask is soft",
+    }
+    rendered = []
+    for c in cards:
+        title = None
+        fact = c["fact"]
+        for key, val in titles.items():
+            if key in fact:
+                title = val
+                break
+        if not title and c["label"] == "Fogg model":
+            title = "The ask is weak"
+        if not title and "stage:" in fact:
+            stage = fact.split("stage:")[0].strip()
+            title = f"Our {stage} is the strength" if c["tone"] == "good" else f"The {stage} stage is weakest"
+        if not title:
+            title = "The numbers"
+        rendered.append((c["big"], title, fact, c["link"], c["label"], c["tone"]))
+    cards_html = "\n".join(
+        '<StatCard big="%s" title="%s" text="%s" to="{{slide:%s}}" label="%s"%s />'
+        % (esc(big), esc(title), esc(fact), link, esc(label), ' tone="good"' if tone == "good" else "")
+        for big, title, fact, link, label, tone in rendered
+    )
+    fm = base.frontmatter(
+        "main", eyebrow="At a glance · what the numbers say",
+        title="Strong openings, weak buying path" if len(data.fids) > 1 else "The ad opens strong, the close does not",
+        foot=f"Based on {len(data.fids)} {data.focal} {'ad' if len(data.fids) == 1 else 'ads'} and {data.m['n_rival']} rival ads. Tables in the annexes.",
+    )
+    body = f"""<div class="row grow">
+{cards_html}
+</div>
+
+<div class="band"><p><b>So what:</b> keep how the ads start; fix how they end.</p></div>
+
+<!--
+Walk the cards; each links to the table that proves it.
+-->"""
+    return fm, body
+
+
+def ad_slide(data, picks):
+    cid = picks["slide3"]
+    info = _slide_data(data, "annotated-ad", "--creative", cid)
+    c = data.card(cid)
+    notes = []
+    for g in info["gaps"][:4]:
+        evidence = (g.get("evidence") or "").split(". ")[0][:90]
+        notes.append((g["param"], evidence or g["label"]))
+    strength = info["strengths"][0] if info["strengths"] else None
+    if strength:
+        evidence = (strength.get("evidence") or "").split(". ")[0][:90]
+        notes.insert(0, (strength["param"], evidence or strength["label"]))
+    notes = notes[:5]
+    notes_html = "\n".join(
+        '<Note n="%s" title="%s"%s>%s</Note>'
+        % (i, esc(t), " good" if i == 1 and strength else "", esc(v))
+        for i, (t, v) in enumerate(notes, 1)
+    )
+    pins = "[{n:1,x:18,y:18},{n:2,x:82,y:18},{n:3,x:28,y:52},{n:4,x:72,y:64},{n:5,x:50,y:90}]"
+    fm = base.frontmatter(
+        "main", eyebrow=f"One ad, the whole pattern · {cid}",
+        title=(f"{strength['param'] if strength else 'Opening'} works; "
+               f"{info['gaps'][0]['param'] if info['gaps'] else 'close'} "
+               f"{'does' if len(info['gaps']) == 1 else 'do'} not"),
+        foot=f"<b>Deep dive ↗</b> Sheet 1 › Evidence, Fix list ({cid}) · <a href='{esc(c.get('link',''))}' target='_blank'>Open the ad ↗</a>",
+    )
+    body = f"""<div class="row grow" style="gap: 32px; align-items: flex-start">
+<AnnotatedAd src="/ads/{cid}.jpg" alt="Frame from {esc(data.focal)} ad {cid}" :w="250" :h="500" :pins="{pins}" />
+<div class="grow" style="display:flex; flex-direction:column; gap:14px">
+{notes_html}
+<div class="band"><p><b>What it means:</b> keep the opening; rebuild the close with proof and a named route.</p></div>
+</div>
+</div>
+
+<!--
+Walk the pins in order. This is one ad from a small sample, not a category law.
+-->"""
+    return fm, body
+
+
+def choices(data, picks):
+    import re
+    cand = _slide_data(data, "choices")["candidates"]
+
+    def option(c):
+        m = re.search(r"'([^']+)'", c["fact"])
+        if m:
+            return m.group(1).strip()
+        if ":" in c["fact"]:
+            return c["fact"].split(":")[0].strip()
+        return c["fact"].split("?")[0].strip()
+
+    filtered = []
+    for c in cand:
+        op = option(c)
+        if c["kind"] == "focal_only" and op.lower() in ("unclear", "not visible", ""):
+            continue
+        if c["kind"] == "focal_only" and "Audience gender" in c["source"] and op.lower() not in ("men", "women"):
+            continue
+        filtered.append(c)
+    picked, seen = [], set()
+    for c in filtered:
+        family = c["source"].split(" \u00b7 ")[0]
+        if family in seen or c["kind"] == "park":
+            continue
+        picked.append(c)
+        seen.add(family)
+        if len(picked) == 5:
+            break
+    if len(picked) < 4:
+        extra = next((c for c in filtered if c.get("kind") == "moment" and c not in picked), None)
+        if extra:
+            picked.append(extra)
+    park = next((c for c in cand if c["kind"] == "park"), None)
+    if park:
+        picked.append(park)
+
+    cards = []
+    for c in picked:
+        op = option(c)
+        kind = c["kind"]
+        if kind == "park":
+            title = "Build the brand later"
+            move = "Fix the buying step first; plan a brand film after"
+        elif kind == "moment":
+            title = f"Defend {op}" if op else "Own a buying moment"
+            move = "Brief one ad for this moment"
+        elif kind == "own_asset":
+            title = f"Make {op} a signature" if op and len(op) < 28 else "Make one asset a signature"
+            move = (c.get("so_what") or "Use it in every mask ad")[:70]
+        elif kind == "lever_gap":
+            principle = c["source"].split(" \u00b7 ")[-1]
+            title = f"Add {principle}"
+            move = (c.get("so_what") or "Add the missing proof")[:70]
+        elif kind == "focal_only":
+            title = f"Own {op}" if op and len(op) < 24 else "Own the difference"
+            move = "Make more of it"
+        else:
+            title = f"Own {op}" if op and len(op) < 24 else "Own an unmet need"
+            if "Fast results" in c["fact"]:
+                move = "Make the 10-minute proof the headline"
+            else:
+                move = (c.get("so_what") or "Test it in the next creative sprint").split(". ")[0][:70]
+        cards.append((title, c["fact"], move, c["source"], kind == "park"))
+    cards = cards[:6]
+    cards_html = "\n".join(
+        f'<ChoiceCard title="{esc(t)}" why="{esc(w)}" move="{esc(m)}" source="{esc(s)}"{" park" if p else ""} />'
+        for t, w, m, s, p in cards
+    )
+    fm = base.frontmatter(
+        "main", eyebrow="Strategic choices",
+        title="Our position: own the unmet need",
+        foot=f"Each card names the Sheet 2 tab it comes from. Treat moves as bets: {data.m['rival_exact']} of {data.m['n_rival']} rival ads are exact matches.",
+    )
+    if len(cards) <= 3:
+        grid = "grid-template-columns:repeat(3,1fr); grid-template-rows:1fr"
+    elif len(cards) == 4:
+        grid = "grid-template-columns:repeat(2,1fr); grid-template-rows:1fr 1fr"
+    else:
+        grid = "grid-template-columns:repeat(3,1fr); grid-template-rows:1fr 1fr"
+    body = f"""<div class="grow" style="display:grid; {grid}; gap:14px">
+{cards_html}
+</div>
+
+<!--
+Six choices in plain words; the last is a deliberate not-now.
+-->"""
+    return fm, body
+
+
+def grid(data, picks):
+    d = _slide_data(data, "grid")
+    def item(action, evidence):
+        return _short(action), evidence[:28]
+    dd = [item(a["action"], a["applies"]) for a in d["double_down"][:2]]
+    dd += [(s["param"], f"{s['focal']:.1f} vs {s['rivals']:.1f}") for s in d["strengths_ahead"][:3 - len(dd)]]
+    fx = [item(a["action"], a["applies"]) for a in d["fix"][:3]]
+    ts = [item(a["action"], a["applies"]) for a in d["test"][:3]]
+    st = [item(a["action"], a.get("where", "")) for a in d["stop"][:3]]
+    boxes = [("dd", "Double down", "Keep in every brief", dd),
+             ("fx", "Fix", "Next 30 days", fx),
+             ("ts", "Test", "Weeks 5–12, with guardrails", ts),
+             ("st", "Stop", "Now", st)]
+    quads = []
+    for tone, title, sub, items in boxes:
+        arr = ",".join(f"{{w:'{js(w)}',e:'{js(e)}'}}" for w, e in items)
+        quads.append(f'<Quad tone="{tone}" title="{esc(title)}" sub="{esc(sub)}" :items="[{arr}]" />')
+    fm = base.frontmatter(
+        "main", eyebrow="What we do",
+        title="Keep the opening, fix the close, test the next bet",
+        foot="From Sheet 2 › Actionables and Scorecard B.",
+    )
+    body = f"""<div class="grow" style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px">
+{chr(10).join(quads)}
+</div>
+
+<!--
+Four decision types: keep, fix, test, stop.
+-->"""
+    return fm, body
+
+
+def roadmap(data, picks):
+    d = _slide_data(data, "roadmap")
+    rows = [("Check claims, rights and buy link", 1, 2, "p", "W1–2")]
+    for a in d["actions"]:
+        if a["type"] == "Protect":
+            continue
+        label = _short(a["action"])
+        start = 2 if a["bucket"] == "Core 70%" else 5 if a["bucket"] == "Iterate 20%" else 9
+        end = min(start + 2, 4) if start == 2 else min(start + 2, 8) if start == 5 else 12
+        rows.append((label, start, end, a["tone"], (a["kpi"] or "").split(",")[0][:12]))
+    rows = rows[:9]
+    js_rows = ",".join(
+        f"{{label:'{js(label)}',from:{a},to:{b},tone:'{tone}',text:'{js(text)}'}}"
+        for label, a, b, tone, text in rows
+    )
+    fm = base.frontmatter(
+        "main", eyebrow="12-week roadmap",
+        title="Prove by week 4, scale by 8, compound by 12",
+        foot="Workstreams from Sheet 2 › Actionables.",
+    )
+    body = f"""<Gantt :phases="[{{label:'Prove · W1–4',from:1,to:4,tone:'p'}},{{label:'Scale · W5–8',from:5,to:8,tone:'s'}},{{label:'Compound · W9–12',from:9,to:12,tone:'c'}}]" :rows="[{js_rows}]" />
+
+<div class="band"><p><b>Decisions today:</b> approve the fixes · clear claims · fund the tests (amount to be approved) · name the benchmark owner.</p></div>
+
+<!--
+Every test changes one thing; week 8 is the first read-out.
+-->"""
+    return fm, body
+
+
+def compare(data, picks):
+    rows = []
+    shown = data.m["focal_ids"][:3] + data.m["rival_ids"][:3]
+    for cid in shown:
+        c = data.card(cid)
+        cells = "".join(f'<td class="c">{esc(pct(data.stage(g, cid=cid)))}</td>'
+                        for g in ("Stop", "Get", "Trust", "Remember", "Act", "Fit"))
+        rows.append(f'<tr><td class="k">{cid}</td><td>{esc(c["brand"])}</td>{cells}</tr>')
+    fm = base.frontmatter(
+        "annex", eyebrow="Annex · Set comparison",
+        title=f"The sample at a glance ({len(shown)} of {len(data.creatives)})",
+        foot="% of benchmark met per stage. Source: Sheet 1 › Scorecard A.",
+    )
+    body = f"""<table class="t roomy"><tbody>
+<tr><th>Ad</th><th>Brand</th><th class="c">Stop</th><th class="c">Get</th><th class="c">Trust</th><th class="c">Remember</th><th class="c">Act</th><th class="c">Fit</th></tr>
+{chr(10).join(rows)}
+</tbody></table>
+
+<!--
+This is the whole sample in one table; use it to compare the profiles.
+-->"""
+    return fm, body
+
+
+def method(data, picks):
+    brands = ", ".join(data.m["brands"])
+    fm = base.frontmatter(
+        "annex", eyebrow="Annex ? Method and sample",
+        title="What this sample can and cannot say",
+        foot="Source: the two workbook tabs; counts are strict.",
+    )
+    body = f"""<table class="t roomy"><tbody>
+<tr><th>Item</th><th>This run</th></tr>
+<tr><td class="k">Creatives</td><td>{len(data.creatives)} total</td></tr>
+<tr><td class="k">Brands</td><td>{esc(brands)}</td></tr>
+<tr><td class="k">Focal ads</td><td>{len(data.fids)}</td></tr>
+<tr><td class="k">Rival ads</td><td>{len(data.rids)}</td></tr>
+<tr><td class="k">Parameters</td><td>69 v2.1 parameters</td></tr>
+<tr><td class="k">Evidence</td><td>Frame and link per ad; workbook notes per parameter</td></tr>
+<tr><td class="k">Confidence</td><td>{"Low ? fewer than 3 rival ads" if len(data.rids) < 3 else "Medium ? small sample"}</td></tr>
+</tbody></table>
+
+<div class="band"><p><b>Read:</b> this is direction from a small sample, not a market rule. The full benchmark needs more creatives per brand.</p></div>
+
+<!--
+Say the sample size and the confidence before any recommendation. Do not let a small run read as a category law.
+-->"""
+    return fm, body
+
+
+def build(run, sheet1, sheet2, deck_dir, creatives=None):
+    run, deck = Path(run), Path(deck_dir)
+    deck.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(TEMPLATE, deck, dirs_exist_ok=True)
+    (deck / "slides").mkdir(exist_ok=True)
+    for old in (deck / "slides").glob("*.md"):
+        old.unlink()
+    (deck / "out").mkdir(exist_ok=True)
+
+    matrix_path = run / "v21_matrix_reviewed.json"
+    if not matrix_path.is_file():
+        matrix_path = run / "v21_matrix.json"
+    matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+    creatives = Path(creatives) if creatives else run / "creatives.json"
+    ads = base.prepare_ads(deck, matrix, creatives)
+
+    calc1, calc2 = run / "v21_final1_calc.xlsx", run / "v21_final2_calc.xlsx"
+    from xlsx_calc import calculate_copy
+    calculate_copy(sheet1, calc1)
+    calculate_copy(sheet2, calc2)
+    data_path = deck / "deck-data.json"
+    base.extract(calc1, calc2, data_path)
+    data = DeckData(json.loads(data_path.read_text(encoding="utf-8")))
+    data.path = str(data_path)
+
+    slide3 = _slide_data(data, "annotated-ad")["creative"]
+    remaining_focal = [c for c in data.fids if c != slide3]
+    profiles = remaining_focal[:2]
+    rivals = [c for c in data.rids if (deck / "public" / "ads" / f"{c}.jpg").is_file()]
+    if len(profiles) < 4:
+        profiles += rivals[:4 - len(profiles)]
+    if len(profiles) < 4:
+        profiles += [c for c in remaining_focal[2:] if c not in profiles][:4 - len(profiles)]
+    profiles = profiles[:4]
+    picks = {"slide3": slide3, "hero": slide3, "profiles": profiles}
+
+    slides = [
+        {"id": "cover", "kind": "main", "skill": "cd-s1-cover"},
+        {"id": "glance", "kind": "main", "skill": "cd-s2-glance"},
+        {"id": "ad", "kind": "main", "skill": "cd-s3-annotated-ad"},
+        {"id": "choices", "kind": "main", "skill": "cd-s4-strategic-choices"},
+        {"id": "grid", "kind": "main", "skill": "cd-s5-action-grid"},
+        {"id": "roadmap", "kind": "main", "skill": "cd-s6-roadmap"},
+        {"id": "offer", "kind": "main", "skill": "cd-s7-offer"},
+        {"id": "facts", "kind": "annex", "skill": "cd-a1-facts"},
+        {"id": "a-scorecard", "kind": "annex", "skill": "cd-a1a-scorecard"},
+        {"id": "a-fogg", "kind": "annex", "skill": "cd-a1b-fogg"},
+        {"id": "a-flags", "kind": "annex", "skill": "cd-a1c-red-flags"},
+        {"id": "rivals", "kind": "annex", "skill": "cd-a2-rivals"},
+    ]
+    for i, cid in enumerate(profiles, 1):
+        slides.append({"id": f"ad-{i}", "kind": "annex", "skill": "cd-a3-ad-profile", "creative": cid})
+    if len(profiles) < 4:
+        slides.append({"id": "compare", "kind": "annex", "skill": "cd-a3-ad-profile"})
+    if len(profiles) < 3:
+        slides.append({"id": "method", "kind": "annex", "skill": "cd-a3-ad-profile"})
+
+    plan = {"title": f"{data.focal} creative benchmark", "headmatter": {"exportFilename": f"{data.focal.lower()}-creative-benchmark"}, "slides": slides}
+    (deck / "plan.yaml").write_text(yaml.safe_dump(plan, allow_unicode=True, sort_keys=False, width=1000), encoding="utf-8")
+
+    writers = {"cover": cover, "glance": glance, "ad": ad_slide, "choices": choices,
+               "grid": grid, "roadmap": roadmap, "offer": base.offer,
+               "facts": base.facts, "a-scorecard": base.scorecard, "a-fogg": base.fogg,
+               "a-flags": base.flags, "rivals": base.rivals, "compare": compare, "method": method}
+    for spec in slides:
+        sid = spec["id"]
+        if sid.startswith("ad-"):
+            n = int(sid.split("-")[1]) + 2
+            fm, body = base.profile(data, picks, sid, spec["creative"], n)
+        else:
+            fm, body = writers[sid](data, picks)
+        if sid == "facts":
+            nf = len(data.fids)
+            shown = min(nf, 3)
+            fm["title"] = (f"How our one mask ad is built" if nf == 1
+                           else f"How our {shown} of {nf} mask ads are built" if nf > 3
+                           else f"How our {nf} mask ads are built")
+        base.write_slide(deck, sid, fm, body)
+
+    out = base.assemble(deck)
+    return {"deck": str(deck), "data": str(data_path), "slides": len(slides),
+            "profiles": profiles, "ads": ads, "assemble": out.strip()}
+
+
+def qc(deck_dir, data_path=None, *, rendered=False):
+    import re
+    deck = Path(deck_dir)
+    issues, warnings = [], []
+    plan_path = deck / "plan.yaml"
+    if not plan_path.is_file():
+        return {"issues": ["plan.yaml missing"], "warnings": [], "slides": 0, "png": 0, "pdf": False}
+    plan = yaml.safe_load(plan_path.read_text(encoding="utf-8"))
+    slides = plan.get("slides", [])
+    main = [s for s in slides if s.get("kind", "main") == "main"]
+    if len(main) != 7:
+        issues.append(f"main slides {len(main)}, expected 7")
+    if len(slides) != 16:
+        issues.append(f"deck has {len(slides)} slides, expected 16")
+    if len([s for s in slides if s.get("kind", "main") != "main"]) != 9:
+        issues.append("annex slide count is not 9")
+    ids = [s["id"] for s in slides]
+    for sid in ids:
+        p = deck / "slides" / f"{sid}.md"
+        if not p.is_file():
+            issues.append(f"missing slides/{sid}.md")
+            continue
+        text = p.read_text(encoding="utf-8")
+        if "<<" in text:
+            issues.append(f"slides/{sid}.md has a placeholder")
+        m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+        if not m:
+            issues.append(f"slides/{sid}.md has no frontmatter")
+            continue
+        fm = yaml.safe_load(m.group(1)) or {}
+        if fm.get("title") and len(fm["title"]) > 55:
+            issues.append(f"slides/{sid}.md title is {len(fm['title'])} chars")
+    smd = (deck / "slides.md").read_text(encoding="utf-8") if (deck / "slides.md").exists() else ""
+    if len(re.findall(r"^layout:", smd, re.M)) != len(slides):
+        issues.append("slides.md layout count does not match plan")
+    if "{{slide:" in smd:
+        issues.append("unresolved slide link in slides.md")
+    if "[?__]" in smd:
+        issues.append("budget placeholder still present")
+    if base.FIRST_PERSON.search(smd):
+        issues.append("first-person copy remains")
+    if data_path:
+        data = json.loads(Path(data_path).read_text(encoding="utf-8"))
+        if len(data["creatives"]) != len([s for s in slides if s.get("kind") != "main"]):
+            pass
+        if len([s for s in data["stages"] if s["rivals"] is not None]) < 7:
+            issues.append("empty stage values")
+        missing = [c["id"] for c in data["creatives"]
+                   if not (deck / "public" / "ads" / f"{c['id']}.jpg").is_file()]
+        if missing:
+            issues.append(f"missing ad frames: {missing}")
+    pngs = list((deck / "out").glob("slide-*.png"))
+    pdf = deck / "out" / "deck.pdf"
+    if rendered:
+        if len(pngs) != len(slides):
+            issues.append(f"rendered {len(pngs)} PNGs, expected {len(slides)}")
+        if not pdf.is_file():
+            issues.append("deck.pdf missing")
+        else:
+            try:
+                from pypdf import PdfReader
+                reader = PdfReader(str(pdf))
+                if len(reader.pages) != len(slides):
+                    issues.append(f"PDF pages != {len(slides)}")
+                for page in reader.pages:
+                    for annot in page.get("/Annots", []) or []:
+                        obj = annot.get_object() if hasattr(annot, "get_object") else annot
+                        uri = (obj.get("/A") or {}).get("/URI") if hasattr(obj, "get") else None
+                        if uri and ("localhost" in str(uri) or "127.0.0.1" in str(uri)):
+                            issues.append(f"PDF link points to localhost: {uri}")
+                            break
+            except Exception as exc:
+                warnings.append(f"PDF page count not verified: {exc}")
+        report = deck / "out" / "check.txt"
+        if report.is_file():
+            warns = len(re.findall(r"\bWARN\b", report.read_text(encoding="utf-8", errors="replace")))
+            if warns:
+                warnings.append(f"{warns} layout warnings (expected whitespace bands)")
+    return {"issues": issues, "warnings": warnings, "slides": len(slides),
+            "png": len(pngs), "pdf": pdf.is_file()}

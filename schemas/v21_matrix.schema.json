@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "v2.1 coding matrix input",
+  "description": "The 69-parameter v2.1 labels for the packaged Sheet 1 and Sheet 2 workbooks.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "brand": {
+      "type": "string",
+      "minLength": 1
+    },
+    "product": {
+      "type": "string",
+      "minLength": 1
+    },
+    "creatives": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^C\\d+-\\d+$"
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "enum": [
+              "Image",
+              "Video",
+              "Carousel"
+            ]
+          },
+          "platform": {
+            "type": "string"
+          },
+          "placement": {
+            "type": "string"
+          },
+          "product_match": {
+            "type": "string"
+          },
+          "date_seen": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "why_selected": {
+            "type": "string"
+          },
+          "frames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "brand",
+          "format"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "parameters": {
+      "type": "array",
+      "minItems": 69,
+      "maxItems": 69,
+      "items": {
+        "type": "object",
+        "properties": {
+          "gate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z]{2,3}-\\d{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "Choice",
+              "Quality",
+              "Note"
+            ]
+          },
+          "pick": {
+            "enum": [
+              "One",
+              "Many",
+              "Free text"
+            ]
+          },
+          "labels": {
+            "type": "object",
+            "minProperties": 3,
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxProperties": 20
+          }
+        },
+        "required": [
+          "gate",
+          "id",
+          "name",
+          "type",
+          "pick",
+          "labels"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "brand",
+    "product",
+    "creatives",
+    "parameters"
+  ],
+  "additionalProperties": false
+}

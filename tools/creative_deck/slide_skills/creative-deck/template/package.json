@@ -1,0 +1,18 @@
+{
+  "name": "creative-deck",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --port 3030",
+    "build": "slidev build",
+    "export": "slidev export --format pdf --output out/deck.pdf --timeout 60000"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/space-grotesk": "^5.1.0",
+    "@iconify-json/tabler": "^1.2.0",
+    "@slidev/cli": "^53.2.1",
+    "@slidev/theme-default": "^0.25.0",
+    "playwright-chromium": "^1.49.0"
+  }
+}

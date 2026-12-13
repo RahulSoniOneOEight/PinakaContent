@@ -1,0 +1,20 @@
+title: Foxtale masks — creative benchmark
+headmatter:
+  exportFilename: foxtale-creative-benchmark
+slides:
+  - {id: cover,       kind: main,  skill: cd-s1-cover}
+  - {id: glance,      kind: main,  skill: cd-s2-glance}
+  - {id: ad,          kind: main,  skill: cd-s3-annotated-ad}
+  - {id: choices,     kind: main,  skill: cd-s4-strategic-choices}
+  - {id: grid,        kind: main,  skill: cd-s5-action-grid}
+  - {id: roadmap,     kind: main,  skill: cd-s6-roadmap}
+  - {id: offer,       kind: main,  skill: cd-s7-offer}
+  - {id: facts,       kind: annex, skill: cd-a1-facts}
+  - {id: a-scorecard, kind: annex, skill: cd-a1a-scorecard}
+  - {id: a-fogg,      kind: annex, skill: cd-a1b-fogg}
+  - {id: a-flags,     kind: annex, skill: cd-a1c-red-flags}
+  - {id: rivals,      kind: annex, skill: cd-a2-rivals}
+  - {id: ad-c014,     kind: annex, skill: cd-a3-ad-profile, creative: C0-14}
+  - {id: ad-c013,     kind: annex, skill: cd-a3-ad-profile, creative: C0-13}
+  - {id: ad-c32,      kind: annex, skill: cd-a3-ad-profile, creative: C3-2}
+  - {id: ad-c11,      kind: annex, skill: cd-a3-ad-profile, creative: C1-1}

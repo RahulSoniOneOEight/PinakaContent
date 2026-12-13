@@ -1,0 +1,21 @@
+# Slide order is fixed. Fill the <<…>> values; annex ad IDs come from `slide_data.py … profile-picks`.
+title: <<Client>> <<category>> — creative benchmark
+headmatter:
+  exportFilename: <<client>>-creative-benchmark
+slides:
+  - {id: cover,       kind: main,  skill: cd-s1-cover}
+  - {id: glance,      kind: main,  skill: cd-s2-glance}
+  - {id: ad,          kind: main,  skill: cd-s3-annotated-ad}
+  - {id: choices,     kind: main,  skill: cd-s4-strategic-choices}
+  - {id: grid,        kind: main,  skill: cd-s5-action-grid}
+  - {id: roadmap,     kind: main,  skill: cd-s6-roadmap}
+  - {id: offer,       kind: main,  skill: cd-s7-offer}
+  - {id: facts,       kind: annex, skill: cd-a1-facts}
+  - {id: a-scorecard, kind: annex, skill: cd-a1a-scorecard}
+  - {id: a-fogg,      kind: annex, skill: cd-a1b-fogg}
+  - {id: a-flags,     kind: annex, skill: cd-a1c-red-flags}
+  - {id: rivals,      kind: annex, skill: cd-a2-rivals}
+  - {id: ad-1,        kind: annex, skill: cd-a3-ad-profile, creative: <<annex_3>>}
+  - {id: ad-2,        kind: annex, skill: cd-a3-ad-profile, creative: <<annex_4>>}
+  - {id: ad-3,        kind: annex, skill: cd-a3-ad-profile, creative: <<annex_5>>}
+  - {id: ad-4,        kind: annex, skill: cd-a3-ad-profile, creative: <<annex_6>>}

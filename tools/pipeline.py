@@ -7,6 +7,8 @@
   python tools/pipeline.py runs/<run> derive       # stats + decisions, after analyses resolve
   python tools/pipeline.py runs/<run> render       # authored content, structured gates and reports
   python tools/pipeline.py runs/<run> verify       # all gates, writes review_auto.json
+  python tools/pipeline.py runs/<run> v21          # package + rule-generate Sheet 1 / Sheet 2 + QC
+  python tools/pipeline.py runs/<run> deck         # build, render and QC the 16-slide deck
   python tools/pipeline.py runs/<run> status       # steps done, resume point
 
 The boss still authors synthesis, recommendations, report_content and review.
@@ -37,6 +39,15 @@ def tool(name, *args):
                             cwd=ROOT)
     if result.returncode:
         raise RuntimeError(f"{name} failed ({result.returncode})")
+
+
+def cache_deliverables(out1, out2):
+    """Keep formulas and add cached results so previewers show values."""
+    from xlsx_cache import inject
+    for path in (out1, out2):
+        tmp = path.with_name(path.stem + ".cached.xlsx")
+        inject(path, tmp)
+        tmp.replace(path)
 
 
 def tracked(run):
@@ -351,6 +362,132 @@ def verify(run):
     return 1 if issues else 0
 
 
+def deck_run(run, config):
+    """Build the fixed 16-slide deck, render it, and run deck QC."""
+    import deck_flow
+    run = Path(run)
+
+    def path(key, default=None):
+        value = config.get(key, default)
+        if not value:
+            raise RuntimeError(f"v21_config.json: {key} missing")
+        p = Path(value)
+        return p if p.is_absolute() else (run / p)
+
+    out1, out2 = path("out1"), path("out2")
+    if not out1.is_file() or not out2.is_file():
+        raise RuntimeError("deck needs the two v2.1 workbooks; run the v21 stage first")
+    deck = path("deck_dir", "deck")
+    creatives = path("creatives") if config.get("creatives") else (run / "creatives.json")
+    matrix = json.loads(path("matrix").read_text(encoding="utf-8"))
+    variable = len(matrix["creatives"]) != 12
+    if variable:
+        import deck_flow_variable
+        built = deck_flow_variable.build(run, out1, out2, deck, creatives=creatives)
+        structural = deck_flow_variable.qc(deck, built["data"])
+        rendered = False
+        if config.get("render_deck", True):
+            deck_flow.render(deck, count=built["slides"])
+            rendered = True
+        result = deck_flow_variable.qc(deck, built["data"], rendered=rendered)
+    else:
+        built = deck_flow.build(run, out1, out2, deck, creatives=creatives)
+        structural = deck_flow.qc(deck, built["data"])
+        rendered = False
+        if config.get("render_deck", True):
+            deck_flow.render(deck)
+            rendered = True
+        result = deck_flow.qc(deck, built["data"], rendered=rendered)
+    result.update({"built": built, "structural_issues": structural["issues"],
+                   "rendered": rendered, "deck": str(deck)})
+    qc_path = path("deck_qc", "deck_qc.json")
+    qc_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for warning in result["warnings"]:
+        print("WARN", warning)
+    for issue in result["issues"]:
+        print("ISSUE", issue)
+    print(f"v2.1 deck: {result['slides']} slides · {result['png']} PNGs · "
+          f"pdf={result['pdf']} · {len(result['issues'])} issues")
+    return 1 if result["issues"] else 0
+
+
+def v21(run):
+    """Package the v2.1 Sheet 1/Sheet 2 workbooks and run their QC."""
+    import v21_flow
+    run = Path(run)
+    config_path = run / "v21_config.json"
+    if not config_path.is_file():
+        raise RuntimeError("v21_config.json missing")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+
+    def path(key, default=None):
+        value = config.get(key, default)
+        if not value:
+            raise RuntimeError(f"v21_config.json: {key} missing")
+        p = Path(value)
+        return p if p.is_absolute() else (run / p)
+
+    matrix_path = path("matrix")
+    template_path = path("template_matrix", str(matrix_path))
+    if not matrix_path.is_file():
+        v21_flow.extract(path("sheet1_template"), matrix_path)
+    if not template_path.is_file():
+        v21_flow.extract(path("sheet1_template"), template_path)
+    matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+    creatives_path = path("creatives") if config.get("creatives") else (run / "creatives.json")
+    v21_flow.attach_frames(matrix, creatives_path, run)
+    from validate import schema_errors
+    errors = schema_errors(matrix, "v21_matrix")
+    if errors:
+        raise RuntimeError("v21_matrix.json invalid: " + "; ".join(errors[:6]))
+    from v21_rules import Engine
+    engine = Engine(matrix)
+    insights = engine.generate()
+    actions = engine.actions(insights)
+    n_creatives = len(matrix["creatives"])
+    variable = n_creatives != 12
+    if n_creatives > 12:
+        import v21_dynamic
+        v21_dynamic.build(path("sheet1_template"), path("sheet2_template"), matrix,
+                          path("out1"), path("out2"))
+    elif variable:
+        import v21_variable
+        v21_variable.build(path("sheet1_template"), path("sheet2_template"), matrix,
+                           path("out1"), path("out2"))
+    else:
+        v21_flow.build(path("sheet1_template"), path("sheet2_template"), matrix,
+                       path("out1"), path("out2"))
+        v21_flow.fill_sheet2(path("out2"), insights, actions)
+    if not variable:
+        v21_flow.update_stage_scores(path("out2"), matrix)
+    cache_deliverables(path("out1"), path("out2"))
+    memo = path("memo") if config.get("memo") else None
+    if n_creatives > 12:
+        import v21_dynamic
+        result = v21_dynamic.qc(path("out1"), path("out2"), matrix, memo=memo,
+                                expected_insights=insights, expected_actions=actions)
+    elif variable:
+        import v21_variable
+        result = v21_variable.qc(path("out1"), path("out2"), matrix, memo=memo,
+                                 expected_insights=insights, expected_actions=actions)
+    else:
+        result = v21_flow.qc(path("out1"), path("out2"), matrix, memo=memo,
+                             expected_insights=insights, expected_actions=actions)
+    qc_path = path("qc", "v21_qc.json")
+    qc_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for w in result["warnings"]:
+        print("WARN", w)
+    for i in result["issues"]:
+        print("ISSUE", i)
+    print(f"v2.1 sheets: {result['checked']} · {len(result['issues'])} issues · "
+          f"{len(result['warnings'])} warnings")
+    if result["issues"]:
+        return 1
+    if config.get("deck", True):
+        return deck_run(run, config)
+    return 0
+
+
 def status(run):
     if tracked(run):
         stages = ["collection", "analysis", "derive", "authored", "report_tracked"]
@@ -389,7 +526,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("stage", choices=("track", "collection", "analysis", "canary", "derive",
-                                          "render", "status", "verify"))
+                                          "render", "status", "verify", "v21", "deck"))
     args = parser.parse_args()
     try:
         if args.stage == "status":
@@ -407,6 +544,13 @@ def main():
             derive(args.run)
         elif args.stage == "verify":
             return verify(args.run)
+        elif args.stage == "v21":
+            return v21(args.run)
+        elif args.stage == "deck":
+            config_path = args.run / "v21_config.json"
+            if not config_path.is_file():
+                raise RuntimeError("v21_config.json missing")
+            return deck_run(args.run, json.loads(config_path.read_text(encoding="utf-8")))
         else:
             render(args.run)
     except (OSError, ValueError, KeyError, RuntimeError) as exc:
