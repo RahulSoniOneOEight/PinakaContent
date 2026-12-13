@@ -231,7 +231,7 @@ window.renderAll = function (T) {
     return;
   }
 
-  if (T < 14.7) {
+  if (T < 14.4) {
     show('ad');
     if (window.PAGE_OPTIONS && window.PAGE_OPTIONS.adMode === 'wide') {
       cam('ad', 1 + 0.025 * easeInOut(seg(T, 10.1, 14.6)), 960, 540);

@@ -54,10 +54,10 @@ SLIDE_ORDER = ["cover", "glance", "ad", "choices", "grid", "roadmap",
 TIMELINE = {
     "_note": ("Seconds. Voice lines start at these times; each must fit its slot. "
               "b1a starts 1 s after the bell strike (0.44 s). b6 starts 0.35 s after b5 ends."),
-    "start": {"b1a": 1.45, "b1b": 3.45, "b2": 6.45, "b3": 10.25,
-              "b4": 14.8, "b5": 20.25},
-    "slot": {"b1a": 1.9, "b1b": 2.85, "b2": 3.6, "b3": 4.35,
-             "b4": 5.4, "b5": 4.0, "b6_must_end_by": 29.0},
+    "start": {"b1a": 1.45, "b1b": 3.45, "b2": 7.1, "b3": 10.25,
+              "b4": 14.4, "b5": 20.25},
+    "slot": {"b1a": 1.9, "b1b": 2.85, "b2": 3.15, "b3": 4.35,
+             "b4": 5.85, "b5": 4.0, "b6_must_end_by": 29.0},
     "max_speed": 1.12,
     "end": 30.0,
 }
@@ -274,8 +274,8 @@ def derive_script(data: dict) -> dict:
         "b1b": b1b,
         "b2": b2,
         "b3": b3,
-        "b4": "In this analysis pack you get: big calls, fixes, A-B tests, when.",
-        "b5": f"We checked every creative on {number_words(parameters)} parameters.",
+        "b4": "This analysis pack gives you decisions, what to fix, what to A-B test, and when.",
+        "b5": f"Backed by a {number_words(parameters)}-parameter analysis per creative.",
         "b6": "That's Pinaka Studio, an AI plus human crew. Book your free call.",
     }
     return {"lines": lines, "strength": best, "weak": worst,
@@ -310,9 +310,13 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
         issues.append("b4 must have exactly four comma phrases")
     else:
         phrases = [p.strip().lower() for p in lines["b4"].split(",") if p.strip()]
-        for i, need in enumerate(("big calls", "fix", "test", "when")):
+        if not any(word in phrases[0] for word in ("big calls", "decisions")):
+            issues.append("b4 phrase 1 must be the big-calls/decisions phrase")
+        for i, need in enumerate(("fix", "test"), start=1):
             if need not in phrases[i]:
                 issues.append(f"b4 phrase {i + 1} must be the {need} phrase")
+        if not any(word in phrases[3] for word in ("when", "timing")):
+            issues.append("b4 phrase 4 must be the when/timing phrase")
         if "a-b test" not in phrases[2]:
             issues.append('b4 must say "A-B test"')
     if re.search(r"\d", text):
@@ -326,7 +330,7 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
     b5 = lines.get("b5", "").lower()
     if "creative" not in b5:
         issues.append('b5 must say "creative", not "ad"')
-    if "parameters" not in b5:
+    if "parameter" not in b5:
         issues.append("b5 must name the parameter count")
     if re.search(r"\bads?\b", b5):
         issues.append('b5 must not say "ad"')
@@ -358,11 +362,8 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
         parameters = len(data.get("matrix") or data.get("parameters") or data.get("params") or [])
         if parameters:
             expected = number_words(parameters)
-            match = re.search(r"\bon\s+(.+?)\s+parameters\b", lines.get("b5", ""),
-                              flags=re.IGNORECASE)
-            if not match:
-                issues.append("b5 must say 'on <count> parameters'")
-            elif match.group(1).strip().lower() != expected:
+            count_forms = (f"on {expected} parameters", f"{expected}-parameter")
+            if not any(form in b5 for form in count_forms):
                 issues.append(f"b5 must state the codebook count ({expected})")
         else:
             warnings.append("deck data has no codebook count; b5 count check skipped")

@@ -37,7 +37,7 @@ def _trim(s, sr):
     return s[max(0, idx[0] - int(0.03 * sr)): idx[-1] + int(0.03 * sr)] if len(idx) else s
 
 
-def phrases(k, text, voice, speed, gap=0.15):
+def phrases(k, text, voice, speed, gap=0.18):
     """Voice line b4 one comma phrase at a time and join them with a short pause.
     Returns audio, sample rate and the start time of each phrase."""
     import numpy as np
@@ -99,9 +99,9 @@ def main():
                 s, sr, starts = phrases(k, text, voice, speed)
             elif key == "b3":  # first sentence, short pause, then the gap line
                 marker = ":" if ":" in text else ". "
-                s, sr, split = split_line(k, text, voice, speed, marker)
+                s, sr, split = split_line(k, text, voice, speed, marker, gap=0.35)
             elif key == "b6":  # name, short pause, then the crew and the ask
-                s, sr, split = split_line(k, text, voice, speed, ",")
+                s, sr, split = split_line(k, text, voice, speed, ",", gap=0.30)
             else:
                 s, sr = k.create(text, voice=voice, speed=speed, lang="en-us")
             dur = len(s) / sr

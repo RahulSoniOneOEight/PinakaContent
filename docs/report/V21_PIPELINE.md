@@ -157,8 +157,9 @@ never says “our”, “we” or “us”.
 
 Pitch QC checks the 55–72-word script, per-line limits, b3's word budget, four b4
 phrases, exactly two “Pinaka Studio” mentions, no client name (case-insensitive,
-with a narrow exception for generic stage words), b5's complete “on `<count>`
-parameters” phrase against the codebook size, no digits, no filler before slide
+with a narrow exception for generic stage words), b5's complete
+“`<count>`-parameter analysis per creative” or “on `<count>` parameters” phrase
+against the codebook size, no digits, no filler before slide
 4, each line inside its slot, voice ending by 29.0 s, exactly 30.0 s of video,
 H.264 1920 × 1080 at 30/1 fps, AAC 48 kHz stereo, a 1920 × 1080 attached cover,
 both thumbnails, QR decoded from the final MP4 at 29.5 s against the exact
@@ -262,7 +263,7 @@ Relative paths are resolved against the run folder. If `matrix` is missing, it i
 The pitch stage checks:
 
 - the script is 55–72 words and each line is inside its limit;
-- b4 has four comma phrases in the order slide 4, fix, test, when;
+- b4 has four comma phrases in the order decisions, fix, test, when;
 - “Pinaka Studio” is spoken exactly twice; the client name is never spoken;
 - no digits and no banned filler before slide 4;
 - every voice line fits its timeline slot and b6 ends by 29.0 s;
