@@ -125,6 +125,14 @@ def test_script_qc_allows_generic_stage_word():
     assert pitch_flow.qc_script(lines, data)["issues"] == []
 
 
+def test_script_qc_rejects_edited_generic_brand_in_b3():
+    data = fixture_data("Brand")
+    lines = pitch_flow.derive_script(data)["lines"]
+    lines["b3"] = "You lose people at the Brand: nowhere to buy, nothing to trust."
+    issues = pitch_flow.qc_script(lines, data)["issues"]
+    assert any("client's name" in issue for issue in issues)
+
+
 def test_script_qc_rejects_generic_brand_in_b1b():
     data = fixture_data("Brand")
     lines = pitch_flow.derive_script(data)["lines"]

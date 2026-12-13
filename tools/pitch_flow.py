@@ -310,15 +310,21 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
         focal = str(data["meta"]["focal"])
         non_stage = " ".join(str(lines.get(key, ""))
                             for key in ("b1a", "b1b", "b4", "b5", "b6"))
-        stage = " ".join(str(lines.get(key, "")) for key in ("b2", "b3"))
         name_match = re.search(rf"\b{re.escape(focal)}\b", non_stage, flags=re.IGNORECASE)
         if not name_match:
-            stage_text = stage
+            derived = derive_script(data)["lines"]
+            b2 = str(lines.get("b2", ""))
+            b3 = str(lines.get("b3", ""))
             if focal.lower() in GENERIC_BRAND_WORDS:
-                for phrase in STAGE_PHRASES:
-                    stage_text = re.sub(rf"\b{re.escape(phrase)}\b", " ",
-                                        stage_text, flags=re.IGNORECASE)
-            name_match = re.search(rf"\b{re.escape(focal)}\b", stage_text,
+                if b2 == derived.get("b2"):
+                    for phrase in STAGE_PHRASES:
+                        b2 = re.sub(rf"\b{re.escape(phrase)}\b", " ", b2,
+                                    flags=re.IGNORECASE)
+                if b3 == derived.get("b3"):
+                    for phrase in STAGE_PHRASES:
+                        b3 = re.sub(rf"\b{re.escape(phrase)}\b", " ", b3,
+                                    flags=re.IGNORECASE)
+            name_match = re.search(rf"\b{re.escape(focal)}\b", b2 + " " + b3,
                                    flags=re.IGNORECASE)
         if name_match:
             issues.append("the client's name must never be spoken")
