@@ -84,7 +84,8 @@ def test_script_is_derived_from_deck_data():
     assert lines["b5"] == "We checked every creative on sixty-nine parameters."
     assert result["strength"]["name"] == "Stop"
     assert result["weak"]["name"] == "Act"
-    assert result["total_words"] == 64
+    assert lines["b4"] == "In this analysis pack you get: big calls, fixes, A-B tests, when."
+    assert result["total_words"] == 61
     assert pitch_flow.qc_script(lines, fixture_data())["issues"] == []
 
 
@@ -95,9 +96,28 @@ def test_blue_tokai_script_derivation():
     assert lines["b1b"] == "We looked at your ad beside your rivals'."
     assert lines["b2"] == "Your ask is stronger than theirs."
     assert lines["b3"] == "You lose people at the promise: a code, not the coffee."
+    assert lines["b4"] == "In this analysis pack you get: big calls, fixes, A-B tests, when."
     assert lines["b5"] == "We checked every creative on fifty-four parameters."
-    assert result["total_words"] == 63
+    assert result["total_words"] == 60
     assert pitch_flow.qc_script(lines, data)["issues"] == []
+
+
+def test_blue_tokai_conversational_script():
+    data = blue_tokai_data()
+    lines = {
+        "b1a": "Hi, Pinaka Studio here.",
+        "b1b": "We looked at your ad beside your rivals'.",
+        "b2": "Your ask is actually stronger than theirs.",
+        "b3": "You lose people at the promise. Offer code leads; coffee doesn't.",
+        "b4": "In this analysis pack you get: big calls, fixes, A-B tests, when.",
+        "b5": "We checked every creative on fifty-four parameters.",
+        "b6": "That's Pinaka Studio, an AI plus human crew. Book your free call.",
+    }
+    qc = pitch_flow.qc_script(lines, data)
+    assert qc["issues"] == []
+    assert qc["total"] == 61
+    assert ". " in lines["b3"]
+    assert "offer code" in lines["b3"].lower()
 
 
 def test_fixed_script_accepts_the_meeting_voice():
@@ -131,7 +151,7 @@ def test_script_qc_rejects_client_name():
 
 def test_script_qc_rejects_wrong_b4_order():
     lines = pitch_flow.derive_script(fixture_data())["lines"]
-    lines["b4"] = "In the pack: what to fix, the big calls, what to A-B test, and when."
+    lines["b4"] = "In this analysis pack you get: fixes, big calls, A-B tests, when."
     issues = pitch_flow.qc_script(lines, fixture_data())["issues"]
     assert any("b4 phrase" in issue for issue in issues)
 
@@ -442,7 +462,7 @@ def test_write_project_builds_the_page_and_script(tmp_path):
     project = tmp_path / "pitch"
     report = pitch_flow.write_project(project, data, slides, lines)
     assert report["qc"]["issues"] == []
-    assert report["total_words"] == 64
+    assert report["total_words"] == 61
     assert (project / "script.json").is_file()
     assert (project / "timeline.json").is_file()
     assert (project / "script_report.json").is_file()

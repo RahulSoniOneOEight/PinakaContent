@@ -62,7 +62,7 @@ window so the fixed close is never shortened.
 | b1b | We looked at your ads beside your rivals'. | Fixed setup |
 | b2 | Your openings are stronger than theirs. | Derived: strongest stage |
 | b3 | You lose people at the end: nowhere to buy, nothing to trust. | Derived: weakest stage + top two focal red flags |
-| b4 | In the pack: the big calls, what to fix, what to A-B test, and when. | Four comma phrases: slide 4, fix, test, when |
+| b4 | In this analysis pack you get: big calls, fixes, A-B tests, when. | Four comma phrases: slide 4, fix, test, when |
 | b5 | We checked every creative on sixty-nine parameters. | Derived: codebook count, in words |
 | b6 | That's Pinaka Studio, an AI plus human crew. Book your free call. | Fixed close |
 
@@ -92,6 +92,8 @@ window so the fixed close is never shortened.
 6. 55–72 words. Per-line limits: b1b ≤ 9, b2 ≤ 8, b3 ≤ 13, b4 ≤ 15, b5 ≤ 8.
    b3 is fitted to its 13-word limit; long flag phrases fall back to short forms.
 7. b4 is exactly four comma phrases, in order: slide 4, fix, test, when.
+   The default wording is “In this analysis pack you get: big calls, fixes,
+   A-B tests, when.”
 8. Every spoken claim is on screen at that moment; never invent a number. b5
    must say “on `<count>` parameters”, and the whole count phrase must match the
    codebook size (e.g. “sixty-nine”, not “sixty-nine million”).

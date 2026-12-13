@@ -98,7 +98,8 @@ def main():
             if key == "b4":   # spoken phrase by phrase, so the slide cues land exactly on each phrase
                 s, sr, starts = phrases(k, text, voice, speed)
             elif key == "b3":  # first sentence, short pause, then the gap line
-                s, sr, split = split_line(k, text, voice, speed, ":")
+                marker = ":" if ":" in text else ". "
+                s, sr, split = split_line(k, text, voice, speed, marker)
             elif key == "b6":  # name, short pause, then the crew and the ask
                 s, sr, split = split_line(k, text, voice, speed, ",")
             else:

@@ -274,7 +274,7 @@ def derive_script(data: dict) -> dict:
         "b1b": b1b,
         "b2": b2,
         "b3": b3,
-        "b4": "In the pack: the big calls, what to fix, what to A-B test, and when.",
+        "b4": "In this analysis pack you get: big calls, fixes, A-B tests, when.",
         "b5": f"We checked every creative on {number_words(parameters)} parameters.",
         "b6": "That's Pinaka Studio, an AI plus human crew. Book your free call.",
     }
@@ -301,8 +301,9 @@ def qc_script(lines: dict, data: dict | None = None) -> dict:
         issues.append("Pinaka Studio must be spoken exactly twice (b1a and b6)")
     if "Pinaka Studio" not in lines.get("b1a", "") or "Pinaka Studio" not in lines.get("b6", ""):
         issues.append("b1a and b6 must each name Pinaka Studio")
-    if ":" not in lines.get("b3", ""):
-        issues.append("b3 needs a colon between the weak stage and the gap")
+    b3_line = lines.get("b3", "")
+    if ":" not in b3_line and ". " not in b3_line:
+        issues.append("b3 needs a colon or a sentence break before the gap")
     if "," not in lines.get("b6", ""):
         issues.append("b6 needs a comma after the brand name")
     if len([p for p in lines.get("b4", "").split(",") if p.strip()]) != 4:
