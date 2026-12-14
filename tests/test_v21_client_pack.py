@@ -53,3 +53,20 @@ def test_no_client_pack_keeps_the_vertical_default():
     pack, client = v21_pack.resolve("coffee-1.0", None)
     assert client is None
     assert pack.options["STR-11"] == v21_pack.load("coffee-1.0").options["STR-11"]
+
+
+def test_preflight_blocks_a_run_without_its_cep_codebook(tmp_path):
+    import v21_pack_author as author
+    (tmp_path / "v21_config.json").write_text(json.dumps(
+        {"pack": "coffee-1.0", "client_pack": str(tmp_path / "missing.json")}), encoding="utf-8")
+    brief = tmp_path / "brief.json"
+    brief.write_text(json.dumps({"product_type": "roasted and ground coffee"}), encoding="utf-8")
+    assert author.preflight({"product_type": "roasted and ground coffee"}, tmp_path) == 1
+
+
+def test_preflight_passes_the_blue_tokai_run():
+    import v21_pack_author as author
+    run = ROOT / "runs" / "blue-tokai-2026-11-29"
+    if not (run / "brief.json").is_file():
+        pytest.skip("pilot run not present")
+    assert author.preflight({"product_type": "roasted and ground coffee"}, run) == 0

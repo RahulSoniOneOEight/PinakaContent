@@ -109,6 +109,57 @@ def build_pack(pack_id, category, fits, final, draft):
     }
 
 
+def preflight(brief, run):
+    """What must be authored before a run starts. Blockers first, then warnings."""
+    import v21_pack
+    blockers, warnings, info = [], [], []
+    pack_id, basis, score = v21_pack.select(brief)
+    if pack_id is None:
+        blockers.append("no vertical pack fits product_type "
+                        f"{brief.get('product_type')!r} ? author a new vertical")
+    else:
+        info.append(f"vertical pack: {pack_id} ({basis}, score {score})")
+
+    cfg_path = run / "v21_config.json"
+    cfg = {}
+    if cfg_path.is_file():
+        cfg = _read(cfg_path)
+    client_path = cfg.get("client_pack")
+    if not client_path:
+        warnings.append("no client_pack declared: CEP will use the category default")
+    else:
+        target = Path(client_path)
+        if not target.is_absolute():
+            target = run / target
+        if not target.is_file():
+            blockers.append(f"client codebook missing: {target}")
+        else:
+            client = v21_pack.load_client(target)
+            spec = (client.data.get("parameters") or {}).get("STR-11")
+            if not spec:
+                blockers.append("client codebook has no STR-11 (CEP) entry")
+            elif spec.get("status") != "not_applicable" and len(spec.get("options") or []) != 8:
+                blockers.append(f"client CEP has {len(spec.get('options') or [])} options, expected 8")
+            problems = v21_pack.client_problems(client)
+            blockers.extend(problems)
+            if not problems:
+                info.append(f"client codebook: {target.name} "
+                            f"({len(client.data.get('parameters') or {})} override(s), "
+                            f"brief {client.data.get('brief_hash')})")
+
+    if not (run / "creatives.json").is_file():
+        warnings.append("creatives.json not found yet ? collection has not run")
+    warnings.append("brand-asset inventory: not modelled yet (Brand assets tab uses generic cue types)")
+
+    for line in info:
+        print("OK   ", line)
+    for line in blockers:
+        print("BLOCK", line)
+    for line in warnings:
+        print("WARN ", line)
+    return 1 if blockers else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--brief", required=True)
@@ -119,12 +170,16 @@ def main(argv=None):
     ap.add_argument("--audit")
     ap.add_argument("--client-id")
     ap.add_argument("--client-out")
+    ap.add_argument("--run", help="run folder, for preflight")
+    ap.add_argument("--preflight", action="store_true")
     ap.add_argument("--params", default="STR-11",
                     help="comma-separated parameters a client codebook may override")
     args = ap.parse_args(argv)
 
     import v21_pack
     brief = _read(args.brief)
+    if args.preflight:
+        return preflight(brief, Path(args.run) if args.run else Path(args.brief).parent)
     pack_id, basis, score = v21_pack.select(brief)
     print(json.dumps({"selected": pack_id, "basis": basis, "score": score,
                       "available": v21_pack.available()}, indent=1))
