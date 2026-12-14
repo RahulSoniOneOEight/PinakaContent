@@ -137,6 +137,7 @@ def apply_to_workbook(wb, pack):
             continue
         cols = {str(ws.cell(header, c).value or "").strip(): c for c in range(1, 9)}
         id_col = cols.get("ID")
+        key_col = cols.get("Key")
         opt_col = cols.get("Option")
         exp_col = cols.get("Explainer")
         score_col = cols.get("Score")
@@ -147,9 +148,15 @@ def apply_to_workbook(wb, pack):
             pid = str(ws.cell(row, id_col).value or "").strip()
             if pid:
                 rows_by_pid.setdefault(pid, []).append(row)
+        name_col = cols.get("Parameter")
         for pid, rows in rows_by_pid.items():
             if pid in pack.not_applicable:
+                display = (pack.data.get("parameters", {}).get(pid, {}) or {}).get("display_name") or "Not applicable in this pack"
                 for i, row in enumerate(rows):
+                    if name_col:
+                        ws.cell(row, name_col).value = display if i == 0 else None
+                    if key_col:
+                        ws.cell(row, key_col).value = f"{pid}|n/a (not in pack)" if i == 0 else None
                     ws.cell(row, opt_col).value = "n/a (not in pack)" if i == 0 else None
                     if exp_col:
                         ws.cell(row, exp_col).value = "excluded from scores for this category" if i == 0 else None
@@ -162,23 +169,87 @@ def apply_to_workbook(wb, pack):
                 continue
             for row, opt in zip(rows, opts):
                 ws.cell(row, opt_col).value = opt["option"]
+                if key_col:
+                    ws.cell(row, key_col).value = f"{pid}|{opt['option']}"
                 if exp_col:
                     ws.cell(row, exp_col).value = opt.get("explainer")
                 if score_col:
                     ws.cell(row, score_col).value = opt.get("score")
             for row in rows[len(opts):]:
+                if key_col:
+                    ws.cell(row, key_col).value = None
                 ws.cell(row, opt_col).value = None
                 if exp_col:
                     ws.cell(row, exp_col).value = None
                 if score_col:
                     ws.cell(row, score_col).value = None
             changed += 1
+    # Formula proxies and notes quote old option labels (SEARCH("Dermat"...)).
+    # Translate them to this pack's labels so the proxy still fires.
+    base_path = KNOW / "options.json"
+    label_map = {}
+    if base_path.is_file():
+        base_opts = _read(base_path)
+        for pid, opts in pack.options.items():
+            old = [o["option"] for o in base_opts if o["id"] == pid]
+            new = [o["option"] for o in opts]
+            if len(old) == len(new):
+                for a, b in zip(old, new):
+                    if a != b:
+                        label_map[a] = b
+    if any("Dermat" in k for k in label_map):
+        label_map.setdefault("Dermat", "Roaster")
+    if label_map:
+        ordered = sorted(label_map.items(), key=lambda kv: len(kv[0]), reverse=True)
+        for sheet in wb.worksheets:
+            for row in sheet.iter_rows():
+                for cell in row:
+                    if isinstance(cell.value, str) and any(old in cell.value for old, _ in ordered):
+                        text = cell.value
+                        for old, new in ordered:
+                            text = text.replace(old, new)
+                        cell.value = text
+                        changed += 1
+
+    # Advice text copied from the template still names the old category words.
+    neutral = {
+        "'dermatologically tested'": "a certification or test result",
+        "on skin within the first 2 s": "in use within the first 2 s",
+        "weekly self-care / daily routine": "daily routine",
+        "a dermat or celebrity messenger": "a category expert or celebrity messenger",
+    }
+    for sheet in wb.worksheets:
+        for row in sheet.iter_rows():
+            for cell in row:
+                if isinstance(cell.value, str) and any(a in cell.value for a in neutral):
+                    text = cell.value
+                    for a, b in neutral.items():
+                        text = text.replace(a, b)
+                    cell.value = text
+                    changed += 1
+
+    # Rename the old parameter name wherever the workbook still prints it
+    # (Matrix, Scores, Evidence references).
+    from v21_rules import PARAMS
+    for pid in pack.not_applicable:
+        old_name = PARAMS.get(pid, {}).get("name")
+        display = (pack.data.get("parameters", {}).get(pid, {}) or {}).get("display_name") or "Not applicable in this pack"
+        if not old_name or old_name == display:
+            continue
+        for sheet in wb.worksheets:
+            for row in sheet.iter_rows():
+                for cell in row:
+                    if isinstance(cell.value, str) and old_name in cell.value:
+                        cell.value = cell.value.replace(old_name, display)
+                        changed += 1
     # The Parameters tab carries the option list as one text cell.
     if "Parameters" in wb.sheetnames:
         ws = wb["Parameters"]
         for row in range(4, ws.max_row + 1):
             pid = str(ws.cell(row, 2).value or "").strip()
             if pid in pack.not_applicable:
+                display = (pack.data.get("parameters", {}).get(pid, {}) or {}).get("display_name") or "Not applicable in this pack"
+                ws.cell(row, 3).value = display
                 ws.cell(row, 8).value = "n/a (not in pack) ? excluded from scores for this category."
                 changed += 1
             elif pid in pack.options:
@@ -214,8 +285,10 @@ def apply_to_lookup_tabs(wb, pack):
         for pid in pack.not_applicable:
             name = PARAMS.get(pid, {}).get("name")
             for row in rows_by_name.get(name or "", []):
-                ws.cell(row, 3).value = None
-                ws.cell(row, 4).value = None
+                # Clear the whole row: a blank option makes COUNTIF count blanks.
+                for col in range(1, ws.max_column + 1):
+                    ws.cell(row, col).value = None
+                ws.row_dimensions[row].hidden = True
             changed += 1
     if "CEP map" in wb.sheetnames:
         ws = wb["CEP map"]

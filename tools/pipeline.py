@@ -585,8 +585,14 @@ def v21(run):
             v21_pack.apply_to_workbook(book, pack)
             v21_pack.apply_to_lookup_tabs(book, pack)
             book.save(target)
+    provenance = None
+    if pack is not None:
+        who = Path(client_path).stem if client_path else "category default"
+        excluded = ", ".join(sorted(pack.not_applicable)) or "none"
+        provenance = (f"core-2.1 ? pack {pack.id} ? client {who} ? "
+                      f"not applicable in this pack: {excluded}")
     import v21_sheet_tabs
-    v21_sheet_tabs.finish(path("out1"), path("out2"), matrix)
+    v21_sheet_tabs.finish(path("out1"), path("out2"), matrix, provenance=provenance)
     cache_deliverables(path("out1"), path("out2"))
     memo = path("memo") if config.get("memo") else None
     if n_creatives > 12 or arbitrary:

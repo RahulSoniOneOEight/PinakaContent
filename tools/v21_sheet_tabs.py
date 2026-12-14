@@ -10,6 +10,7 @@ Three jobs, all deterministic and run after the matrix has been filled:
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -46,10 +47,12 @@ def link_creatives(wb, matrix):
         for row in ws.iter_rows():
             for cell in row:
                 value = cell.value
-                if not isinstance(value, str) or len(value) > 40:
+                if not isinstance(value, str) or value.startswith("="):
                     continue
-                text = value.strip()
-                cid = text.split(" ")[0].rstrip(",;:")
+                found = re.search(r"\bC\d+-\d+\b", value)
+                if not found:
+                    continue
+                cid = found.group(0)
                 if cid in urls and not cell.hyperlink:
                     cell.hyperlink = urls[cid]
                     cell.font = Font(name="Aptos", size=cell.font.size or 9,
@@ -238,7 +241,7 @@ def _takeaways(matrix):
     shared = focal_only = untapped = considered = 0
     top = ("", 0)
     for pid, p in PARAMS.items():
-        if p["type"] != "Choice":
+        if p["type"] != "Choice" or pid in engine.na_params:
             continue
         for o in engine.options.get(pid, []):
             considered += 1
@@ -378,7 +381,31 @@ def write_takeaways(wb, matrix):
     return written
 
 
-def finish(out1, out2, matrix):
+def fix_readme(wb, matrix, provenance=None):
+    """Refresh the counts the template hard-codes and record the codebook used."""
+    engine = Engine(matrix)
+    actions = engine.actions(engine.generate())
+    insights = engine.generate()
+    changed = 0
+    for ws in [wb["Read me"]] if "Read me" in wb.sheetnames else []:
+        for row in ws.iter_rows():
+            for cell in row:
+                if not isinstance(cell.value, str):
+                    continue
+                text = cell.value
+                text = text.replace("16 prioritised actions", f"{len(actions)} prioritised actions")
+                text = text.replace("All 45 insights", f"All {len(insights)} insights")
+                if text != cell.value:
+                    cell.value = text
+                    changed += 1
+        if provenance:
+            ws["A7"] = "Codebook"
+            ws["B7"] = provenance
+            changed += 1
+    return changed
+
+
+def finish(out1, out2, matrix, provenance=None):
     """Run all three passes over the packaged pair and save."""
     wb1, wb2 = load_workbook(out1), load_workbook(out2)
     concept = fix_concept_diversity(wb2, matrix)
@@ -386,10 +413,12 @@ def finish(out1, out2, matrix):
     hidden = hide_unused_creatives(wb2, matrix)
     links = link_creatives(wb1, matrix) + link_creatives(wb2, matrix)
     takes = write_takeaways(wb2, matrix)
+    readme = fix_readme(wb1, matrix, provenance) + fix_readme(wb2, matrix, provenance)
     wb1.save(out1)
     wb2.save(out2)
     return {"creative_links": links, "concept_diversity": concept,
-            "template_notes": notes, "hidden_columns": hidden, "takeaways": takes}
+            "template_notes": notes, "hidden_columns": hidden, "takeaways": takes,
+            "readme": readme}
 
 
 if __name__ == "__main__":

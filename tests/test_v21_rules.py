@@ -58,3 +58,15 @@ def test_not_applicable_cells_are_not_scored_as_misses():
     assert "C0-2" in engine.coded("GET-07")
     # And the old convention keeps working.
     assert engine.score("GET-07", "C0-2") is not None
+
+
+def test_rules_skip_white_space_labels_missing_from_the_pack():
+    # Coffee pack has no "Post-sun / tan repair"; the rule must not print it.
+    m = matrix()
+    engine = Engine(m)
+    base = engine.generate()
+    assert any("Post-sun" in i["insight"] for i in base)
+    options = {pid: list(v) for pid, v in OPTIONS.items()}
+    options["STR-11"] = [o for o in options.get("STR-11", []) if o["option"] != "Post-sun / tan repair"]
+    engine2 = Engine(m, options=options)
+    assert not any("Post-sun" in i["insight"] for i in engine2.generate())

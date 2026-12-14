@@ -82,3 +82,14 @@ def test_unused_ad_columns_are_hidden():
     assert hidden == 1
     assert ws.column_dimensions["D"].hidden
     assert not ws.column_dimensions["C"].hidden
+
+
+def test_long_insight_cell_with_a_creative_code_is_linked():
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "All insights"
+    ws["B23"] = "C0-12: a Conversion ad with a long explanatory sentence beyond forty characters"
+    tabs.link_creatives(wb, MATRIX)
+    assert ws["B23"].hyperlink is not None
+    assert ws["B23"].hyperlink.target == "https://example.com/a"

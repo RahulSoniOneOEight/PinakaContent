@@ -198,6 +198,8 @@ class Engine:
                 "little creative diversity on 1 of 5 concept dimensions.",
                 self.focal, "monoculture", "DIV-MONO"))
         for pid, option in FOCAL_ONLY:
+            if option not in {o["option"] for o in self.options.get(pid, [])}:
+                continue
             hits = self.ads_for(pid, option, self.focal)
             if hits and not self.ads_for(pid, option, self.rivals):
                 out.append(self.insight(PARAMS[pid]["gate"],
@@ -205,6 +207,8 @@ class Engine:
                     hits, "focal_only", "FOCAL-ONLY"))
         # White space, in target order
         for pid, option in WHITE_SPACE:
+            if option not in {o["option"] for o in self.options.get(pid, [])}:
+                continue
             if self.count(pid, option, self.ids) == 0:
                 out.append(self.insight(PARAMS[pid]["gate"],
                     f"Nobody in the set uses {PARAMS[pid]['name']} '{option}' ({len(self.coded(pid))} ads coded) — white space.",
