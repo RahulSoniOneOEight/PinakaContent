@@ -1,0 +1,55 @@
+"""Client codebooks: CEP vocabulary authored per brand before the run."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import v21_pack  # noqa: E402
+
+CLIENT = ROOT / "knowledge" / "v21" / "clients" / "blue-tokai-cep-1.0.json"
+
+
+def test_client_codebook_overrides_cep_only():
+    pack, client = v21_pack.resolve("coffee-1.0", CLIENT)
+    labels = [o["option"] for o in pack.options["STR-11"]]
+    assert labels[0] == "Morning first cup"
+    assert len(labels) == 8
+    # Parameters the client did not touch keep the vertical pack's wording.
+    assert pack.options["TRU-01"] == v21_pack.load("coffee-1.0").options["TRU-01"]
+    assert client is not None
+
+
+def test_client_codebook_is_traceable_to_the_brief():
+    client = v21_pack.load_client(CLIENT)
+    assert client.data["brief_hash"]
+    assert v21_pack.client_problems(client) == []
+
+
+def test_client_cap_and_justification(tmp_path):
+    data = {"pack_id": "x", "brief_hash": "abc", "parameters": {
+        f"STR-{i:02d}": {"status": "options", "options": [{"option": "a"}]} for i in range(1, 7)}}
+    path = tmp_path / "too-big.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    problems = v21_pack.client_problems(v21_pack.Pack(data))
+    assert any("cap" in p for p in problems)
+
+    data = {"pack_id": "x", "brief_hash": "abc", "parameters": {
+        "STR-11": {"status": "options", "options": [{"option": "a"}]}}}
+    problems = v21_pack.client_problems(v21_pack.Pack(data))
+    assert any("justification" in p for p in problems)
+
+
+def test_run_without_its_client_codebook_fails_closed(tmp_path):
+    config = {"client_pack": "knowledge/v21/clients/missing.json"}
+    with pytest.raises(FileNotFoundError) as exc:
+        v21_pack.require_client(config, tmp_path)
+    assert "Author it from the brief" in str(exc.value)
+
+
+def test_no_client_pack_keeps_the_vertical_default():
+    pack, client = v21_pack.resolve("coffee-1.0", None)
+    assert client is None
+    assert pack.options["STR-11"] == v21_pack.load("coffee-1.0").options["STR-11"]

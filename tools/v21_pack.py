@@ -16,6 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KNOW = ROOT / "knowledge" / "v21"
 VERTICALS = KNOW / "verticals"
+CLIENTS = KNOW / "clients"
+CLIENT_CAP = 5
 
 DEFAULT_PACK = "beauty-1.0"
 
@@ -227,3 +229,55 @@ def apply_to_lookup_tabs(wb, pack):
             ws.cell(row, 2).value = None
         changed += 1
     return changed
+
+
+# ------------------------------------------------------------- client codebook
+
+def load_client(path):
+    """A client codebook: the brand's own CEP moments and other narrow overrides."""
+    return Pack(_read(path), Path(path))
+
+
+def client_problems(client):
+    """Structural rules a client codebook must satisfy before it can be pinned."""
+    problems = []
+    params = client.data.get("parameters") or {}
+    if len(params) > CLIENT_CAP:
+        problems.append(f"{len(params)} overrides, cap is {CLIENT_CAP}")
+    for pid, spec in params.items():
+        if not spec.get("justification") and spec.get("status") != "not_applicable":
+            problems.append(f"{pid}: no justification")
+        if spec.get("status") != "not_applicable" and not spec.get("options"):
+            problems.append(f"{pid}: no options")
+    if not client.data.get("brief_hash") and not client.data.get("derived_from"):
+        problems.append("not traceable to a brief")
+    return problems
+
+
+def resolve(vertical_id=DEFAULT_PACK, client_path=None, verticals=VERTICALS):
+    """Core options + vertical pack + client codebook, client winning last."""
+    vertical = load(vertical_id, verticals)
+    if not client_path:
+        return vertical, None
+    client = load_client(client_path)
+    merged = {**vertical.data.get("parameters", {}), **(client.data.get("parameters") or {})}
+    data = {"pack_id": f"{vertical.id}+{client.id}", "version": vertical.version,
+            "category": vertical.data.get("category", ""),
+            "fits": vertical.data.get("fits", {}), "parameters": merged}
+    return Pack(data), client
+
+
+def require_client(config, run_dir, parameter="STR-11"):
+    """A run that declares a client codebook must actually have one."""
+    path = config.get("client_pack")
+    if not path:
+        return None
+    target = Path(path)
+    target = target if target.is_absolute() else (Path(run_dir) / target)
+    if not target.is_file():
+        raise FileNotFoundError(
+            f"client codebook missing: {target}. Author it from the brief before the run: "
+            f"python tools/v21_pack_author.py --brief <brief.json> --client-id <brand> "
+            f"--params {parameter} --client-out {target}"
+        )
+    return target

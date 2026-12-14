@@ -138,6 +138,30 @@ labels, allowed parameters) and applies the fail-closed rule:
 Every outcome is written to `pack_qc.json` in the run folder, so the absence of
 human review is replaced by a decision trail.
 
+### Client codebook: CEP is per brand, not per category
+
+Category Entry Points are a client framework — two coffee brands do not own the
+same buying moments. A run therefore pins a **client codebook** in
+`v21_config.json`:
+
+```json
+{ "pack": "coffee-1.0",
+  "client_pack": "knowledge/v21/clients/blue-tokai-cep-1.0.json" }
+```
+
+- The client codebook is authored **from the brief, before the run**, by the
+  same two-model job: `python tools/v21_pack_author.py --brief <brief.json>
+  --client-id <brand> --params STR-11 --client-out knowledge/v21/clients/<brand>.json`.
+- It may override at most five parameters (`CLIENT_CAP`), each with a written
+  justification, and it records the brief hash so the vocabulary is traceable
+  to the brief it came from.
+- Resolution order is core → vertical pack → client codebook, the client
+  winning last. Everything the client does not name keeps the vertical wording,
+  so comparability survives.
+- If a run declares a client codebook and the file is missing, the v2.1 stage
+  stops with the authoring command in the error. It never falls back to the
+  category default silently — that was the Blue Tokai failure.
+
 ## Strategy-tab takeaways and creative links
 
 `tools/v21_sheet_tabs.py` finishes Sheet 2 after the matrix is filled:

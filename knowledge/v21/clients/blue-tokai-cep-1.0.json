@@ -1,0 +1,54 @@
+{
+ "pack_id": "blue-tokai-cep-1.0",
+ "version": "1.0",
+ "derived_from": "runs\\blue-tokai-2026-11-29\\brief.json",
+ "brief_hash": "4fb8e2ef85856cd4",
+ "parameters": {
+  "STR-11": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Morning first cup",
+     "explainer": "the cup that starts the day",
+     "score": "?"
+    },
+    {
+     "option": "Work-from-home afternoon cup",
+     "explainer": "the 4 pm reset at home",
+     "score": "?"
+    },
+    {
+     "option": "Weekend slow brew",
+     "explainer": "unhurried press or filter",
+     "score": "?"
+    },
+    {
+     "option": "Trying a new roast or origin",
+     "explainer": "curiosity about provenance",
+     "score": "?"
+    },
+    {
+     "option": "Upgrading from instant",
+     "explainer": "moving up to real coffee",
+     "score": "?"
+    },
+    {
+     "option": "Hosting guests",
+     "explainer": "brewing for a gathering",
+     "score": "?"
+    },
+    {
+     "option": "Gifting / festive occasion",
+     "explainer": "a bag to give",
+     "score": "?"
+    },
+    {
+     "option": "Not clear",
+     "explainer": "buying context unclear",
+     "score": "?"
+    }
+   ],
+   "justification": "Blue Tokai's brand story is design-led home brewing and roast choice; these moments follow the brief rather than the category default"
+  }
+ }
+}

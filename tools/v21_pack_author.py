@@ -117,6 +117,10 @@ def main(argv=None):
     ap.add_argument("--pack-id", default="coffee-1.0")
     ap.add_argument("--out")
     ap.add_argument("--audit")
+    ap.add_argument("--client-id")
+    ap.add_argument("--client-out")
+    ap.add_argument("--params", default="STR-11",
+                    help="comma-separated parameters a client codebook may override")
     args = ap.parse_args(argv)
 
     import v21_pack
@@ -133,6 +137,27 @@ def main(argv=None):
     final, audit = fail_closed(accepted, verdicts)
     pack = build_pack(args.pack_id, draft.get("category", ""), draft.get("fits", {}), final, draft)
 
+    if args.client_out:
+        import hashlib
+        wanted = [p.strip() for p in args.params.split(",") if p.strip()]
+        spec = {}
+        for pid in wanted:
+            entry = final.get(pid)
+            if not entry:
+                continue
+            note = (verdicts.get(pid) or {}).get("note") or ""
+            spec[pid] = {**entry, "justification": note or "client brief requires its own options"}
+        client = {"pack_id": f"{args.client_id or 'client'}-cep-1.0", "version": "1.0",
+                  "derived_from": str(args.brief),
+                  "brief_hash": hashlib.sha256(Path(args.brief).read_bytes()).hexdigest()[:16],
+                  "parameters": spec}
+        import v21_pack
+        problems = v21_pack.client_problems(v21_pack.Pack(client))
+        if problems:
+            raise SystemExit("client codebook rejected: " + "; ".join(problems))
+        Path(args.client_out).write_text(json.dumps(client, indent=1, ensure_ascii=False),
+                                         encoding="utf-8")
+        print(f"wrote {args.client_out}")
     if args.out:
         Path(args.out).write_text(json.dumps(pack, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"wrote {args.out}")

@@ -534,9 +534,10 @@ def v21(run):
         raise RuntimeError("v21_matrix.json semantically invalid: " + "; ".join(semantic[:6]))
     import v21_pack
     pack_id = config.get("pack")
+    client_path = v21_pack.require_client(config, run)
     pack = None
     if pack_id:
-        pack = v21_pack.load(pack_id)
+        pack, _client = v21_pack.resolve(pack_id, client_path)
         from v21_rules import OPTIONS as CORE_OPTIONS
         matrix["_pack_options"] = pack.engine_options(CORE_OPTIONS)
         matrix["_pack_na"] = pack.not_applicable
