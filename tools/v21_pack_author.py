@@ -10,10 +10,18 @@ Intended authoring flow (model calls happen outside this script):
 Fail-closed: low-confidence or poor-fit parameters become ``not_applicable``;
 medium-confidence accepted options are marked provisional.
 
+Research-driven auto-authoring (`--auto`): reads runs/<run>/proposal.json
+(produced by `pipeline.py <run> research`), applies mechanical validation +
+evidence-derived confidence, and writes the pack + client codebook only after
+the human approval checkbox (`--human-approved` or approval.json). It calls no
+independent model; research-only options are off by default and ship provisional
+when approved.
+
 Usage:
   python tools/v21_pack_author.py --brief runs/<run>/brief.json
   python tools/v21_pack_author.py --brief ... --draft draft.json --qc qc.json \
       --out knowledge/v21/verticals/coffee-1.0.json --audit runs/<run>/pack_qc.json
+  python tools/v21_pack_author.py --auto --run runs/<run> [--human-approved]
 """
 from __future__ import annotations
 
@@ -25,9 +33,13 @@ ROOT = Path(__file__).resolve().parent.parent
 KNOW = ROOT / "knowledge" / "v21"
 VERTICALS = KNOW / "verticals"
 
-# Parameters a pack may touch, with the option count the core codebook uses.
-BOUND = {"STR-11": 8, "STR-14": 10, "TRU-01": 12, "TRU-04": 9,
-         "STR-04": 9, "FIT-07": 7}
+# Parameters a pack may touch. `CORE_COUNTS` is the core codebook's count;
+# `BOUND` is the accepted range. A count inside the range but different from
+# core needs a written `count_rationale`; outside the range is rejected.
+CORE_COUNTS = {"STR-11": 8, "STR-14": 10, "TRU-01": 12, "TRU-04": 9,
+               "STR-04": 9, "FIT-07": 7}
+BOUND = {"STR-11": (6, 10), "STR-14": (6, 12), "TRU-01": (8, 14),
+         "TRU-04": (6, 11), "STR-04": (6, 11), "FIT-07": (5, 9)}
 
 LOW_CONFIDENCE = {"low", "medium"}
 
@@ -48,8 +60,14 @@ def validate(draft, qc_verdicts):
         if spec.get("status") == "not_applicable":
             accepted[pid] = {"status": "not_applicable", "reason": spec.get("reason", "")}
             continue
-        if len(opts) != BOUND[pid]:
-            issues.append(f"{pid}: {len(opts)} options, core uses {BOUND[pid]}")
+        lo, hi = BOUND[pid]
+        if not (lo <= len(opts) <= hi):
+            issues.append(f"{pid}: {len(opts)} options, outside range {lo}-{hi}")
+            continue
+        if len(opts) != CORE_COUNTS[pid] and not (spec.get("count_rationale") or "").strip():
+            issues.append(
+                f"{pid}: {len(opts)} options differs from core {CORE_COUNTS[pid]}; "
+                "a count_rationale is required")
             continue
         labels = [o.get("option", "").strip() for o in opts]
         if any(not x for x in labels) or len(set(labels)) != len(labels):
@@ -59,6 +77,10 @@ def validate(draft, qc_verdicts):
             issues.append(f"{pid}: option label longer than 8 words")
             continue
         accepted[pid] = {"status": "options", "options": opts}
+        if spec.get("count_rationale"):
+            accepted[pid]["count_rationale"] = spec["count_rationale"]
+        if spec.get("provisional"):
+            accepted[pid]["provisional"] = True
     return accepted, issues
 
 
@@ -114,10 +136,18 @@ def preflight(brief, run):
     blockers, warnings, info = [], [], []
     pack_id, basis, score = v21_pack.select(brief)
     if pack_id is None:
-        blockers.append("no vertical pack fits product_type "
-                        f"{brief.get('product_type')!r} ? author a new vertical")
+        blockers.append(
+            "no vertical pack fits product_type "
+            f"{brief.get('product_type')!r}; run `pipeline.py {run} research` then "
+            f"`v21_pack_author.py --auto --run {run} --human-approved` to author one")
     else:
         info.append(f"vertical pack: {pack_id} ({basis}, score {score})")
+    audit_path = run / "auto_author_audit.json"
+    if audit_path.is_file():
+        try:
+            info.append(f"auto-author audit: {_read(audit_path).get('status')}")
+        except (OSError, json.JSONDecodeError):
+            pass
 
     cfg_path = run / "v21_config.json"
     cfg = {}
@@ -173,23 +203,137 @@ def preflight(brief, run):
     return 1 if blockers else 0
 
 
+def _slug(text):
+    import re
+    return re.sub(r"[^a-z0-9]+", "-", str(text or "").lower()).strip("-") or "category"
+
+
+def approval_status(run):
+    path = Path(run) / "approval.json"
+    if not path.is_file():
+        return {}
+    try:
+        return _read(path)
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def auto_author(run, proposal_path=None, human_approved=False, pack_out=None,
+                client_out=None, client_id=None, pack_id=None, audit_path=None,
+                approval=None):
+    """Research-driven auto-authoring: mechanical validation + human checkbox.
+
+    Research is the prior; observed ads decide what is real. With
+    `human_approved` (the checkbox) research-only options enter as provisional;
+    without it they are excluded. The pack and client codebook are written only
+    when approved and the mechanical checks pass. No independent model is called.
+    """
+    import hashlib
+    import v21_discovery
+    import v21_pack
+    run = Path(run)
+    if approval is None:
+        approval = approval_status(run)
+    approved = bool(human_approved or approval.get("approved") is True)
+    proposal_path = Path(proposal_path) if proposal_path else run / "proposal.json"
+    if not proposal_path.is_file():
+        raise FileNotFoundError(
+            f"proposal missing: {proposal_path}; run `pipeline.py {run} research` first")
+    proposal = _read(proposal_path)
+    draft, verdicts = v21_discovery.map_to_draft(proposal, include_research_only=approved)
+    accepted, issues = validate(draft, verdicts)
+    final, audit_rows = fail_closed(accepted, verdicts)
+    product = proposal.get("product_type") or draft.get("category") or "category"
+    pid = pack_id or proposal.get("vertical", {}).get("pack_id") or f"{_slug(product)}-1.0"
+    brief_path = run / "brief.json"
+    brief = _read(brief_path) if brief_path.is_file() else {}
+    brand = brief.get("brand") or (proposal.get("vertical") or {}).get("brand") or product
+    cid = client_id or _slug(brand)
+    research_only_included = approved and any(
+        "human-approved research-only" in (verdicts.get(k) or {}).get("note", "")
+        for k in verdicts)
+    created = []
+    status = "blocked" if issues else ("written" if approved else "awaiting_approval")
+    if approved and not issues:
+        pack = build_pack(pid, draft.get("category", ""), draft.get("fits", {}), final, draft)
+        pack["authored_by"] = draft.get("model", "discovery")
+        pack["qc_by"] = "human-approved (no independent model)"
+        pack_path = Path(pack_out) if pack_out else VERTICALS / f"{pid}.json"
+        pack_path.write_text(json.dumps(pack, indent=1, ensure_ascii=False) + "\n",
+                             encoding="utf-8")
+        created.append(str(pack_path))
+        cep = final.get("STR-11")
+        if cep and cep.get("status") == "options":
+            spec = {**cep, "justification": (verdicts.get("STR-11") or {}).get("note")
+                    or "client brief requires its own options"}
+            client = {"pack_id": f"{cid}-cep-1.0", "version": "1.0",
+                      "derived_from": str(brief_path) if brief_path.is_file() else str(run),
+                      "parameters": {"STR-11": spec}}
+            if brief_path.is_file():
+                client["brief_hash"] = hashlib.sha256(brief_path.read_bytes()).hexdigest()[:16]
+            problems = v21_pack.client_problems(v21_pack.Pack(client))
+            if problems:
+                raise ValueError("client codebook rejected: " + "; ".join(problems))
+            cpath = Path(client_out) if client_out else KNOW / "clients" / f"{cid}-cep-1.0.json"
+            cpath.write_text(json.dumps(client, indent=1, ensure_ascii=False) + "\n",
+                             encoding="utf-8")
+            created.append(str(cpath))
+    audit = {"pack": pid, "status": status, "human_approved": approved,
+             "independent_model": None, "research_only_included": research_only_included,
+             "issues": issues, "parameters": audit_rows}
+    audit_file = Path(audit_path) if audit_path else run / "auto_author_audit.json"
+    audit_file.parent.mkdir(parents=True, exist_ok=True)
+    audit_file.write_text(json.dumps(audit, indent=1, ensure_ascii=False) + "\n",
+                          encoding="utf-8")
+    return {"pack_id": pid, "client_id": cid, "status": status, "issues": issues,
+            "created": created, "audit_rows": audit_rows, "audit_file": str(audit_file),
+            "human_approved": approved, "research_only_included": research_only_included}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--brief", required=True)
+    ap.add_argument("--brief")
     ap.add_argument("--draft")
     ap.add_argument("--qc")
-    ap.add_argument("--pack-id", default="coffee-1.0")
+    ap.add_argument("--pack-id", default=None)
     ap.add_argument("--out")
     ap.add_argument("--audit")
     ap.add_argument("--client-id")
     ap.add_argument("--client-out")
-    ap.add_argument("--run", help="run folder, for preflight")
+    ap.add_argument("--run", help="run folder, for preflight / auto-author")
     ap.add_argument("--preflight", action="store_true")
+    ap.add_argument("--auto", action="store_true",
+                    help="research-driven auto-authoring from proposal.json")
+    ap.add_argument("--proposal", help="path to proposal.json (default: <run>/proposal.json)")
+    ap.add_argument("--human-approved", action="store_true",
+                    help="human approval checkbox; includes research-only options as provisional")
+    ap.add_argument("--approval", help="path to approval.json ({approved: true})")
     ap.add_argument("--params", default="STR-11",
                     help="comma-separated parameters a client codebook may override")
     args = ap.parse_args(argv)
 
     import v21_pack
+    if args.auto:
+        proposal_path = Path(args.proposal) if args.proposal else None
+        run = Path(args.run) if args.run else (
+            proposal_path.parent if proposal_path else
+            (Path(args.brief).parent if args.brief else Path.cwd()))
+        approval = _read(args.approval) if args.approval else None
+        try:
+            res = auto_author(run, proposal_path=proposal_path,
+                              human_approved=args.human_approved,
+                              pack_out=args.out, client_out=args.client_out,
+                              client_id=args.client_id, pack_id=args.pack_id,
+                              audit_path=args.audit, approval=approval)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"BLOCKED {exc}")
+            return 1
+        print(json.dumps(res, ensure_ascii=False, indent=1))
+        if res["status"] == "written":
+            return 0
+        return 2 if res["status"] == "awaiting_approval" else 1
+    if not args.brief:
+        ap.error("--brief is required unless --auto is used")
     brief = _read(args.brief)
     if args.preflight:
         return preflight(brief, Path(args.run) if args.run else Path(args.brief).parent)
@@ -199,11 +343,12 @@ def main(argv=None):
     if not args.draft:
         return 0
 
+    pack_id = args.pack_id or "coffee-1.0"
     draft = _read(args.draft)
     verdicts = _read(args.qc) if args.qc else {}
     accepted, issues = validate(draft, verdicts)
     final, audit = fail_closed(accepted, verdicts)
-    pack = build_pack(args.pack_id, draft.get("category", ""), draft.get("fits", {}), final, draft)
+    pack = build_pack(pack_id, draft.get("category", ""), draft.get("fits", {}), final, draft)
 
     if args.client_out:
         import hashlib
@@ -231,7 +376,7 @@ def main(argv=None):
         print(f"wrote {args.out}")
     if args.audit:
         Path(args.audit).write_text(json.dumps(
-            {"pack": args.pack_id, "issues": issues, "parameters": audit}, indent=1, ensure_ascii=False),
+            {"pack": pack_id, "issues": issues, "parameters": audit}, indent=1, ensure_ascii=False),
             encoding="utf-8")
         print(f"wrote {args.audit}")
     for row in audit:

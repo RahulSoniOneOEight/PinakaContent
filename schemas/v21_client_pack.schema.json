@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "v21 client codebook",
+  "description": "Narrow, brand-specific overrides (STR-11 CEP required), traceable to a brief.",
+  "type": "object",
+  "required": ["pack_id", "parameters"],
+  "properties": {
+    "pack_id": { "type": "string" },
+    "version": { "type": "string" },
+    "derived_from": { "type": "string" },
+    "brief_hash": { "type": "string" },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "status": { "enum": ["options", "not_applicable"] },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["option"],
+              "properties": {
+                "option": { "type": "string" },
+                "explainer": { "type": "string" },
+                "score": { "type": "string" }
+              }
+            }
+          },
+          "justification": { "type": "string" },
+          "count_rationale": { "type": "string" },
+          "relabel": { "type": "object" }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

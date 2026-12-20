@@ -384,8 +384,12 @@ def client_problems(client):
         if labels and (any(not isinstance(label, str) or not label.strip() for label in labels)
                        or len(set(labels)) != len(labels)):
             problems.append(f"{pid}: empty or duplicate option label")
-        if pid == "STR-11" and spec.get("status") != "not_applicable" and len(labels) != 8:
-            problems.append(f"STR-11: expected 8 CEP options, got {len(labels)}")
+        if pid == "STR-11" and spec.get("status") != "not_applicable":
+            if not (6 <= len(labels) <= 10):
+                problems.append(f"STR-11: expected 6-10 CEP options, got {len(labels)}")
+            elif len(labels) != 8 and not (spec.get("count_rationale") or "").strip():
+                problems.append(
+                    f"STR-11: {len(labels)} options differs from 8; a count_rationale is required")
     if "STR-11" not in params:
         problems.append("client codebook has no STR-11 (CEP) entry")
     for stage, rule in (client.data.get("job_fit") or {}).items():

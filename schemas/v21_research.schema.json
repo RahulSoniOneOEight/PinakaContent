@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "v21 category research (Pass 1)",
+  "description": "Search + short LLM research candidates for the category-bound parameters, with sources. Research is a prior; observed ads decide what is real.",
+  "type": "object",
+  "required": ["version", "run", "product_type", "parameters"],
+  "properties": {
+    "version": { "type": "integer" },
+    "run": { "type": "string" },
+    "product_type": { "type": "string" },
+    "research_model": { "type": "string" },
+    "queries": { "type": "array", "items": { "type": "string" } },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string" },
+          "title": { "type": "string" },
+          "snippet": { "type": "string" },
+          "used_for": { "type": "string" }
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "candidate_options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["option"],
+              "properties": {
+                "option": { "type": "string" },
+                "explainer": { "type": "string" },
+                "source": { "type": "string" }
+              }
+            }
+          },
+          "not_applicable": { "type": "boolean" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "client": { "type": "object" },
+    "job_fit": { "type": "object" },
+    "assets": { "type": "array" }
+  },
+  "additionalProperties": true
+}

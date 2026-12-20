@@ -7,6 +7,7 @@
   python tools/pipeline.py runs/<run> derive       # stats + decisions, after analyses resolve
   python tools/pipeline.py runs/<run> render       # authored content, structured gates and reports
   python tools/pipeline.py runs/<run> verify       # all gates, writes review_auto.json
+  python tools/pipeline.py runs/<run> research     # ingest research, reconcile vocabulary proposal.json
   python tools/pipeline.py runs/<run> v21          # package + rule-generate Sheet 1 / Sheet 2 + QC
   python tools/pipeline.py runs/<run> deck         # build, render and QC the 16-slide deck
   python tools/pipeline.py runs/<run> pitch        # 30-second pitch video from the rendered deck
@@ -499,6 +500,29 @@ def pitch_run(run, config):
     return 0
 
 
+def research_run(run):
+    """Pass 1 category research intake + Pass 2 reconcile into proposal.json."""
+    import v21_discovery
+    import v21_research
+    run = Path(run)
+    if not (run / "brief.json").is_file():
+        raise RuntimeError("brief.json missing; run brief-intake first")
+    data, path, created = v21_research.ingest(run)
+    matrix_path = run / "v21_matrix.json"
+    proposal_path = run / "proposal.json"
+    reconciled = False
+    if matrix_path.is_file():
+        proposal = v21_discovery.propose(run, research=data)
+        proposal_path.write_text(json.dumps(proposal, ensure_ascii=False, indent=1) + "\n",
+                                 encoding="utf-8")
+        reconciled = True
+    print(f"research: {'scaffolded' if created else 'loaded'} {path.name}; "
+          f"{v21_research.count_candidates(data)} candidate option(s); "
+          + (f"wrote {proposal_path.name}" if reconciled
+             else "proposal pending (v21_matrix.json not present)"))
+    return 0
+
+
 def v21(run):
     """Package the v2.1 Sheet 1/Sheet 2 workbooks and run their QC."""
     import v21_flow
@@ -670,7 +694,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("stage", choices=("track", "collection", "analysis", "canary", "derive",
-                                          "render", "status", "verify", "v21", "deck", "pitch"))
+                                          "render", "status", "verify", "research", "v21", "deck", "pitch"))
     args = parser.parse_args()
     try:
         if args.stage == "status":
@@ -688,6 +712,8 @@ def main():
             derive(args.run)
         elif args.stage == "verify":
             return verify(args.run)
+        elif args.stage == "research":
+            return research_run(args.run)
         elif args.stage == "v21":
             return v21(args.run)
         elif args.stage == "deck":

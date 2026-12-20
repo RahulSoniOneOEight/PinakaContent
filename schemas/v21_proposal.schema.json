@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "v21 vocabulary discovery proposal",
+  "description": "Category/business vocabulary proposed from fetched data; unapproved proposals fall back to n/a.",
+  "type": "object",
+  "required": ["version", "run", "product_type", "sample", "vertical", "client", "assets"],
+  "properties": {
+    "version": { "type": "integer" },
+    "run": { "type": "string" },
+    "product_type": { "type": "string" },
+    "sample": {
+      "type": "object",
+      "properties": {
+        "focal": { "type": "integer" },
+        "rivals": { "type": "integer" },
+        "confidence": { "type": "string" }
+      }
+    },
+    "vertical": {
+      "type": "object",
+      "properties": {
+        "pack_id": { "type": ["string", "null"] },
+        "category": { "type": "string" },
+        "fits": { "type": "object" },
+        "parameters": { "type": "object" },
+        "job_fit": { "type": "object" }
+      }
+    },
+    "client": { "type": "object" },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "observed_creatives", "checked_creatives", "source_creative"],
+        "properties": {
+          "name": { "type": "string" },
+          "how": { "type": "string" },
+          "observed_creatives": { "type": "array", "items": { "type": "string" } },
+          "checked_creatives": { "type": "array", "items": { "type": "string" } },
+          "source_creative": { "type": "string" },
+          "evidence": { "type": "string" },
+          "confidence": { "type": "string" }
+        }
+      }
+    },
+    "unapproved_fallback": { "type": "boolean" },
+    "proposed_new_core_options": { "type": "array" }
+  },
+  "additionalProperties": true
+}

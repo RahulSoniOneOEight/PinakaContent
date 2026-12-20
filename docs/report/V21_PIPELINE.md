@@ -191,6 +191,43 @@ three focal and three rival ads before that wording is available. Size and
 fit are “Not assessed” without independently sourced estimates. The deck
 uses test/validate language for these directional choices.
 
+### Vocabulary discovery and research-driven auto-authoring (new categories)
+
+For a **new category/business**, the category vocabulary can be induced from
+research + observed creatives instead of hand-authored. See
+`docs/report/V21_VOCABULARY_DISCOVERY.md` for the full design.
+
+Two-pass flow:
+
+1. **Pass 1 — research:** the agent runs search + short LLM research and saves
+   `runs/<run>/category_research.json` (schema `v21_research`). Run
+   `python tools/pipeline.py <run> research`: it validates the supplied file or
+   builds a deterministic scaffold from `brief.json` (entry points/jobs only;
+   no invented options).
+2. **Pass 2 — reconcile:** if `v21_matrix.json` exists, `research` also calls
+   `v21_discovery.propose(run, research=...)`, merging research candidates with
+   observed labels/measures into `proposal.json` (research+observed,
+   research-only, observed-only -> `proposed_new_core_options`).
+
+Auto-authoring (replaces manual draft + independent-model QC):
+
+```bash
+python tools/v21_pack_author.py --auto --run runs/<run>               # awaiting_approval (nothing written)
+python tools/v21_pack_author.py --auto --run runs/<run> --human-approved \
+    --pack-id <category>-1.0 --out knowledge/v21/verticals/<category>-1.0.json \
+    --client-id <brand> --client-out knowledge/v21/clients/<brand>-cep-1.0.json
+```
+
+- Mechanical validation + fail-closed run first; the human approval checkbox
+  (`--human-approved` or `runs/<run>/approval.json` with `{"approved": true}`)
+  is what writes the pack and client codebook. Without it the status is
+  `awaiting_approval` and only `auto_author_audit.json` is written.
+- **Research-only options are off by default.** They enter only with the human
+  approval and ship `provisional`; evidence-derived confidence replaces the
+  independent model (observed = medium/high, research-only = low).
+- `--pack-id` / `--out` and `--client-id` / `--client-out` default to
+  slug-derived names in `knowledge/v21/` when omitted.
+
 ## Strategy-tab takeaways and creative links
 
 `tools/v21_sheet_tabs.py` finishes Sheet 2 after the matrix is filled:

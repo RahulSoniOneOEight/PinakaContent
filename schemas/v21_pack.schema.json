@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "v21 vertical pack",
+  "description": "Category vocabulary for the six category-bound parameters, plus fits and job_fit.",
+  "type": "object",
+  "required": ["pack_id", "parameters"],
+  "properties": {
+    "pack_id": { "type": "string" },
+    "version": { "type": "string" },
+    "category": { "type": "string" },
+    "fits": { "type": "object" },
+    "job_fit": { "type": "object" },
+    "authored_by": { "type": "string" },
+    "qc_by": { "type": "string" },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "status": { "enum": ["options", "not_applicable"] },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["option"],
+              "properties": {
+                "option": { "type": "string" },
+                "explainer": { "type": "string" },
+                "score": { "type": "string" }
+              }
+            }
+          },
+          "relabel": { "type": "object" },
+          "display_name": { "type": "string" },
+          "reason": { "type": "string" },
+          "count_rationale": { "type": "string" },
+          "provisional": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
