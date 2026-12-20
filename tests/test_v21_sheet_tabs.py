@@ -93,3 +93,27 @@ def test_long_insight_cell_with_a_creative_code_is_linked():
     tabs.link_creatives(wb, MATRIX)
     assert ws["B23"].hyperlink is not None
     assert ws["B23"].hyperlink.target == "https://example.com/a"
+
+
+def test_dynamic_concept_diversity_is_not_overwritten_by_template_repair():
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Concept diversity"
+    ws["B20"] = "Dynamic builder's own value"
+    matrix = {**MATRIX, "creatives": [
+        {"id": f"C0-{i}", "brand": "Brand"} for i in range(1, 14)]}
+    result = tabs.fix_concept_diversity(wb, matrix)
+    assert result["dynamic"] is True
+    assert result["creatives"] == 13
+    assert ws["B20"].value == "Dynamic builder's own value"
+
+
+def test_dynamic_takeaways_do_not_write_into_a_merged_title():
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Brand vs sales mix"
+    ws.merge_cells("A1:I1")  # the dynamic title reaches past fixed-column H
+    ws["A1"] = "Brand vs sales mix"
+    tabs.write_takeaways(wb, MATRIX)
+    assert ws["K1"].value == "Key takeaways"
+    assert all(ws.cell(row, 11).value for row in (2, 3, 4))

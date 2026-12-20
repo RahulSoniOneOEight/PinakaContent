@@ -278,7 +278,8 @@ def main():
         i0 = find_row(rs, "Buying moment"); h = header_map(rs[i0]); bc = brand_cols(h)
         D["moments"] = [{
             "moment": clean(r[0]), "explainer": clean(r[1]), "per_brand": {b: num(r[j]) for b, j in bc.items()},
-            "owner": clean(r[col(h, "Current owner")]), "status": clean(r[col(h, contains="status")]),
+            "owner": clean(r[col(h, "Most observed in sample", "Current owner")]),
+            "status": clean(r[col(h, "Focal observation", contains="status")]),
             "size": clean(r[col(h, contains="Size")]), "fit": clean(r[col(h, contains="Fit")]),
             "priority": clean(r[col(h, "Priority")]), "note": clean(r[col(h, "Note")]),
         } for r in block(rs, i0 + 1)]

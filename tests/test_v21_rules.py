@@ -70,3 +70,28 @@ def test_rules_skip_white_space_labels_missing_from_the_pack():
     options["STR-11"] = [o for o in options.get("STR-11", []) if o["option"] != "Post-sun / tan repair"]
     engine2 = Engine(m, options=options)
     assert not any("Post-sun" in i["insight"] for i in engine2.generate())
+
+
+def test_one_brand_ad_cannot_establish_monoculture_or_white_space():
+    m = matrix()
+    keep = {"C0-1", "C1-1", "C2-1"}
+    m["creatives"] = [c for c in m["creatives"] if c["id"] in keep]
+    for p in m["parameters"]:
+        p["labels"] = {cid: value for cid, value in p["labels"].items() if cid in keep}
+    insights = Engine(m).generate()
+    assert not any(i["rule"] == "DIV-MONO" for i in insights)
+    assert not any("— white space" in i["insight"] for i in insights)
+
+
+def test_product_cue_action_requires_recognition_and_uniqueness_test():
+    m = matrix()
+    for p in m["parameters"]:
+        if p["id"] == "REM-04":
+            p["labels"] = {cid: "Accent" for cid in CREATIVES}
+    engine = Engine(m)
+    insights = engine.generate()
+    colour = next(i for i in insights if i["rule"] == "ASSET-COLOUR")
+    action = next(a for a in engine.actions(insights) if a["gate"] == "4 · Remember")
+    assert "In this sample" in colour["insight"]
+    assert "recognition and uniqueness" in action["action"]
+    assert "only if validated" in action["action"]

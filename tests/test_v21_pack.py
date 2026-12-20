@@ -70,3 +70,36 @@ def test_fail_closed_and_provisional():
     outcomes = {row["parameter"]: row["outcome"] for row in audit}
     assert outcomes["STR-14"] == "not_applicable_in_pack"
     assert outcomes["STR-04"] == "accepted_provisional"
+
+
+def test_explicit_relabels_are_independent_of_option_order():
+    from openpyxl import Workbook
+    wb = Workbook()
+    wb.active.title = "Persuasion levers"
+    wb.active["A1"] = '=IF(ISNUMBER(SEARCH("Dermat",A2)),1,0)'
+    wb.active["A2"] = "Dermat / expert"
+    wb.create_sheet("Evidence")["A2"] = "Ad actually names Dermat / expert"
+    data = v21_pack.load("coffee-1.0").data
+    reord = json.loads(json.dumps(data))
+    reord["parameters"]["TRU-04"]["options"].reverse()
+    v21_pack.apply_to_workbook(wb, v21_pack.Pack(reord))
+    assert '"Roaster"' in wb.active["A1"].value
+    assert wb.active["A2"].value == "Roaster / coffee expert"
+    assert wb["Evidence"]["A2"].value == "Ad actually names Dermat / expert"
+
+
+def test_matrix_dropdown_points_to_active_codebook_items():
+    from openpyxl import Workbook
+    wb = Workbook()
+    m = wb.active
+    m.title = "Matrix"
+    m["B15"] = "STR-14"
+    m["F6"] = "C0-1"
+    m["G6"] = "C1-1"
+    code = wb.create_sheet("Codebook")
+    code["B5"] = "STR-14"
+    code["F5"] = "n/a (not in pack)"
+    v21_pack.align_matrix_validation(wb, v21_pack.load("coffee-1.0"))
+    match = [v for v in m.data_validations.dataValidation if "F15:G15" in str(v.sqref)]
+    assert len(match) == 1
+    assert match[0].formula1 == '"n/a (not in pack)"'

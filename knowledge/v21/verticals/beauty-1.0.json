@@ -26,7 +26,33 @@
    "spf"
   ]
  },
- "parameters": {
+  "job_fit": {
+    "Awareness": {
+      "audience": "Cold, broad",
+      "readiness": "Unaware / problem-aware",
+      "must_haves": "Show the concern and product early, then establish the brand and a clear reason to care.",
+      "red_flags": "Unverified results claim; price-only opener."
+    },
+    "Consideration": {
+      "audience": "Comparing treatments",
+      "readiness": "Solution- / product-aware",
+      "must_haves": "Name the use case and support the benefit with verifiable product or customer evidence.",
+      "red_flags": "Vague result promise; no checkable support."
+    },
+    "Conversion": {
+      "audience": "Ready to buy",
+      "readiness": "Product-aware / ready to buy",
+      "must_haves": "Show the product, direct CTA, named buy path and the conditions of any offer.",
+      "red_flags": "No buy path; unclear offer terms."
+    },
+    "Full funnel": {
+      "audience": "Mixed familiarity",
+      "readiness": "From discovery to decision",
+      "must_haves": "Introduce the concern, show the product and evidence, then close with a named buy route.",
+      "red_flags": "Awareness-only story with a conversion ask."
+    }
+  },
+  "parameters": {
   "STR-11": {
    "status": "options",
    "options": [

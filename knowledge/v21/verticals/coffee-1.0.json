@@ -22,7 +22,33 @@
    "espresso"
   ]
  },
- "parameters": {
+  "job_fit": {
+    "Awareness": {
+      "audience": "New to the brand",
+      "readiness": "Unaware / problem-aware",
+      "must_haves": "A clear cup or brew context, identifiable Blue Tokai cue, and one reason to care about the roast.",
+      "red_flags": "Pack with no context; unsupported taste or health claim."
+    },
+    "Consideration": {
+      "audience": "Exploring beans and blends",
+      "readiness": "Solution- / product-aware",
+      "must_haves": "Name the roast or origin, show how the cup is made, and give a checkable reason to choose this coffee.",
+      "red_flags": "Vague quality claim; unclear blend, grind or brewing method."
+    },
+    "Conversion": {
+      "audience": "Ready to order or refill",
+      "readiness": "Product-aware / ready to buy",
+      "must_haves": "Show the exact blend, a direct CTA and a named buy route; state offer terms if an offer appears.",
+      "red_flags": "No route to buy; code or discount with unreadable conditions."
+    },
+    "Full funnel": {
+      "audience": "Mixed familiarity",
+      "readiness": "From discovery to decision",
+      "must_haves": "Start with a clear brew need, identify the blend, show evidence and close with a named buy route.",
+      "red_flags": "Category story without a next step; offer before product and evidence."
+    }
+  },
+  "parameters": {
   "STR-11": {
    "status": "options",
    "options": [
@@ -69,7 +95,11 @@
    ]
   },
   "TRU-01": {
-   "status": "options",
+    "status": "options",
+    "relabel": {
+      "Dermat / expert": "Roaster / coffee expert",
+      "Dermat": "Roaster"
+    },
    "options": [
     {
      "option": "Star rating",
@@ -146,7 +176,11 @@
    ]
   },
   "TRU-04": {
-   "status": "options",
+    "status": "options",
+    "relabel": {
+      "Dermat / expert": "Roaster / coffee expert",
+      "Dermat": "Roaster"
+    },
    "options": [
     {
      "option": "Celebrity",

@@ -192,7 +192,7 @@ class Engine:
             f"Only {round(100*fe)}% of {self.brand}'s appeal is emotional (rivals {round(100*re_)}%) — "
             "ads persuade almost entirely with facts.", kind="mix", rule="MIX-EMOTION"))
         promises = {self.label("STR-04", cid) for cid in self.focal}
-        if len(promises) == 1:
+        if len(self.focal) >= 3 and len(promises) == 1:
             out.append(self.insight("0 · Strategy",
                 f"{self.brand}'s {len(self.focal)} ads use a single Core promise ('{next(iter(promises))}') — "
                 "little creative diversity on 1 of 5 concept dimensions.",
@@ -211,7 +211,7 @@ class Engine:
                 continue
             if self.count(pid, option, self.ids) == 0:
                 out.append(self.insight(PARAMS[pid]["gate"],
-                    f"Nobody in the set uses {PARAMS[pid]['name']} '{option}' ({len(self.coded(pid))} ads coded) — white space.",
+                    f"{PARAMS[pid]['name']} '{option}' not observed in {len(self.coded(pid))} coded ads — test relevance; this does not establish demand.",
                     kind="white_space", rule="WS"))
         # Stop quality
         out.append(self.q_insight("STP-02", "Hook sharpness"))
@@ -261,7 +261,7 @@ class Engine:
         colours = [self.label("REM-04", cid) for cid in self.focal]
         if all(c in ("Accent", "Absent") for c in colours):
             out.append(self.insight("4 · Remember",
-                f"Brand colours never lead in {self.brand}'s ads (all {len(self.focal)} are Accent / Absent) — no consistent colour cue.",
+                f"In this sample, brand colours are Accent / Absent in {len(self.focal)} of {len(self.focal)} {self.brand} ads; prominence alone does not establish recall.",
                 self.focal, "all_focal", "ASSET-COLOUR"))
         spoken = [cid for cid in self.focal if "Spoken name" in self.parts("REM-01", cid)]
         if not spoken:
@@ -428,7 +428,7 @@ class Engine:
                 "Hold rate", "Core 70%"))
         if "ASSET-COLOUR" in by_rule:
             specs.append(("P2", "Test", "4 · Remember",
-                "Make one distinctive product cue the signature: first frame of every ad, same cue on end card and packshots.",
+                "Test recognition and uniqueness of a product-cue candidate; use it consistently in first frames, end cards and packshots only if validated.",
                 finding("ASSET-COLOUR"), "All creatives", "Med", "Low", 7, 5, 8,
                 "Ad recall lift; asset survey uniqueness", "Iterate 20%"))
         if "DIV-MONO" in by_rule:

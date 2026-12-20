@@ -10,7 +10,9 @@ results stay reproducible.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,6 +40,8 @@ class Pack:
         self.relabel = {}
         for pid, v in (data.get("parameters") or {}).items():
             for old, new in (v.get("relabel") or {}).items():
+                if old in self.relabel and self.relabel[old] != new:
+                    raise ValueError(f"{pid}: conflicting explicit relabel for {old!r}")
                 self.relabel[old] = new
 
     # -- engine ---------------------------------------------------------
@@ -184,30 +188,23 @@ def apply_to_workbook(wb, pack):
                 if score_col:
                     ws.cell(row, score_col).value = None
             changed += 1
-    # Formula proxies and notes quote old option labels (SEARCH("Dermat"...)).
-    # Translate them to this pack's labels so the proxy still fires.
-    base_path = KNOW / "options.json"
-    label_map = {}
-    if base_path.is_file():
-        base_opts = _read(base_path)
-        for pid, opts in pack.options.items():
-            old = [o["option"] for o in base_opts if o["id"] == pid]
-            new = [o["option"] for o in opts]
-            if len(old) == len(new):
-                for a, b in zip(old, new):
-                    if a != b:
-                        label_map[a] = b
-    if any("Dermat" in k for k in label_map):
-        label_map.setdefault("Dermat", "Roaster")
-    if label_map:
-        ordered = sorted(label_map.items(), key=lambda kv: len(kv[0]), reverse=True)
+    # Only *explicitly authored* mappings may change a quoted template label.
+    # Option position is not semantic: reordering a pack must not alter a proxy.
+    if pack.relabel:
+        ordered = sorted(pack.relabel.items(), key=lambda kv: len(kv[0]), reverse=True)
         for sheet in wb.worksheets:
+            if sheet.title in ("Matrix", "Evidence", "Creatives", "Ad frames"):
+                continue  # original ad evidence is not template vocabulary
             for row in sheet.iter_rows():
                 for cell in row:
+                    if cell.data_type != "f" and sheet.title not in ("Persuasion levers", "Framework"):
+                        continue
                     if isinstance(cell.value, str) and any(old in cell.value for old, _ in ordered):
                         text = cell.value
                         for old, new in ordered:
-                            text = text.replace(old, new)
+                            # Don't replace substrings inside a different word.
+                            text = re.sub(r"(?<!\w)" + re.escape(old) + r"(?!\w)",
+                                          lambda _: new, text)
                         cell.value = text
                         changed += 1
 
@@ -219,6 +216,9 @@ def apply_to_workbook(wb, pack):
         "a dermat or celebrity messenger": "a category expert or celebrity messenger",
     }
     for sheet in wb.worksheets:
+        if sheet.title not in ("Parameters", "Scorecard", "Fix list",
+                               "Persuasion levers", "Framework"):
+            continue
         for row in sheet.iter_rows():
             for cell in row:
                 if isinstance(cell.value, str) and any(a in cell.value for a in neutral):
@@ -257,6 +257,64 @@ def apply_to_workbook(wb, pack):
                     f"{o['option']} ? {o.get('explainer', '')}" for o in pack.options[pid])
                 changed += 1
     return changed
+
+
+def align_matrix_validation(wb, pack):
+    """Make each Matrix dropdown span only the resolved options, or the n/a item."""
+    if "Matrix" not in wb or "Codebook" not in wb:
+        return 0
+    from openpyxl.worksheet.datavalidation import DataValidation
+    from openpyxl.utils.cell import range_boundaries
+    ws, codebook = wb["Matrix"], wb["Codebook"]
+    rows = {}
+    for row in range(5, codebook.max_row + 1):
+        pid = codebook.cell(row, 2).value
+        if pid:
+            rows.setdefault(str(pid), []).append(row)
+    edited = 0
+    handled = set()
+    for dv in list(ws.data_validations.dataValidation):
+        ranges = list(dv.sqref.ranges)
+        if len(ranges) != 1:
+            continue
+        first_col, first_row, last_col, last_row = range_boundaries(str(ranges[0]))
+        if first_row != last_row:
+            continue
+        pid = ws.cell(first_row, 2).value
+        if pid not in pack.options and pid not in pack.not_applicable:
+            continue
+        handled.add(pid)
+        if pid in pack.not_applicable:
+            dv.formula1 = '"n/a (not in pack)"'
+            dv.allow_blank = False
+        else:
+            active = rows.get(pid, [])[:len(pack.options[pid])]
+            if len(active) != len(pack.options[pid]) or active != list(range(active[0], active[-1] + 1)):
+                raise ValueError(f"{pid}: codebook cannot support its dropdown")
+            dv.formula1 = f"=Codebook!$F${active[0]}:$F${active[-1]}"
+        edited += 1
+    # A dynamically constructed Matrix has no validations to repair.
+    for pid in (set(pack.options) | pack.not_applicable) - handled:
+        row = next((r for r in range(8, ws.max_row + 1) if ws.cell(r, 2).value == pid), None)
+        if row is None:
+            continue
+        if pid in pack.not_applicable:
+            formula = '"n/a (not in pack)"'
+        else:
+            active = rows.get(pid, [])[:len(pack.options[pid])]
+            if len(active) != len(pack.options[pid]):
+                raise ValueError(f"{pid}: codebook cannot support its dropdown")
+            formula = f"=Codebook!$F${active[0]}:$F${active[-1]}"
+        first_col = 6
+        last_col = max((c.column for c in ws[6] if c.value), default=5)
+        if last_col < first_col:
+            continue
+        from openpyxl.utils import get_column_letter
+        dv = DataValidation(type="list", formula1=formula, allow_blank=False)
+        ws.add_data_validation(dv)
+        dv.add(f"{get_column_letter(first_col)}{row}:{get_column_letter(last_col)}{row}")
+        edited += 1
+    return edited
 
 
 def apply_to_lookup_tabs(wb, pack):
@@ -322,6 +380,19 @@ def client_problems(client):
             problems.append(f"{pid}: no justification")
         if spec.get("status") != "not_applicable" and not spec.get("options"):
             problems.append(f"{pid}: no options")
+        labels = [o.get("option") for o in spec.get("options") or []]
+        if labels and (any(not isinstance(label, str) or not label.strip() for label in labels)
+                       or len(set(labels)) != len(labels)):
+            problems.append(f"{pid}: empty or duplicate option label")
+        if pid == "STR-11" and spec.get("status") != "not_applicable" and len(labels) != 8:
+            problems.append(f"STR-11: expected 8 CEP options, got {len(labels)}")
+    if "STR-11" not in params:
+        problems.append("client codebook has no STR-11 (CEP) entry")
+    for stage, rule in (client.data.get("job_fit") or {}).items():
+        if stage not in ("Awareness", "Consideration", "Conversion", "Full funnel"):
+            problems.append(f"job_fit: unknown stage {stage}")
+        if not all(rule.get(k) for k in ("justification", "must_haves", "red_flags")):
+            problems.append(f"job_fit/{stage}: needs justification, must_haves and red_flags")
     if not client.data.get("brief_hash") and not client.data.get("derived_from"):
         problems.append("not traceable to a brief")
     return problems
@@ -333,10 +404,15 @@ def resolve(vertical_id=DEFAULT_PACK, client_path=None, verticals=VERTICALS):
     if not client_path:
         return vertical, None
     client = load_client(client_path)
+    problems = client_problems(client)
+    if problems:
+        raise ValueError("client codebook rejected: " + "; ".join(problems))
     merged = {**vertical.data.get("parameters", {}), **(client.data.get("parameters") or {})}
     data = {"pack_id": f"{vertical.id}+{client.id}", "version": vertical.version,
             "category": vertical.data.get("category", ""),
-            "fits": vertical.data.get("fits", {}), "parameters": merged}
+            "fits": vertical.data.get("fits", {}), "parameters": merged,
+            "job_fit": {**vertical.data.get("job_fit", {}),
+                        **client.data.get("job_fit", {})}}
     return Pack(data), client
 
 
@@ -344,6 +420,8 @@ def require_client(config, run_dir, parameter="STR-11"):
     """A run that declares a client codebook must actually have one."""
     path = config.get("client_pack")
     if not path:
+        if config.get("pack") and config["pack"] != DEFAULT_PACK:
+            raise ValueError("client codebook required for STR-11 when a non-default pack is pinned")
         return None
     target = Path(path)
     target = target if target.is_absolute() else (Path(run_dir) / target)
@@ -353,4 +431,13 @@ def require_client(config, run_dir, parameter="STR-11"):
             f"python tools/v21_pack_author.py --brief <brief.json> --client-id <brand> "
             f"--params {parameter} --client-out {target}"
         )
+    client = load_client(target)
+    problems = client_problems(client)
+    brief = Path(run_dir) / "brief.json"
+    if brief.is_file() and client.data.get("brief_hash"):
+        current = hashlib.sha256(brief.read_bytes()).hexdigest()[:16]
+        if client.data["brief_hash"] != current:
+            problems.append("brief hash differs from pinned client codebook")
+    if problems:
+        raise ValueError("client codebook rejected: " + "; ".join(problems))
     return target

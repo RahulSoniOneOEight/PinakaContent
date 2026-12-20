@@ -1,6 +1,6 @@
 # v2.1 sheets + deck pipeline
 
-**Status:** key-output flow, updated 2026-12-12.
+**Status:** key-output flow, updated 2026-12-20.
 **Command:** `python tools/pipeline.py <run> v21`
 **Deck-only command:** `python tools/pipeline.py <run> deck`
 **Pitch-video command:** `python tools/pipeline.py <run> pitch`
@@ -23,7 +23,8 @@ output and is not required for v2.1 delivery.
 4. Adds a source link to every creative ID in the Matrix headers.
 5. Adds Sheet 1's **Ad frames** sheet with every ad's source link and the saved
    screenshots used in the analysis.
-6. Runs `tools/v21_rules.py` and writes 45 insights + 16 ranked actions into Sheet 2.
+6. Runs `tools/v21_rules.py` and writes the insights/actions supported by the
+    actual sample (the Blue Tokai three-ad pilot has 28 insights and 5 actions).
 7. Preserves formulas and data validation in the score/fix/strategy layers.
 8. Runs structural QC and writes `v21_qc.json`.
 9. Calculates a values-only copy of both workbooks (the delivered workbooks keep
@@ -113,8 +114,9 @@ knowledge/v21/verticals/beauty-1.0.json   # the original skincare wording (froze
 knowledge/v21/verticals/coffee-1.0.json   # coffee buying moments, roaster authority
 ```
 
-- A run pins its pack in `v21_config.json`: `"pack": "coffee-1.0"`. Runs without
-  a pack keep the beauty vocabulary, so old results stay reproducible.
+- A run pins its pack in `v21_config.json`: `"pack": "coffee-1.0"`. Legacy runs
+  without a pack keep the beauty vocabulary. A new non-default pack requires
+  a client CEP codebook; it cannot silently fall back to category moments.
 - `tools/v21_pack.py` loads the pack, merges its option sets over the core
   options, rewrites the codebook tabs and the counting tabs (Landscape, CEP
   map), and exposes `select()` — a deterministic match of `brief.json`
@@ -123,11 +125,18 @@ knowledge/v21/verticals/coffee-1.0.json   # coffee buying moments, roaster autho
 - A pack may mark a parameter `not_applicable`. The engine then writes
   `n/a (not in pack)`, drops it from denominators, coded counts and CEP rows,
   instead of coding it as a miss or an empty opportunity.
+- Explicit `relabel` entries in a pack adapt legacy formula-proxy labels;
+  option order never determines semantic mappings. Matrix dropdowns follow
+  the active resolved options, or the single n/a value.
+- `job_fit` in the resolved vertical/client pack supplies four funnel-stage
+  briefing guardrails; the Framework tab no longer inherits another client's
+  must-haves.
 
 ### Authoring a pack without a human gate
 
-`tools/v21_pack_author.py` takes a drafted pack (GPT) plus a QC verdict per
-parameter (DeepSeek Pro), validates it mechanically (option count, unique
+`tools/v21_pack_author.py` takes a supplied draft (GPT) plus a supplied QC
+verdict per parameter (DeepSeek Pro); **it does not call either model**.
+It validates the inputs mechanically (option count, unique
 labels, allowed parameters) and applies the fail-closed rule:
 
 - QC says there is no genuine equivalent → the parameter becomes
@@ -149,18 +158,38 @@ same buying moments. A run therefore pins a **client codebook** in
   "client_pack": "knowledge/v21/clients/blue-tokai-cep-1.0.json" }
 ```
 
-- The client codebook is authored **from the brief, before the run**, by the
-  same two-model job: `python tools/v21_pack_author.py --brief <brief.json>
-  --client-id <brand> --params STR-11 --client-out knowledge/v21/clients/<brand>.json`.
+- The client codebook is authored **from the brief, before the run**. Supply
+  a draft and an independent QC verdict to the authoring command:
+  `python tools/v21_pack_author.py --brief <brief.json> --draft <draft.json>
+  --qc <qc.json> --client-id <brand> --params STR-11
+  --client-out knowledge/v21/clients/<brand>.json`. The script does not call
+  either model; without `--draft`, it only previews the vertical selection.
 - It may override at most five parameters (`CLIENT_CAP`), each with a written
   justification, and it records the brief hash so the vocabulary is traceable
   to the brief it came from.
 - Resolution order is core → vertical pack → client codebook, the client
   winning last. Everything the client does not name keeps the vertical wording,
   so comparability survives.
-- If a run declares a client codebook and the file is missing, the v2.1 stage
-  stops with the authoring command in the error. It never falls back to the
-  category default silently — that was the Blue Tokai failure.
+- A non-default vertical must declare a client codebook. A missing file,
+  invalid CEP options, absent justification, excess client overrides or a
+  stale brief hash blocks the build rather than falling back to a default.
+
+### Brand-asset candidates and CEP evidence limits
+
+`brand_assets.json` is an optional run input, referenced by `brand_assets` in
+`v21_config.json`. Each named candidate lists the creative IDs where it was
+observed, the IDs checked for it, a linked creative with the supporting
+evidence, and its appearance. A brand whose creatives were not all checked
+has a blank count, never zero. The Brand assets tab and takeaways explicitly
+separate this inventory from generic REM-01 cue types and do not infer
+recognition or uniqueness; those require a separate survey.
+
+CEP map columns show observations in the sampled ads, not market ownership.
+An unobserved moment reads “Not observed — test relevance,” not “Claim”;
+observed moments are flagged to validate, and repeated focal use requires
+three focal and three rival ads before that wording is available. Size and
+fit are “Not assessed” without independently sourced estimates. The deck
+uses test/validate language for these directional choices.
 
 ## Strategy-tab takeaways and creative links
 
@@ -174,6 +203,9 @@ same buying moments. A run therefore pins a **client codebook** in
   zero on a 3-ad run) and unused template ad columns hidden;
 - hand-typed template notes that describe another category cleared, and old
   "of 12" counts corrected to the run's size.
+- Sheet 1/2 `Read me` records the resolved codebook. The deck cover names
+  that pack and the method annex discloses the core, vertical and client
+  versions when the annex is present.
 
 ## Confidence label
 
@@ -225,9 +257,10 @@ separate Blue Tokai pilot has its own 14-slide annex layout.
 
 Set `render_deck` to `false` to build the slides without launching Slidev.
 
-Open the workbooks in Excel once to recalculate the formula layers. The deck
-stage does its own headless calculation for extraction, so it does not depend on
-Excel having cached values.
+Delivered workbooks retain formulas with cached headless results and request
+automatic full recalculation when Excel opens them. The deck uses its own
+headless values. If Excel is unavailable, cached/error checks can pass but the
+last interactive Excel UI/recalculation check remains unverified.
 
 ## Pitch stage: 30-second video
 

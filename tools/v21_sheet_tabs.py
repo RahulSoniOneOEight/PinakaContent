@@ -17,7 +17,7 @@ from openpyxl import load_workbook
 from openpyxl.cell.cell import MergedCell
 from openpyxl.styles import Alignment, Font
 
-from v21_rules import Engine, PARAMS, OPTIONS, sample_confidence, split
+from v21_rules import Engine, PARAMS
 
 TAKEAWAY_SHEETS = ["Landscape", "CEP map", "Brand assets", "Fogg - why no action",
                    "Persuasion levers", "Concept diversity", "Brand vs sales mix", "ERRC grid"]
@@ -77,6 +77,11 @@ def _brand_columns(matrix, ws_matrix):
 def fix_concept_diversity(wb, matrix):
     """Range the formulas over the run's own columns and drop unused brand slots."""
     ws = wb["Concept diversity"]
+    if len(matrix["creatives"]) > 12:
+        # The dynamic builder already computes this tab for all N creatives.
+        # Template row/column offsets below belong only to its twelve-slot file.
+        return {"brands": list(dict.fromkeys(c["brand"] for c in matrix["creatives"])),
+                "creatives": len(matrix["creatives"]), "dynamic": True}
     cols = _brand_columns(matrix, wb["Matrix"])
     brands, by_brand = [], {}
     for c in matrix["creatives"]:
@@ -220,21 +225,38 @@ def hide_unused_creatives(wb, matrix):
     return hidden
 
 
+def hedge_landscape(wb):
+    """Zero occurrences in a sample are not evidence of market white space."""
+    if "Landscape" in wb:
+        ws = wb["Landscape"]
+        play = next((c.column for c in ws[4] if c.value == "Play"), None)
+        if play:
+            for row in range(5, ws.max_row + 1):
+                cell = ws.cell(row, play)
+                if cell.data_type == "f" and '"Untapped"' in cell.value:
+                    cell.value = cell.value.replace('"Untapped"', '"Not observed"')
+                elif cell.value == "Untapped":
+                    cell.value = "Not observed"
+    if "Framework" in wb:
+        ws = wb["Framework"]
+        if ws["A22"].value == "Untapped":
+            ws["A22"] = "Not observed"
+            ws["B22"] = "No ad in this sample uses it; this does not establish demand."
+            ws["C22"] = "TEST RELEVANCE. Check the client brief before any creative test."
+
+
 # ------------------------------------------------------------------ takeaways
 
 def _uses(engine, pid, option, ads):
     return [cid for cid in ads if option in engine.parts(pid, cid)]
 
 
-def _takeaways(matrix):
+def _takeaways(matrix, assets=None):
     """Three computed lines per strategy tab. Wording follows the sample size."""
     engine = Engine(matrix)
     ads = engine.ids
     focal, rivals = engine.focal, engine.rivals
     brand = matrix["brand"]
-    label = sample_confidence(len(ads), len(rivals))
-    small = label == "Directional"
-    hedge = "worth testing" if small else "brief an ad"
     out = {}
 
     # Landscape: shared / brand-only / untapped strategic options.
@@ -260,7 +282,7 @@ def _takeaways(matrix):
     out["Landscape"] = [
         f"{len(ads)} ads, {len(rivals)} rival ads — every option below is counted from the Matrix.",
         f"{brand}-only options: {focal_only}. Options both sides use: {shared}.",
-        f"Untapped options nobody uses: {untapped} of {considered}. Largest single pattern: {top[0]} ({top[1]} of {len(ads)} ads).",
+        f"Not observed in this sample: {untapped} of {considered} options; absence does not prove white space. Largest pattern: {top[0]} ({top[1]} of {len(ads)} ads).",
     ]
 
     # CEP: who owns which buying moment.
@@ -272,18 +294,23 @@ def _takeaways(matrix):
     out["CEP map"] = [
         f"{brand} signals {len(own_f)} of {len(moments)} buying moments; rivals signal {len(own_r)}.",
         f"Shared with rivals: {', '.join(m for m in own_f if m in own_r) or 'none'}.",
-        f"Unused moments: {', '.join(free[:3]) or 'none'} — {hedge}, not a claim.",
+        f"Not observed here: {', '.join(free[:3]) or 'none'} — test relevance, not ownership.",
     ]
 
-    # Brand assets: cue coverage.
-    cues = [o["option"] for o in engine.options.get("REM-01", [])]
-    used_f = [c for c in cues if any(c in engine.parts("REM-01", cid) for cid in focal)]
-    used_r = [c for c in cues if any(c in engine.parts("REM-01", cid) for cid in rivals)]
-    out["Brand assets"] = [
-        f"{brand} uses {len(used_f)} of {len(cues)} brand cues: {', '.join(used_f) or 'none'}.",
-        f"Rivals use {len(used_r)}: {', '.join(used_r) or 'none'}.",
-        f"Unused by anyone: {', '.join(c for c in cues if c not in used_f + used_r) or 'none'}.",
-    ]
+    # Brand-specific candidate assets are a separate, cited inventory from REM-01 types.
+    if assets:
+        own = [a for a in assets if set(a["observed_creatives"]) & set(focal)]
+        out["Brand assets"] = [
+            f"{len(assets)} sourced candidate assets from the reviewed ads; these are not approved brand assets.",
+            f"Observed on {brand} ads: {', '.join(a['name'] for a in own) or 'none'}.",
+            "Recognition and uniqueness are untested; run an unbranded recall check before scaling.",
+        ]
+    else:
+        out["Brand assets"] = [
+            "No sourced client asset inventory was supplied.",
+            "REM-01 counts generic cue types, not distinctive assets.",
+            "Do not infer recognition or uniqueness from creative counts.",
+        ]
 
     # Fogg: weakest and strongest part.
     feeds = {"Motivation": ["STP-02", "GET-02", "TRU-02", "TRU-01"],
@@ -355,8 +382,8 @@ def _takeaways(matrix):
     return out
 
 
-def write_takeaways(wb, matrix):
-    texts = _takeaways(matrix)
+def write_takeaways(wb, matrix, assets=None):
+    texts = _takeaways(matrix, assets)
     widths = {"Landscape": "O", "CEP map": "N", "Brand assets": "L",
               "Fogg - why no action": "T", "Persuasion levers": "T",
               "Concept diversity": "I", "Brand vs sales mix": "H", "ERRC grid": "F"}
@@ -366,6 +393,8 @@ def write_takeaways(wb, matrix):
             continue
         ws = wb[sheet]
         col = ws[widths[sheet] + "1"].column
+        if isinstance(ws.cell(1, col), MergedCell):
+            col = max(col, ws.max_column + 2)
         head = ws.cell(1, col, "Key takeaways")
         head.font = HEAD_FONT
         from openpyxl.styles import PatternFill
@@ -405,15 +434,25 @@ def fix_readme(wb, matrix, provenance=None):
     return changed
 
 
-def finish(out1, out2, matrix, provenance=None):
+def finish(out1, out2, matrix, provenance=None, pack=None, assets=None):
     """Run all three passes over the packaged pair and save."""
     wb1, wb2 = load_workbook(out1), load_workbook(out2)
     concept = fix_concept_diversity(wb2, matrix)
     notes = neutralise_template_notes(wb2, matrix)
     hidden = hide_unused_creatives(wb2, matrix)
+    hedge_landscape(wb2)
+    from v21_strategy import apply_brand_assets, apply_cep, apply_job_fit, apply_persuasion
+    apply_cep(wb2, matrix)
+    apply_brand_assets(wb2, matrix, assets)
+    apply_job_fit(wb2, pack)
+    apply_persuasion(wb2, pack)
     links = link_creatives(wb1, matrix) + link_creatives(wb2, matrix)
-    takes = write_takeaways(wb2, matrix)
+    takes = write_takeaways(wb2, matrix, assets)
     readme = fix_readme(wb1, matrix, provenance) + fix_readme(wb2, matrix, provenance)
+    for wb in (wb1, wb2):
+        wb.calculation.calcMode = "auto"
+        wb.calculation.fullCalcOnLoad = True
+        wb.calculation.forceFullCalc = True
     wb1.save(out1)
     wb2.save(out2)
     return {"creative_links": links, "concept_diversity": concept,

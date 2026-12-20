@@ -154,19 +154,30 @@ class Deck:
         for l in self.D.get("landscape", []):
             if l["play"] and l["play"].startswith("Foxtale-only".replace("Foxtale", self.focal)) or (l["play"] or "").endswith("-only"):
                 out.append({"source": f"Landscape · {l['param']}", "kind": "focal_only", "fact": f"Only {self.focal} uses {l['param']} '{l['option']}' ({int(l['focal_n'] or 0)} of {self.m['n_focal']}; rivals 0)", "so_what": l["so_what"]})
-            if l["play"] == "Untapped" and l["param"] in ("Core promise", "Buying moment", "Hook tactic", "Messenger"):
-                out.append({"source": f"Landscape · {l['param']}", "kind": "white_space", "fact": f"No ad in the set uses {l['param']} '{l['option']}'", "so_what": l["so_what"]})
+            if l["play"] in ("Not observed", "Untapped") and l["param"] in ("Core promise", "Buying moment", "Hook tactic", "Messenger"):
+                out.append({"source": f"Landscape · {l['param']}", "kind": "white_space",
+                            "fact": f"No ad in this sample uses {l['param']} '{l['option']}'",
+                            "so_what": "Hypothesis to test; no demand or opportunity is established"})
         for mo in self.D.get("moments", []):
-            if mo["priority"] and (mo["priority"].startswith("Defend") or mo["priority"].startswith("Claim")):
-                out.append({"source": "Moments map (CEP)", "kind": "moment", "fact": f"{mo['moment']}: owner {mo['owner']}, {mo['status']}, size {mo['size']}, fit {mo['fit']}", "so_what": mo["priority"] + (" · " + mo["note"] if mo["note"] else "")})
+            if mo["priority"] and ("observed" in mo["priority"].lower()
+                                   or mo["priority"].startswith("Repeated")) and any(
+                    (v or 0) > 0 for v in (mo.get("per_brand") or {}).values()):
+                f_n = int((mo.get("per_brand") or {}).get(self.focal) or 0)
+                r_n = sum(int(v or 0) for b, v in (mo.get("per_brand") or {}).items() if b != self.focal)
+                out.append({"source": "Moments map (CEP)", "kind": "moment",
+                            "fact": f"{mo['moment']}: observed in {f_n} of {self.m['n_focal']} focal and {r_n} of {self.m['n_rival']} rival ads; fit not assessed",
+                            "so_what": mo["priority"]})
         for p in self.D.get("persuasion", []):
             fn = p["per_brand"].get(self.focal) or 0
             top = max(((b, v) for b, v in p["per_brand"].items() if b != self.focal), key=lambda x: x[1] or 0, default=(None, 0))
             if fn == 0 and (top[1] or 0) >= 2:
                 out.append({"source": f"Persuasion levers · {p['principle']}", "kind": "lever_gap", "fact": f"{top[0]} uses {p['principle'].lower()} in {int(top[1])} ads; {self.focal} in 0", "so_what": p["rule"]})
         for a in self.D.get("brand_assets", []):
-            if (a["focal_n"] or 0) > 0 and all((v or 0) == 0 for v in a["per_brand"].values()):
-                out.append({"source": "Brand assets", "kind": "own_asset", "fact": f"{a['asset']}: in {int(a['focal_n'])} {self.focal} ads, no rival's", "so_what": a["note"]})
+            if (a["focal_n"] or 0) > 0 and a["per_brand"] and all(
+                    v == 0 for v in a["per_brand"].values()):
+                out.append({"source": "Brand assets", "kind": "asset_test",
+                            "fact": f"{a['asset']}: observed in {int(a['focal_n'])} {self.focal} ad(s), not observed in checked rivals",
+                            "so_what": "Candidate cue; test unbranded recognition before scaling"})
         mix = self.D.get("mix", {})
         if mix:
             v = mix.get("Verdict", {}).get(self.focal)

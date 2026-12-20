@@ -99,6 +99,18 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def workbook_codebook(sheet1):
+    """Use the delivered workbook's disclosure, not an inferred category."""
+    from openpyxl import load_workbook
+    wb = load_workbook(sheet1, read_only=True)
+    try:
+        text = wb["Read me"]["B7"].value or ""
+    finally:
+        wb.close()
+    match = re.search(r"pack ([^·?]+)", str(text))
+    return {"full": str(text), "label": match.group(1).strip() if match else "No pack pinned"}
+
+
 class DeckData:
     def __init__(self, data):
         self.d = data
@@ -276,7 +288,7 @@ def cover(data: DeckData, picks):
     f = frontmatter(
         "cover", client=brand,
         subtitle=f"{data.d.get('product', 'Category')} | creative benchmark | {_month(data.m.get('date_seen'))}",
-        foot="<b>Today:</b> four decisions, slide {{slide:roadmap}} · Pack: this deck + Sheet 1 · more on request",
+        foot=f"<b>Today:</b> four decisions, slide {{{{slide:roadmap}}}} · Codebook: {esc(data.d['codebook']['label'])} · Details: Sheet 1 Read me",
     )
     body = f"""<div class="hero">
 <div class="txt">
@@ -523,7 +535,7 @@ def offer(data: DeckData, picks):
     )
     body = f"""<div class="row grow">
 <OfferCol tone="a" icon="database" title="A · Available in the pack" sub="This deck + Sheet 1: Parameters and Scores" :items="[{{icon:'book',w:'Parameter definitions',e:'{len(data.d['matrix'])} parameters, options, how to assess'}},{{icon:'chart-bar',w:'Ad-by-ad analysis',e:'{len(data.creatives)} ads × {len(data.m['brands'])} brands, coded and scored'}},{{icon:'tool',w:'Scorecard and fix list',e:'Every stage, every check, the exact fix'}},{{icon:'link',w:'Evidence and links',e:'Notes per ad and links to the originals'}}]" />
-<OfferCol tone="b" icon="bulb" title="B · Available on request" sub="Sheet 2: Insights and Strategy, on a free call" :items="[{{icon:'search',w:'Strategy and decision grids',e:'Where to compete, moments to own, brand cues'}},{{icon:'bolt',w:'Ranked actions and insights',e:'{len(data.actions)} actions with KPIs; owners and tests to assign; {len(data.insights)} insights'}},{{icon:'key',w:'Frameworks explained',e:'How each lens works; a brief template'}},{{icon:'send',w:'Creative production plan',e:'Briefs, test cells and a 12-week schedule'}}]" />
+<OfferCol tone="b" icon="bulb" title="B · Available on request" sub="Sheet 2: Insights and Strategy, on a free call" :items="[{{icon:'search',w:'Strategy and decision grids',e:'Where to compete, moments to test, brand cues'}},{{icon:'bolt',w:'Ranked actions and insights',e:'{len(data.actions)} actions with KPIs; owners and tests to assign; {len(data.insights)} insights'}},{{icon:'key',w:'Frameworks explained',e:'How each lens works; a brief template'}},{{icon:'send',w:'Creative production plan',e:'Briefs, test cells and a 12-week schedule'}}]" />
 </div>
 
 <ContactBand name="Rahul Soni" role="Founder, Pinaka Intelligence" phone="+91 96643 69464" wa="https://wa.me/919664369464" call="https://calendly.com/rs-pinakaintelligence/30min" linkedin="linkedin.com/in/rsoni001" />
@@ -886,6 +898,7 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     data = DeckData(read_json(data_path))
     data.path = str(data_path)
     data.d["product"] = matrix.get("product", "")
+    data.d["codebook"] = workbook_codebook(sheet1)
     data.d["_ads_dir"] = str(deck / "public" / "ads")
     bad = [s["name"] for s in data.stage_rows if s["rivals"] is None]
     if bad:

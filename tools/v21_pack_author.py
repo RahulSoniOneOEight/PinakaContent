@@ -1,15 +1,14 @@
-"""Author a vertical pack with two models and no human gate.
+"""Validate supplied draft and independent-review outputs into a vertical pack.
 
-Flow (all deterministic after the models answer):
+Intended authoring flow (model calls happen outside this script):
 
 1. GPT drafts options for the category-bound parameters.
 2. A second model (DeepSeek Pro) QC-checks and corrects that draft.
 3. This tool validates the result mechanically, applies the fail-closed rule,
-   and writes the pack plus an audit trail.
+   and writes the pack plus an audit trail. It does not call either model.
 
-Fail-closed: a parameter whose QC confidence is Low or Medium, or which the QC
-flags as a poor fit for the category, is written as ``not_applicable``. The
-system never ships an invented vocabulary just because no person reviewed it.
+Fail-closed: low-confidence or poor-fit parameters become ``not_applicable``;
+medium-confidence accepted options are marked provisional.
 
 Usage:
   python tools/v21_pack_author.py --brief runs/<run>/brief.json
@@ -126,7 +125,10 @@ def preflight(brief, run):
         cfg = _read(cfg_path)
     client_path = cfg.get("client_pack")
     if not client_path:
-        warnings.append("no client_pack declared: CEP will use the category default")
+        if cfg.get("pack") and cfg["pack"] != v21_pack.DEFAULT_PACK:
+            blockers.append("client codebook required for STR-11 when a non-default pack is pinned")
+        else:
+            warnings.append("no client_pack declared: legacy CEP uses the category default")
     else:
         target = Path(client_path)
         if not target.is_absolute():
@@ -134,22 +136,33 @@ def preflight(brief, run):
         if not target.is_file():
             blockers.append(f"client codebook missing: {target}")
         else:
-            client = v21_pack.load_client(target)
-            spec = (client.data.get("parameters") or {}).get("STR-11")
-            if not spec:
-                blockers.append("client codebook has no STR-11 (CEP) entry")
-            elif spec.get("status") != "not_applicable" and len(spec.get("options") or []) != 8:
-                blockers.append(f"client CEP has {len(spec.get('options') or [])} options, expected 8")
-            problems = v21_pack.client_problems(client)
-            blockers.extend(problems)
-            if not problems:
+            try:
+                v21_pack.require_client(cfg, run)
+            except (ValueError, FileNotFoundError) as exc:
+                blockers.append(str(exc))
+            else:
+                client = v21_pack.load_client(target)
                 info.append(f"client codebook: {target.name} "
                             f"({len(client.data.get('parameters') or {})} override(s), "
                             f"brief {client.data.get('brief_hash')})")
 
     if not (run / "creatives.json").is_file():
         warnings.append("creatives.json not found yet ? collection has not run")
-    warnings.append("brand-asset inventory: not modelled yet (Brand assets tab uses generic cue types)")
+    if cfg.get("brand_assets"):
+        from v21_strategy import load_assets
+        target = Path(cfg["brand_assets"])
+        target = target if target.is_absolute() else run / target
+        matrix_path = run / cfg.get("matrix", "v21_matrix.json")
+        if not target.is_file():
+            blockers.append(f"brand-asset inventory missing: {target}")
+        elif matrix_path.is_file():
+            try:
+                items = load_assets(target, _read(matrix_path))
+                info.append(f"brand-asset candidates: {len(items)} sourced; recognition untested")
+            except (ValueError, KeyError) as exc:
+                blockers.append(str(exc))
+    else:
+        warnings.append("no sourced brand-asset inventory: tab will not claim distinctive assets")
 
     for line in info:
         print("OK   ", line)

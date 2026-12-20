@@ -119,7 +119,9 @@ class PipelineTests(unittest.TestCase):
 
     def copy_pilot(self, folder):
         run = Path(folder) / "pilot"
-        shutil.copytree(self.PILOT, run)
+        # These tests exercise saved run state, not the generated Slidev deck.
+        # Copying its node_modules (~500 MB) into C: for each test can fill temp.
+        shutil.copytree(self.PILOT, run, ignore=shutil.ignore_patterns("deck_v21"))
         return run
 
     def test_status_is_not_complete_for_missing_run(self):

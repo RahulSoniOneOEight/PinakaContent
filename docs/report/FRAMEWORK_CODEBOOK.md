@@ -19,13 +19,13 @@ Three layers, in resolution order:
 |---|---|---|---|
 | 1 | Creative gate ladder | All Quality scores (STP, GET, TRU, REM, ACT, FIT) | **None** — universal scoring |
 | 2 | Category Entry Points (CEP) | `STR-11 Buying moment` | **Client codebook — required.** Moments are brand strategy, not category. |
-| 3 | Distinctive Brand Assets | `REM-01 Brand cues` | **Client codebook (recommended)** — the brand's own cue inventory (wordmark, pack, tagline, sonic). Option *types* are universal. |
+| 3 | Distinctive Brand Assets | `REM-01 Brand cues` + sourced `brand_assets.json` | **Client inventory** — candidate wordmarks/packs etc., with observed/checked creative IDs and a source link. Generic cue *types* are not distinctive assets; recognition needs a survey. |
 | 4 | Fogg B=MAP | `STP-02`, `GET-02`, `TRU-02`, `TRU-01` · `ACT-03`, `GET-01`, `ACT-08` · `ACT-04`, `ACT-06`, `ACT-02` | **Vertical** for the authority label inside `TRU-01`; everything else universal |
 | 5 | Cialdini's principles | `TRU-01`, `TRU-04`, `ACT-02`, `GET-03` | **Vertical** — who counts as an authority (`Dermat / expert` → `Roaster / coffee expert`) |
 | 6 | Brand vs sales mix (Binet & Field) | `STR-02 Buyer readiness`, `STR-03 Funnel job` | **None** |
 | 7 | Blue Ocean ERRC | Reads CEP output + Landscape | **Inherits CEP** — no parameters of its own |
 | 8 | Play map | Counts of any Choice option | **None** — counts whatever vocabulary exists |
-| 9 | Job-fit guardrails | `STR-03 Funnel job` + must-haves per stage | **Vertical** (stage must-haves); **client** if the brand's funnel differs |
+| 9 | Job-fit guardrails | `STR-03 Funnel job` + must-haves per stage | **Vertical** `job_fit` (four funnel stages); optional justified client override |
 | 10 | Impact × Effort | Actionables' impact/effort | **None** |
 | 11 | Concept diversity | `STR-11`, `STR-04`, `STP-03`, `STR-09`, `TRU-04` | **Inherits CEP** (`STR-11`) and the vertical `STR-04` promise labels |
 | 12 | 70/20/10 test split | Test-card `class` | **None** |
@@ -57,9 +57,13 @@ It reports, as blockers or warnings:
 1. **Vertical pack fit** — does any pack match `product_type`? No match = author a
    new vertical; never take the closest.
 2. **Client CEP codebook** — declared in `v21_config.json`? Present? Contains
-   `STR-11` with 8 options and a justification? Missing = blocked.
-3. **Brand-asset inventory** — the client's own cues, so the Brand assets tab
-   names real assets rather than generic cue types. Warning until supplied.
+   `STR-11` with 8 unique options, a justification and the current brief hash?
+   Missing/invalid = blocked on non-default packs, both at preflight and build.
+3. **Brand-asset inventory** — optional `brand_assets` path in `v21_config.json`.
+   Each candidate needs `name`, `how`, `evidence`, `observed_creatives`,
+   `checked_creatives`, and a linked `source_creative`. An absent inventory
+   leaves the Brand assets tab explicitly unassessed (not zero/unique). An
+   invalid declared inventory blocks the build. No recall quadrant is inferred.
 4. **Brief inputs** — positioning, jobs, entry points, proof. These are brief
    fields, not codebook, but a run without them produces a thinner ERRC and
    decision set.

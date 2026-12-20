@@ -109,7 +109,7 @@ def _play(focal_n, rival_n, coded):
     if not coded:
         return "No rival data"
     if not focal_n and not rival_n:
-        return "Untapped"
+        return "Not observed"
     if focal_n and not rival_n:
         return "Focal-only"
     if rival_n / coded >= 0.5:

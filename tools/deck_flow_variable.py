@@ -1,4 +1,4 @@
-"""Variable-creative deck writer (3..12 ads).
+"""Variable-creative deck writer (3..20 ads).
 
 Fixed main deck of seven slides, five comparison annexes, then one profile per
 remaining ad (up to two) and a set-comparison slide. The 12-ad path in
@@ -77,6 +77,7 @@ def _short(action):
         "Add a conversion layer": "Add a retargeting offer",
         "Make the purple clay": "Make one cue the signature",
         "Keep what works": "Keep the opening",
+        "Test recognition and uniqueness of a product-cue": "Test candidate-cue recall and uniqueness",
         "Show where to buy": "Name where to buy",
         "Add one hard trust": "Add hard proof",
         "Re-layout the C0-12": "Re-layout C0-12",
@@ -118,7 +119,7 @@ def cover(data, picks):
     fm = base.frontmatter(
         "cover", client=data.focal,
         subtitle="Creative benchmark · " + _month(data.m.get("date_seen")),
-        foot="<b>Today:</b> the decisions are on the roadmap · Pack: this deck + Sheet 1",
+        foot=f"Codebook: core-2.1 · {esc(data.d['codebook']['label'])} · Details: Sheet 1 Read me",
     )
     body = f"""<div class="hero">
 <div class="txt">
@@ -142,7 +143,7 @@ def glance(data, picks):
     d = _slide_data(data, "glance")
     cards = d["cards"]
     titles = {
-        "No place to buy shown": "We never say where to buy",
+        "No place to buy shown": "No place to buy named",
         "No hard trust signal": "No hard proof",
         "CTA is not a direct action": "The ask is soft",
     }
@@ -257,7 +258,7 @@ def choices(data, picks):
             continue
         filtered.append(c)
     picked, seen = [], set()
-    order = {"white_space": 0, "own_asset": 1, "lever_gap": 2, "moment": 3, "focal_only": 4}
+    order = {"white_space": 0, "asset_test": 1, "lever_gap": 2, "moment": 3, "focal_only": 4}
 
     def take(candidate):
         if candidate["source"] in seen:
@@ -266,7 +267,7 @@ def choices(data, picks):
         seen.add(candidate["source"])
 
     # With one brand ad, every parameter reads "only the brand uses it", so cap
-    # those at two and spend the rest of the slide on untapped plays.
+    # those at two and spend the rest of the slide on hypotheses to test.
     for c in [x for x in filtered if x["kind"] == "focal_only"][:2]:
         take(c)
     for c in sorted([x for x in filtered if x["kind"] not in ("focal_only", "park")],
@@ -290,20 +291,20 @@ def choices(data, picks):
             title = "Build the brand later"
             move = "Fix the buying step first; plan a brand film after"
         elif kind == "moment":
-            title = f"Defend {op}" if op else "Own a buying moment"
-            move = "Brief one ad for this moment"
-        elif kind == "own_asset":
-            title = f"Make {op} a signature" if op and len(op) < 28 else "Make one asset a signature"
-            move = "Use it in every ad"
+            title = f"Test {op}" if op else "Test a buying moment"
+            move = "Validate the moment before scaling"
+        elif kind == "asset_test":
+            title = f"Test recall of {op}" if op and len(op) < 28 else "Test an asset for recall"
+            move = "Check recognition before scaling"
         elif kind == "lever_gap":
             principle = c["source"].split(" \u00b7 ")[-1]
             title = f"Add {principle}"
             move = "Add the missing proof"
         elif kind == "focal_only":
-            title = f"Own {op}" if op and len(op) < 24 else "Own the difference"
-            move = "Make more of it"
+            title = f"Test {op}" if op and len(op) < 24 else "Test the difference"
+            move = "Validate in more ads first"
         else:
-            title = f"Own {op}" if op and len(op) < 24 else "Own an unmet need"
+            title = f"Test {op}" if op and len(op) < 24 else "Test an unobserved idea"
             if "Fast results" in c["fact"]:
                 move = "Make the fastest credible proof the headline"
             else:
@@ -316,7 +317,7 @@ def choices(data, picks):
     )
     fm = base.frontmatter(
         "main", eyebrow="Strategic choices",
-        title="Our position: own the unmet need",
+        title="Test the next differentiator",
         foot=f"Each card names the Sheet 2 tab it comes from. Treat moves as bets: {data.m['rival_exact']} of {data.m['n_rival']} rival ads are exact matches.",
     )
     if len(cards) <= 3:
@@ -353,7 +354,7 @@ def grid(data, picks):
         arr = ",".join(f"{{w:'{js(w)}',e:'{js(e)}'}}" for w, e in items)
         quads.append(f'<Quad tone="{tone}" title="{esc(title)}" sub="{esc(sub)}" :items="[{arr}]" />')
     fm = base.frontmatter(
-        "main", eyebrow="What we do",
+        "main", eyebrow="What to do next",
         title="Keep the opening, fix the close, test the next bet",
         foot="From Sheet 2 › Actionables and Scorecard B.",
     )
@@ -423,8 +424,9 @@ This is the whole sample in one table; use it to compare the profiles.
 
 def method(data, picks):
     brands = ", ".join(data.m["brands"])
+    codebook = f"core-2.1 · {data.d['codebook']['label']}"
     fm = base.frontmatter(
-        "annex", eyebrow="Annex ? Method and sample",
+        "annex", eyebrow="Annex · Method and sample",
         title="What this sample can and cannot say",
         foot="Source: the two workbook tabs; counts are strict.",
     )
@@ -434,12 +436,12 @@ def method(data, picks):
 <tr><td class="k">Brands</td><td>{esc(brands)}</td></tr>
 <tr><td class="k">Focal ads</td><td>{len(data.fids)}</td></tr>
 <tr><td class="k">Rival ads</td><td>{len(data.rids)}</td></tr>
-<tr><td class="k">Parameters</td><td>69 v2.1 parameters</td></tr>
+<tr><td class="k">Codebook</td><td>69 parameters · {esc(codebook)}</td></tr>
 <tr><td class="k">Evidence</td><td>Frame and link per ad; workbook notes per parameter</td></tr>
 <tr><td class="k">Confidence</td><td>{esc(sample_confidence(len(data.creatives), len(data.rids)))} — {len(data.rids)} rival ads ({len(data.creatives)} ads in all)</td></tr>
 </tbody></table>
 
-<div class="band"><p><b>Read:</b> this is direction from a small sample, not a market rule. The full benchmark needs more creatives per brand.</p></div>
+<div class="band"><p><b>Read:</b> directional sample, not a market rule; confirm with more ads per brand.</p></div>
 
 <!--
 Say the sample size and the confidence before any recommendation. Do not let a small run read as a category law.
@@ -471,6 +473,7 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     data = DeckData(json.loads(data_path.read_text(encoding="utf-8")))
     data.path = str(data_path)
     data.d["product"] = matrix.get("product", "")
+    data.d["codebook"] = base.workbook_codebook(sheet1)
 
     slide3 = _slide_data(data, "annotated-ad")["creative"]
     remaining_focal = [c for c in data.fids if c != slide3]

@@ -541,6 +541,12 @@ def v21(run):
         from v21_rules import OPTIONS as CORE_OPTIONS
         matrix["_pack_options"] = pack.engine_options(CORE_OPTIONS)
         matrix["_pack_na"] = pack.not_applicable
+    from v21_strategy import load_assets
+    assets_path = config.get("brand_assets")
+    if assets_path:
+        assets_path = Path(assets_path)
+        assets_path = assets_path if assets_path.is_absolute() else run / assets_path
+    assets = load_assets(assets_path, matrix)
     engine = Engine(matrix)
     insights = engine.generate()
     actions = engine.actions(insights)
@@ -584,15 +590,17 @@ def v21(run):
             book = load_workbook(target)
             v21_pack.apply_to_workbook(book, pack)
             v21_pack.apply_to_lookup_tabs(book, pack)
+            v21_pack.align_matrix_validation(book, pack)
             book.save(target)
     provenance = None
     if pack is not None:
         who = Path(client_path).stem if client_path else "category default"
         excluded = ", ".join(sorted(pack.not_applicable)) or "none"
-        provenance = (f"core-2.1 ? pack {pack.id} ? client {who} ? "
+        provenance = (f"core-2.1 · pack {pack.id} · client {who} · "
                       f"not applicable in this pack: {excluded}")
     import v21_sheet_tabs
-    v21_sheet_tabs.finish(path("out1"), path("out2"), matrix, provenance=provenance)
+    v21_sheet_tabs.finish(path("out1"), path("out2"), matrix, provenance=provenance,
+                          pack=pack, assets=assets)
     cache_deliverables(path("out1"), path("out2"))
     memo = path("memo") if config.get("memo") else None
     if n_creatives > 12 or arbitrary:
