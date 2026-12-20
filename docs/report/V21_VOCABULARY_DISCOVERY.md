@@ -355,16 +355,37 @@ default exclusion, approval gating, pack + client codebook writing, and the
 | Discovery reads stale/partial media | Reuse `creatives.json`/`analysis/` (already reviewed), not raw downloads |
 | Extra model cost | Discovery is a single draft+QC pass, same budget shape as today's authoring job |
 
-## 10. Open questions
+## 10. Decisions (2026-12-20) and remaining opens
 
-1. Should discovery run automatically in `pipeline.py v21`, or only via an explicit
-   `pipeline.py <run> discover` stage? (Recommend: explicit `discover` stage +
-   `--preflight` awareness, to keep the build loop deterministic and cheap.)
-2. Min sample for a *client* CEP proposal: 1 focal ad today — do we require a
-   minimum focal count before proposing client moments, or always propose and mark
-   Directional?
-3. Should `count_rationale` be human-reviewed for every deviation, or only for
-   deviations beyond the range?
+**Resolved and implemented:**
+
+1. **Flow is two-pass:** Pass 1 research (search + short LLM, supplied as
+   `category_research.json`) runs after the brief/competitors are approved;
+   Pass 2 reconciles with observed ads/measures into `proposal.json`. Research is
+   the prior; the observed ads decide what is real.
+2. **Research seeds a lighter authoring gate (replaces manual two-model
+   authoring):** mechanical validation + evidence-derived confidence feed the
+   existing fail-closed rule; a single **human approval checkbox**
+   (`--human-approved` / `approval.json`) writes the pack + client codebook.
+   No independent model is called.
+3. **Research-only options are off by default:** they enter only with the human
+   approval checkbox and ship `provisional`. An unapproved proposal writes
+   nothing (`awaiting_approval`).
+4. **Search scope (agent-supplied):** Pass 1 research may use the brand site,
+   competitor sites and category web search (reviews, how-to content, category
+   glossaries), restricted to public pages; every candidate carries a `source`
+   URL in `category_research.json`.
+5. **Stage is explicit:** `pipeline.py <run> research` (Pass 1 + reconcile) and
+   `v21_pack_author.py --auto [--human-approved]`. The `v21` build loop stays
+   deterministic and unchanged.
+
+**Still open:**
+
+- Minimum focal count before proposing *client* CEP moments from ads (today the
+  proposal marks Directional and the human approval checkbox is the gate).
+- Whether `count_rationale` should be human-reviewed for every deviation or only
+  for deviations beyond the range (today: one line is required for any deviation
+  from the core count).
 
 ---
 
