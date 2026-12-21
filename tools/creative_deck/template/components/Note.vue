@@ -1,11 +1,11 @@
 <script setup>
 // Numbered annotation that matches a pin on AnnotatedAd.
-defineProps({ n: [String, Number], title: String, good: Boolean })
+defineProps({ n: [String, Number], title: String, sub: String, good: Boolean })
 </script>
 <template>
   <div class="note">
     <div class="badge" :class="{ good }"><span>{{ n }}</span></div>
-    <div class="nb"><h3>{{ title }}</h3><p><slot /></p></div>
+    <div class="nb"><h3>{{ title }}</h3><p><slot /></p><p v-if="sub" class="sub">{{ sub }}</p></div>
   </div>
 </template>
 <style scoped>
@@ -16,4 +16,5 @@ defineProps({ n: [String, Number], title: String, good: Boolean })
 .nb { display: flex; flex-direction: column; gap: 2px; }
 h3 { font-size: 19px; }
 p { font-size: 16px; }
+.sub { font-size: 14px; color: var(--muted); }
 </style>

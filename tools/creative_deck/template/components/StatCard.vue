@@ -4,6 +4,7 @@ defineProps({
   big: String,
   title: String,
   text: String,
+  sub: String,
   read: String,
   to: [String, Number],
   label: String,
@@ -19,6 +20,7 @@ defineProps({
     </div>
     <h3>{{ title }}</h3>
     <p class="txt">{{ text }}</p>
+    <p v-if="sub" class="sub">{{ sub }}</p>
     <p v-if="read" class="read">{{ read }}</p>
     <Link v-if="to" class="lk" :to="String(to)">{{ label }} ↗ slide {{ to }}</Link>
   </div>
@@ -33,6 +35,8 @@ defineProps({
 .good .big { color: var(--good-ink); }
 h3 { font-size: 19px; line-height: 1.2; }
 .txt { font-size: 15px; line-height: 1.35; }
-.read { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.3; color: var(--muted); }
+.sub { margin-top: 2px; padding-top: 8px; border-top: 1.5px dashed var(--bad); font-size: 14px; line-height: 1.3; color: var(--muted); }
+.good .sub { border-top-color: var(--good); }
+.read { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.3; color: var(--muted); }
 .lk { margin-top: auto; font-size: 15px; }
 </style>

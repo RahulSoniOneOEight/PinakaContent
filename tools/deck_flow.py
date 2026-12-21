@@ -610,6 +610,8 @@ def scorecard(data: DeckData, picks):
 
 <p class="lead"><b>Behind:</b> {group('Behind rivals')} · <b>Weak everywhere:</b> {group('Category-wide gap')} · <b>Ahead:</b> {group('Ahead')}</p>
 
+<p class="lead">Stage key: Attention grab · Message clarity · Reason to believe · Brand recall · Buying step · Placement fit.</p>
+
 <!--
 Read across the Act row: the best rival meets most of the buying-stage benchmark, we meet half.
 -->"""
@@ -623,19 +625,19 @@ def fogg(data: DeckData, picks):
     fix = info["fix_first"].get(data.focal)
     titles = {
         "Prompt": "Motivation and ability are there; the prompt is not",
-        "Motivation": "People could buy it; the ad gives no reason to want it",
+        "Motivation": "Buying is easy; desire to act is the lowest part",
         "Ability": "People want it, but buying is hard",
     }
     reads = {
         "Prompt": "behaviour happens when motivation, ability and a prompt meet. Our prompt is weakest: soft asks and no reason to act now. Fix it before sharpening the message.",
-        "Motivation": "behaviour happens when motivation, ability and a prompt meet. Our motivation is weakest: the opening gives no reason to care. Fix that before the ask.",
+        "Motivation": "behaviour happens when motivation, ease and a trigger meet. Motivation is the lowest part here (not a blocker); add one sharper reason to want it before the ask.",
         "Ability": "behaviour happens when motivation, ability and a prompt meet. Our ability is weakest: the route to buy is unclear. Fix the buying step first.",
     }
     f = frontmatter(
         "annex", eyebrow="Annex 1b \u00b7 Fogg behaviour model",
         title=titles.get(fix, "People want it and could buy it; nobody asks them"),
         back="{{slide:glance}}",
-        foot="Source: Sheet 2 \u203a Fogg - why no action (BJ Fogg, Stanford Behavior Design Lab). Shaded = the part to fix first.",
+        foot="Source: Sheet 2 \u203a Fogg - why no action (BJ Fogg, Stanford Behavior Design Lab). Motivation = desire \u00b7 Ability = ease \u00b7 Prompt = trigger. Shaded = the part to fix first.",
     )
     header = "".join(f'<th class="c">{esc(short_brand(b))}</th>' for b in brands)
     lows = {b: min(rows, key=lambda r: int(str(r.get(b, "0")).rstrip("%") or 0))["part"] for b in brands}
