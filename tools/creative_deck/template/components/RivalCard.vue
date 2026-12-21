@@ -15,7 +15,7 @@ defineProps({ src: String, alt: String, label: String, link: String, icon: { typ
 </template>
 <style scoped>
 .rc { flex: 1; height: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.im { height: 230px; border-radius: 8px; overflow: hidden; background: #fff; } .im img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.im { height: 230px; border-radius: 8px; overflow: hidden; background: #fff; } .im img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .rc-head { display: flex; align-items: center; gap: 8px; }
 .ic { width: 28px; height: 28px; flex: none; border-radius: 8px; background: var(--bad-50); color: var(--bad-ink); display: flex; align-items: center; justify-content: center; font-size: 17px; }
 .bn { font-family: var(--display); font-size: 17px; font-weight: 700; color: var(--ink); }

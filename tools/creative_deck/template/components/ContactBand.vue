@@ -22,7 +22,7 @@ defineProps({ name: String, role: String, phone: String, wa: String, call: Strin
 .cr { display: flex; gap: 24px; align-items: center; }
 .ci { font-size: 16px; color: #F7F5F1; display: flex; gap: 6px; align-items: center; } .ci span { color: var(--bad-lt); font-size: 20px; } .ci a { color: #F7F5F1; }
 .btn { background: var(--bad-lt); color: var(--ink) !important; border-radius: 999px; padding: 6px 16px; font-size: 16px; font-weight: 600; }
-.qr { width: 80px; height: 80px; border-radius: 8px; }
+.qr { width: 104px; height: 104px; border-radius: 8px; }
 .qt { width: 200px; display: flex; flex-direction: column; gap: 2px; justify-content: center; }
 .ce { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dark-muted); font-weight: 600; } .qt p { font-size: 16px; color: #F7F5F1; }
 </style>

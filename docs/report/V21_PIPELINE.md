@@ -536,7 +536,7 @@ generated slide markdown for any run:
 - scorecard / sample: Stage key line;
 - Fogg: `Motivation = desire · Ability = ease · Prompt = trigger`;
 - flags: never blank (warning table, empty state + watch items);
-- method: `Indicative (small sample)`, framework line, no `Directional`.
+- method: `Small sample (N rival ads)`, framework line, no `Directional`.
 
 The pitch stage checks:
 

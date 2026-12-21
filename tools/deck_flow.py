@@ -59,6 +59,53 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
+NOTE_PLAIN = {
+    "Hook sharpness": "Opening hook", "Text legibility": "Text readability",
+    "Why this brand": "Differentiation", "Why us": "Differentiation",
+    "Brand colour use": "Brand colour", "CTA wording": "Call to action",
+    "Trust signals": "Proof", "Subject size": "Subject size",
+    "Safe zones": "Safe zones", "Copy fit": "Copy length",
+    "Problem → fix link": "Problem link", "Text load": "Text volume",
+}
+
+NOTE_BODY = {
+    ("Hook sharpness", "No hook"): "The ad gives no reason to stop scrolling.",
+    ("Hook sharpness", "Generic"): "The opening is a product name or mood, not a specific hook.",
+    ("Hook sharpness", "Sharp"): "The opening names a specific problem or promise.",
+    ("Trust signals", "None"): "No proof shown (no reviews or experts).",
+    ("Trust signals", "Creator as user"): "A creator mentions the product; no hard proof shown.",
+    ("Why us", "Generic"): "The claim could be any premium brand.",
+    ("Why this brand", "Generic"): "The claim could be any premium brand.",
+    ("Why us", "Claimed edge"): "A claimed edge — not yet backed by proof.",
+    ("Copy fit", "Truncated"): "The copy gets cut off in the feed.",
+    ("Copy fit", "Fits"): "The copy fits the feed.",
+    ("Text legibility", "Low"): "Key text is hard to read.",
+    ("Text legibility", "Medium"): "Some supporting text is hard to read.",
+    ("Text legibility", "High"): "Text is easy to read.",
+    ("Message clarity", "Clear & early"): "Brand, variant and life stage are clear at a glance.",
+    ("Message clarity", "Unclear"): "The message is not clear at a glance.",
+    ("Brand colour use", "Accent"): "Brand colour is an accent only.",
+    ("Brand colour use", "Leading"): "Brand colour leads the frame.",
+    ("Brand colour use", "Absent"): "No brand colour on screen.",
+    ("Problem → fix link", "Implied"): "The problem is only implied, not shown.",
+    ("Problem → fix link", "Explicit"): "The problem and the fix are both shown.",
+    ("Text load", "No text"): "There is no on-image text at all.",
+    ("Text load", "Heavy"): "Too many words on the image.",
+    ("Text load", "Light"): "The image copy is short.",
+    ("Safe zones", "Key element covered"): "A key element sits under the platform UI.",
+    ("Safe zones", "Clear"): "Key elements sit inside the safe area.",
+}
+
+
+def plain_note(param, label, evidence=""):
+    """Plain-English sentence for a check: a label template, else the evidence."""
+    key = (str(param), str(label))
+    if key in NOTE_BODY:
+        return NOTE_BODY[key]
+    ev = str(evidence or "").split(". ")[0].strip()
+    return ev or str(label or "")
+
+
 def bullet_list(text: str, limit: int = 3) -> str:
     """Short bullet list for annotation notes; never a paragraph dump."""
     parts = [p.strip(" .") for p in re.split(r";\s*|\s+-\s+", text) if p.strip(" .")]
@@ -80,6 +127,14 @@ def short_brand(name):
 
 def title_ok(title):
     return len(title) <= 55
+
+
+def _clip(text, width=70):
+    text = " ".join(str(text).split())
+    if len(text) <= width:
+        return text
+    cut = text[:width].rsplit(" ", 1)[0]
+    return cut.rstrip(",.;:")
 
 
 def _month(value):
@@ -539,7 +594,7 @@ def offer(data: DeckData, picks):
     )
     body = f"""<div class="row grow">
 <OfferCol tone="a" icon="database" title="A · Available in the pack" sub="This deck + Sheet 1: Parameters and Scores" :items="[{{icon:'book',w:'Parameter definitions',e:'{len(data.d['matrix'])} parameters, options, how to assess'}},{{icon:'chart-bar',w:'Ad-by-ad analysis',e:'{len(data.creatives)} ads × {len(data.m['brands'])} brands, coded and scored'}},{{icon:'tool',w:'Scorecard and fix list',e:'Every stage, every check, the exact fix'}},{{icon:'link',w:'Evidence and links',e:'Notes per ad and links to the originals'}}]" />
-<OfferCol tone="b" icon="bulb" title="B · Available on request" sub="Sheet 2: Insights and Strategy, on a free call" :items="[{{icon:'search',w:'Strategy and decision grids',e:'Where to compete, moments to test, brand cues'}},{{icon:'bolt',w:'Ranked actions and insights',e:'{len(data.actions)} actions with KPIs; owners and tests to assign; {len(data.insights)} insights'}},{{icon:'key',w:'Frameworks explained',e:'How each lens works; a brief template'}},{{icon:'send',w:'Creative production plan',e:'Briefs, test cells and a 12-week schedule'}}]" />
+<OfferCol tone="b" icon="bulb" title="B · Available on request" sub="Sheet 2: Insights and Strategy, on a free call" :items="[{{icon:'search',w:'Strategy and decision grids',e:'Where to compete, moments to test, brand cues'}},{{icon:'bolt',w:'Ranked actions and insights',e:'{len(data.actions)} actions with KPIs; owners and tests to assign; {len(data.insights)} supporting insights'}},{{icon:'key',w:'Frameworks explained',e:'How each model works; a brief template'}},{{icon:'send',w:'Creative production plan',e:'Briefs, test cells and a 12-week schedule'}}]" />
 </div>
 
 <ContactBand name="Rahul Soni" role="Founder, Pinaka Intelligence" phone="+91 96643 69464" wa="https://wa.me/919664369464" call="https://calendly.com/rs-pinakaintelligence/30min" linkedin="linkedin.com/in/rsoni001" />
@@ -552,6 +607,14 @@ A is in the pack now. B is walked through on a free 30-minute call; book with th
 
 # ------------------------------------------------------------------ annex writers
 
+def _plain_candidate(text):
+    """'Message clarity: Clear & early' -> a plain sentence from the shared map."""
+    parts = str(text or "").split(":", 1)
+    if len(parts) == 2:
+        return plain_note(parts[0].strip(), parts[1].strip())
+    return str(text or "")
+
+
 def facts(data: DeckData, picks):
     all_cards = slide_data(data.path, "facts")["ads"]
     cards = all_cards[:3]
@@ -559,9 +622,9 @@ def facts(data: DeckData, picks):
     for a in cards:
         cid = a["creative"]
         scores = {k: round(v, 2) for k, v in a["scores"].items() if v is not None}
-        # Keep the parameter name with its label: 'Sharp' alone says nothing.
-        keep = a["keep_candidates"][0] if a["keep_candidates"] else ""
-        fixes = list(a["fix_candidates"][:2])
+        keep_raw = a["keep_candidates"][0] if a["keep_candidates"] else ""
+        keep = _plain_candidate(keep_raw) if keep_raw else ""
+        fixes = [_plain_candidate(x) for x in a["fix_candidates"][:2]]
         arr = ",".join(f"'{js(x)}'" for x in fixes)
         score_js = ",".join(f"{k}:{v}" for k, v in scores.items())
         fit_attr = '' if (data.card(cid).get("format") or "").lower() == "video" else ' fit="contain"'
@@ -572,14 +635,19 @@ def facts(data: DeckData, picks):
     f = frontmatter(
         "annex", eyebrow="Annex 1 · Facts about our ads",
         title=f"How your {len(data.fids)} ads are built",
-        foot="% of benchmark met per stage (shaded = under 60%). Source: Sheet 1 › Scorecard A, Fix list. Tables in Annex 1: scorecard (slide 9) › Fogg (slide 10) › red flags (slide 11).",
+        foot="Shaded = under 60% of benchmark met. Source: Sheet 1 › Scorecard A, Fix list. Tables: slides 9–11.",
     )
-    body = f"""<div class="row grow">
+    wrap_style = "max-width:560px" if len(cards) == 1 else ""
+    key = ('<p class="lead">Stage key: Stop — First 3 seconds · Get — Message clarity · '
+           'Trust — Reason to believe · Remember — Brand recall · Act — Buying step · Fit — Placement fit.</p>')
+    body = f"""<div class="row grow"{f' style="{wrap_style}"' if wrap_style else ''}>
 {chr(10).join(cards_html)}
 </div>
 
+{key}
+
 <!--
-This is how our ads are built; nothing to debate. Strong openings, a weak close, and no buy route on any of the three.
+This is how our ads are built; nothing to debate.
 -->"""
     return f, body
 
@@ -589,7 +657,31 @@ def scorecard(data: DeckData, picks):
     rows = info["rows"]
     brands = [b for b in info["brands"] if b != data.focal]
     trail = [r["stage"] for r in rows if r["gap_class"] == "hi" and r["stage"] != "Overall"]
-    if trail:
+
+    def gap_num(text):
+        digits = re.sub(r"[^0-9]", "", str(text or ""))
+        return int(digits) if digits else 0
+
+    # Title leads with the biggest gaps (e.g. "… trails by 75 pts at Stop and Trust").
+    worst_num, worst_stages = 0, []
+    for r in rows:
+        if r["stage"] == "Overall":
+            continue
+        g = str(r.get("gap") or "")
+        if "−" in g or "-" in g:
+            n = gap_num(g)
+            if n > worst_num:
+                worst_num, worst_stages = n, [r["stage"]]
+            elif n == worst_num and n > 0:
+                worst_stages.append(r["stage"])
+    if worst_stages and worst_num >= 40:
+        joined = ", ".join(worst_stages[:-1]) + (" and " if len(worst_stages) > 1 else "") + worst_stages[-1]
+        title = f"{data.focal} trails by {worst_num} pts at {joined}"
+        if len(title) > 55:
+            title = f"{data.focal} trails by {worst_num} pts on {len(worst_stages)} stages"
+        if len(title) > 55:
+            title = f"{data.focal} trails at {joined}"
+    elif trail:
         joined = ", ".join(trail[:-1]) + (" and " if len(trail) > 1 else "") + trail[-1]
         title = f"{data.focal} trails at {joined}"
         if len(title) > 55:
@@ -597,7 +689,7 @@ def scorecard(data: DeckData, picks):
     else:
         title = f"{data.focal} is on par with the category"
     header = "".join(f'<th class="c">{esc(short_brand(b))}</th>' for b in brands)
-    _explain = {"Stop": "grab attention", "Get": "message clarity", "Trust": "reason to believe",
+    _explain = {"Stop": "first 3 seconds", "Get": "message clarity", "Trust": "reason to believe",
                 "Remember": "brand recall", "Act": "buying step", "Fit": "placement fit",
                 "Overall": "whole ad"}
 
@@ -622,28 +714,40 @@ def scorecard(data: DeckData, picks):
         cells = "".join(f'<td class="c">{esc(r.get(b, "–"))}</td>' for b in brands)
         expl = _explain.get(r["stage"], "")
         imp = _imply(r.get(data.focal), r["gap"])
+        g = str(r.get("gap") or "")
+        n = gap_num(g)
+        neg = ("−" in g) or ("-" in g)
+        gcls = "hi" if neg and n >= 40 else ("mild" if neg and n > 0 else r["gap_class"])
         body_rows.append(
             f'<tr><td class="k">{esc(r["stage"])} <span class="sub">· {esc(expl)}</span></td>'
             f'<td class="c k">{esc(r.get(data.focal))} <span class="m">· {esc(imp)}</span></td>'
-            f'{cells}<td class="c">{esc(r["rivals"])}</td><td class="c {r["gap_class"]}">{esc(r["gap"])}</td></tr>'
+            f'{cells}<td class="c">{esc(r["rivals"])}</td><td class="c {gcls}">{esc(r["gap"])}</td></tr>'
         )
     groups = info["verdict_groups"]
+
     def group(name, limit=2):
-        vals = [v if v == "CTA wording" else v.lower() for v in groups.get(name, [])][:limit]
-        return ", ".join(vals) if vals else "none"
+        vals = [v if v == "CTA wording" else v.lower().replace(" → ", " to ")
+                for v in groups.get(name, [])][:limit]
+        return ", ".join(vals) if vals else ""
+
+    lead_bits = []
+    for label, key in (("Behind", "Behind rivals"), ("Weak everywhere", "Category-wide gap"), ("Ahead", "Ahead")):
+        val = group(key)
+        if val:
+            lead_bits.append(f"<b>{label}:</b> {val}")
+    lead = f'<p class="lead">{" · ".join(lead_bits)}</p>\n' if lead_bits else ""
     f = frontmatter(
         "annex", eyebrow="Annex 1a · Scorecard", title=title,
         back="{{slide:glance}}",
-        foot="% of benchmark met = average of each stage’s scored checks (2 meets, 1 partly, 0 misses). Source: Sheet 1 › Scorecard A, B.",
+        foot="Gap = your score − rivals' average. % of benchmark met = average of each stage’s scored checks (2 meets, 1 partly, 0 misses). Source: Sheet 1 › Scorecard A, B.",
     )
     body = f"""<table class="t roomy"><tbody>
-<tr><th>Stage of the ad</th><th class="c">{esc(data.focal)}</th>{header}<th class="c">Rivals ({data.m['n_rival']})</th><th class="c">Gap</th></tr>
+<tr><th>Stage of the ad</th><th class="c">{esc(data.focal)}</th>{header}<th class="c">Rivals avg ({data.m['n_rival']})</th><th class="c">Gap</th></tr>
 {chr(10).join(body_rows)}
 </tbody></table>
 
-<p class="lead"><b>Behind:</b> {group('Behind rivals')} · <b>Weak everywhere:</b> {group('Category-wide gap')} · <b>Ahead:</b> {group('Ahead')}</p>
-
-<p class="lead">Stage key: Attention grab · Message clarity · Reason to believe · Brand recall · Buying step · Placement fit.</p>
+{lead}
+<p class="lead">Stage key: First 3 seconds (Stop) · Message clarity · Reason to believe · Brand recall · Buying step · Placement fit.</p>
 
 <!--
 Read across the Act row: the best rival meets most of the buying-stage benchmark, we meet half.
@@ -657,32 +761,37 @@ def fogg(data: DeckData, picks):
     rows = info["rows"]
     fix = info["fix_first"].get(data.focal)
     titles = {
-        "Prompt": "Motivation and ability are there; the prompt is not",
-        "Motivation": "Buying is easy; desire to act is the lowest part",
+        "Prompt": "People are ready; the ask is missing",
+        "Motivation": "Desire to buy is the weakest driver",
         "Ability": "People want it, but buying is hard",
     }
     reads = {
-        "Prompt": "behaviour happens when motivation, ability and a prompt meet. Our prompt is weakest: soft asks and no reason to act now. Fix it before sharpening the message.",
-        "Motivation": "behaviour happens when motivation, ease and a trigger meet. Motivation is the lowest part here (not a blocker); add one sharper reason to want it before the ask.",
-        "Ability": "behaviour happens when motivation, ability and a prompt meet. Our ability is weakest: the route to buy is unclear. Fix the buying step first.",
+        "Prompt": "Desire, ease and a trigger have to meet for someone to act. The trigger is weakest: soft asks and no reason to act now. Fix the trigger before sharpening the message.",
+        "Motivation": "Desire, ease and a trigger have to meet for someone to act. Desire to buy is the lowest part here (not a blocker); add one sharper reason to want it before the ask.",
+        "Ability": "Desire, ease and a trigger have to meet for someone to act. Ease is weakest: the route to buy is unclear. Fix the buying step first.",
     }
     f = frontmatter(
-        "annex", eyebrow="Annex 1b \u00b7 Fogg behaviour model",
+        "annex", eyebrow="Annex 1b \u00b7 Buying-behaviour model",
         title=titles.get(fix, "People want it and could buy it; nobody asks them"),
         back="{{slide:glance}}",
-        foot="Source: Sheet 2 \u203a Fogg - why no action (BJ Fogg, Stanford Behavior Design Lab). Motivation = desire \u00b7 Ability = ease \u00b7 Prompt = trigger. Shaded = the part to fix first.",
+        foot="Source: Sheet 2 \u203a Fogg - why no action (BJ Fogg, Stanford Behavior Design Lab). Motivation = desire \u00b7 Ability = ease \u00b7 Prompt = trigger. Shaded = the part to fix first for your brand.",
     )
     header = "".join(f'<th class="c">{esc(short_brand(b))}</th>' for b in brands)
     lows = {b: min(rows, key=lambda r: int(str(r.get(b, "0")).rstrip("%") or 0))["part"] for b in brands}
+    focal_low = lows.get(data.focal)
     body_rows = []
     for r in rows:
         cells = "".join(
-            f'<td class="c{" hi" if lows.get(b) == r["part"] else ""}">{esc(r.get(b, "?"))}</td>' for b in brands
+            f'<td class="c{" hi" if b == data.focal and focal_low == r["part"] else ""}">{esc(r.get(b, "?"))}</td>'
+            for b in brands
         )
         body_rows.append(f'<tr><td class="k">{esc(r["part"])}</td><td>{esc(r["fed_by"])}</td>{cells}</tr>')
-    fix_cells = "".join(f'<td class="c hi">{esc(info["fix_first"].get(b, "?"))}</td>' for b in brands)
+    fix_cells = "".join(
+        f'<td class="c{" hi" if b == data.focal else ""}">{esc(info["fix_first"].get(b, "?") if b == data.focal else "–")}</td>'
+        for b in brands
+    )
     body = f"""<table class="t roomy"><tbody>
-<tr><th style="width:170px">Part</th><th>Fed by these checks</th>{header}</tr>
+<tr><th style="width:170px">Driver</th><th>Fed by</th>{header}</tr>
 {chr(10).join(body_rows)}
 <tr><td class="k">Fix first</td><td></td>{fix_cells}</tr>
 </tbody></table>
@@ -713,10 +822,25 @@ def _flag_phrase(name):
     return FLAG_PHRASE.get(str(name).lower(), str(name).lower())
 
 
+def _clip_fix(text, width=140):
+    """Clip a fix at a word boundary — never mid-sentence word like 'line 2'."""
+    text = " ".join(str(text or "").split())
+    if len(text) <= width:
+        return text
+    cut = text[:width].rsplit(" ", 1)[0].rstrip(",.;: ")
+    return cut + "…"
+
+
+_WRONG_PLAIN = {"Implied": "Only implied — not shown",
+                "No text": "No on-image text",
+                "None": "Nothing shown"}
+
+
 def flags(data: DeckData, picks):
     info = slide_data(data.path, "flags")
     cols = info["columns"]
     rows = info["rows"]
+    single = len(cols) == 1
     _param_plain = {"Text legibility": "Text readability", "Why us": "Differentiation",
                     "Why this brand": "Differentiation", "Brand colour use": "Brand colour",
                     "CTA wording": "Call to action", "Hook sharpness": "Opening hook",
@@ -729,14 +853,19 @@ def flags(data: DeckData, picks):
     if rows:
         watch_items = watch_items[:max(0, 6 - len(rows))]
     if watch_items:
-        lis = "".join(
-            f'<li><b>{esc(_param_plain.get(w["param"], w["param"]))}</b>'
-            f' <span class="m">({esc(w["param"])} · {esc(w["label"])})</span> — {esc((w["fix"] or "")[:110])}</li>'
+        wr = "".join(
+            f'<tr><td class="k">{esc(_param_plain.get(w["param"], w["param"]))}</td>'
+            f'<td>{esc(_WRONG_PLAIN.get(str(w.get("label")), w.get("label") or ""))}</td>'
+            f'<td>{esc(_clip_fix(w.get("fix") or ""))}</td></tr>'
             for w in watch_items
         )
         watch_html = ('<div class="watch"><h4>Watch items — below benchmark, not yet red flags</h4>'
-                      f'<ul>{lis}</ul></div>')
-    header = "".join(f'<th class="c">{esc(c)}</th>' for c in cols)
+                      '<table class="t compact"><tr><th>Item</th><th>What’s wrong</th><th>Fix</th></tr>'
+                      f'{wr}</table></div>')
+    if single:
+        header = f'<th class="c">{esc(short_brand(data.focal))} · {esc(cols[0])}</th>'
+    else:
+        header = "".join(f'<th class="c">{esc(c)}</th>' for c in cols)
     body_rows = []
     for r in rows:
         cells = "".join(
@@ -759,25 +888,36 @@ No focus flag fired on this ad; that is good news, so show an explicit empty sta
     else:
         if len(all_hit) >= 2:
             a, b = _flag_phrase(all_hit[0]), _flag_phrase(all_hit[1])
-            title = f"Two flags hit every {data.focal} ad: {a}, {b}"
-            if not title_ok(title):
-                title = f"Every {data.focal} ad: {a}, {b}"
+            if single:
+                title = f"Your ad ({cols[0]}): {a}, {b}"
+                if not title_ok(title):
+                    title = f"Your ad: {a}, {b}"
+            else:
+                title = f"Two flags hit every {data.focal} ad: {a}, {b}"
+                if not title_ok(title):
+                    title = f"Every {data.focal} ad: {a}, {b}"
             if not title_ok(title):
                 title = "The flags that hit every ad"
         elif all_hit:
-            title = f"Every {data.focal} ad trips one flag"
+            if single:
+                title = f"Your ad ({cols[0]}): {_flag_phrase(all_hit[0])}"
+                if not title_ok(title):
+                    title = f"Your ad: {_flag_phrase(all_hit[0])}"
+            else:
+                title = f"Every {data.focal} ad trips one flag"
             if not title_ok(title):
                 title = "The flags that hit every ad"
         else:
             title = "The flags that hit every ad"
         if len(rows) == 1:
-            who = (f"the {data.focal} ad" if len(cols) == 1
-                   else f"all {len(cols)} {data.focal} ads")
+            who = (f"the {data.focal} ad" if single else f"all {len(cols)} {data.focal} ads")
             read = (f"one flag fires on {who}; "
                     f"rivals avoid it in {rows[0]['rivals']} of their ads.")
-        elif len(cols) == 1:
-            read = (f"the top rows hit the {data.focal} ad and most rivals avoid them; "
-                    "lower rows are single-ad fixes.")
+        elif single:
+            n = len(rows)
+            noun = "both flags" if n == 2 else f"the top {n} flags"
+            read = (f"{noun} hit your {data.focal} ad ({cols[0]}); "
+                    f"rivals flagged on {rows[0]['rivals']}.")
         else:
             read = (f"the top two rows hit all {len(cols)} {data.focal} ads and most rivals avoid them; "
                     "lower rows are single-ad fixes.")
@@ -794,10 +934,13 @@ No focus flag fired on this ad; that is good news, so show an explicit empty sta
 <!--
 The top rows are the whole story. Rows further down are ad-specific fixes.
 -->"""
+    foot = "Source: Sheet 1 › Scorecard C (red flags)."
+    if len(rows) > 2:
+        foot = (f"Source: Sheet 1 › Scorecard C (red flags). Rows sorted by {data.focal} ads flagged, "
+                "then by fewest rival ads flagged.")
     f = frontmatter(
         "annex", eyebrow="Annex 1c · Red flags", title=title,
-        back="{{slide:glance}}",
-        foot=f"Source: Sheet 1 › Scorecard C (red flags). Rows sorted by {data.focal} ads flagged, then by fewest rival ads flagged.",
+        back="{{slide:glance}}", foot=foot,
     )
     return f, body
 
@@ -821,8 +964,11 @@ def rivals(data: DeckData, picks):
     hook_map = {"Product in action": "Product-in-action", "No clear hook": "Pack-first",
                 "Deal first": "Deal-first", "Scroll-breaker": "Scroll-breaker"}
     trust_map = {"Tested / certified": "tested", "Award / ranking": "award", "None": ""}
-    buy_map = {"Brand site + Marketplace": "a brand-site + marketplace",
-               "Brand app + Brand site": "an app + site", "Brand site": "a brand-site"}
+    buy_map = {"Brand site + Marketplace": "links to its site and a marketplace",
+               "Brand app + Brand site": "links to its app and site",
+               "Brand site": "links to its website",
+               "Marketplace": "links to a marketplace",
+               "Not shown": ""}
     offer_map = {"Bundle / BOGO": "BOGO", "No offer": ""}
     card_html = []
     for c in cards:
@@ -835,36 +981,51 @@ def rivals(data: DeckData, picks):
         if trust:
             bits.append(f"{trust} proof")
         if offer:
-            bits.append(f"{offer} offer")
+            bits.append(f"{offer.lower()} offer")
         if buy:
-            bits.append(f"{buy} route")
+            bits.append(buy)
         line = ", ".join(bits) + "."
+        why = str((data.card(c["creative"]) or {}).get("why") or "")
+        hm = re.search(r"\bfor (.+?)(?:\s*\(|$)", why) or re.search(r"promoting its (.+?)(?:\s+range)?$", why)
+        label = f"{c['brand']} · {c['creative']}"
+        if hm:
+            label += " — " + _clip(hm.group(1).strip(), 26)
         card_html.append(
             f'<RivalCard src="/ads/{c["creative"]}.jpg" alt="Frame from {esc(c["brand"])} ad {c["creative"]}" '
-            f'label="{esc(c["brand"])} · {c["creative"]}" link="{esc(c["link"] or "")}">{esc(line)}</RivalCard>'
+            f'label="{esc(label)}" link="{esc(c["link"] or "")}">{esc(line)}</RivalCard>'
         )
     chip_html = []
     for ch in chips:
         text = ch["text"]
         if text.startswith("avoid: "):
             label = text[7:]
-            label = {"no hard trust signal": "show hard proof",
-                     "no place to buy shown": "name a buy route",
-                     "cta is not a direct action": "use a direct CTA",
-                     "opener is generic": "write a specific opener",
-                     "promise needs sound on": "make it work without sound",
-                     "low text legibility": "use readable text",
-                     "key element under platform ui": "keep key elements clear of UI",
-                     "brand appears after 2 s": "show the brand early",
-                     "conversion ad with no incentive": "add an incentive",
-                     "ready-to-buy pitch with no offer": "add an offer"}.get(label, f"avoid {label}")
-            text = f"{label} (your ads {ch.get('us', '0')})"
+            label = {"no hard trust signal": "shows real proof",
+                     "no place to buy shown": "names a buy route",
+                     "cta is not a direct action": "uses a direct call to action",
+                     "opener is generic": "starts with a specific hook",
+                     "promise needs sound on": "works without sound",
+                     "low text legibility": "uses readable text",
+                     "key element under platform ui": "keeps key elements clear of UI",
+                     "brand appears after 2 s": "shows the brand early",
+                     "conversion ad with no incentive": "adds an incentive",
+                     "ready-to-buy pitch with no offer": "adds an offer"}.get(label, f"avoids {label}")
+            text = f"{label} · you {ch.get('us', '0')}"
         elif text.startswith("use "):
-            text = f"use an expert or test (your ads {ch.get('us', '0')})"
+            text = f"uses an expert or test · you {ch.get('us', '0')}"
         elif text.startswith("Product role:"):
-            text = f"show pack as hero + in use (your ads {ch.get('us', '0')})"
+            text = f"shows pack as hero + in use · you {ch.get('us', '0')}"
         elif text.startswith("Product shot:"):
-            text = f"show texture / swatch (your ads {ch.get('us', '0')})"
+            text = f"shows texture / swatch · you {ch.get('us', '0')}"
+        elif text.startswith("Funnel job: "):
+            v = text.split(": ", 1)[1]
+            goal = {"Conversion": "get a purchase", "Consideration": "get considered",
+                    "Awareness": "build awareness", "Full funnel": "walk the full journey"}.get(v, v.lower())
+            text = f"Goal: {goal}"
+        elif text.startswith("Core promise: "):
+            text = "Main promise: " + text.split(": ", 1)[1]
+        elif ": " in text:
+            pfx, val = text.split(": ", 1)
+            text = f"{ {'Hook tactic': 'Hook', 'Buying moment': 'Buying moment'}.get(pfx, pfx.lower()) }: {val}"
         chip_html.append(f'<PatChip n="{esc(ch["n"])}">{esc(text)}</PatChip>')
     chip_html = chip_html[:4]
     f = frontmatter(
@@ -925,17 +1086,21 @@ def profile(data: DeckData, picks, sid, cid, number):
         elif strong:
             title = f"{', '.join(x.lower() for x in strong[:3])} all land".capitalize()
         else:
-            title = "No gap in these eight checks"
+            title = "No weak row among the 8 checks"
         if len(title) > 55:
-            title = "Strong build, one gap to close" if gap else "All eight checks pass"
+            title = "Strong build, one gap to close" if gap else "All 8 profile checks meet"
 
+    key_plain = {"Hook": "Opening", "Promise": "Main promise", "Proof": "Proof",
+                 "Pack": "Product shown", "Ask": "Call to action", "Buy route": "Where to buy",
+                 "Sound-off": "Works without sound", "Brand": "Brand shown"}
+    state_plain = {"Strong": "Meets", "Partial": "Partly meets", "Gap": "Missing", "n/a": "Not scored"}
     label_map = {
         "In use": "In use from frame 0",
         "Not shown": "Not shown",
         "Key supers": "Key supers on screen",
         "5–10 s": "First at 5–10 s",
         "Creator as user": "Creator as user; no hard proof",
-        "Direct action": "Direct action",
+        "Direct action": "Clear 'buy now' instruction",
         "Slogan only": "Slogan only",
         "Generic": "Generic",
         "Medium": "Medium",
@@ -943,32 +1108,51 @@ def profile(data: DeckData, picks, sid, cid, number):
         "Small": "Small",
         "Clear": "Clear",
         "Under 2 s": "Under 2 s",
+        "Hero": "Product shown big (hero shot)",
+        "n/a (image)": "Not scored — still image",
     }
     rows = []
     for r in info["rows"]:
         value = label_map.get(r["label"], r["label"] or r["score_label"] or "–")
         if r["k"] == "Pack" and r["s"] == "Gap" and value == "Hero":
             value = "Pack hero, but not a clear cue"
-        rows.append(f'<ProfileRow k="{esc(r["k"])}" s="{esc(r["s"])}" tone="{esc(r["tone"])}">{esc(value)}</ProfileRow>')
+        tone = "n" if r["s"] == "n/a" else r["tone"]
+        rows.append(f'<ProfileRow k="{esc(key_plain.get(r["k"], r["k"]))}" '
+                    f's="{esc(state_plain.get(r["s"], r["s"]))}" tone="{esc(tone)}">{esc(value)}</ProfileRow>')
     score_js = ",".join(f"{k}:{round(v, 2)}" for k, v in info["scores"].items() if v is not None)
 
-    strong_k = [r["k"] for r in info["rows"] if r["s"] == "Strong"]
-    gap_k = [r["k"] for r in info["rows"] if r["s"] == "Gap"]
-    part_k = [r["k"] for r in info["rows"] if r["s"] == "Partial"]
-    works = "; ".join(strong_k) or "Clear product"
-    if gap_k:
-        fix = "; ".join(gap_k)
-    elif part_k:
-        fix = "; ".join(f"{k} (partly meets)" for k in part_k)
+    def pk(r):
+        return key_plain.get(r["k"], r["k"])
+
+    def hint(r):
+        t = " ".join(str(r.get("fix") or "").split()).split(". ")[0]
+        if not t:
+            return ""
+        if len(t) > 40:
+            t = t[:40].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+        return t[:1].lower() + t[1:]
+
+    strong_rows = [r for r in info["rows"] if r["s"] == "Strong"]
+    gap_rows = [r for r in info["rows"] if r["s"] == "Gap"]
+    part_rows = [r for r in info["rows"] if r["s"] == "Partial"]
+    works = "; ".join(pk(r) for r in strong_rows) or "Clear product"
+    if gap_rows:
+        fix = "; ".join(pk(r) for r in gap_rows)
+        if hint(gap_rows[0]):
+            fix = f"{pk(gap_rows[0])} — {hint(gap_rows[0])}"
+    elif part_rows:
+        fix = "; ".join(f"{pk(r)} — partly meets" for r in part_rows)
+        if hint(part_rows[0]):
+            fix = f"{pk(part_rows[0])} — {hint(part_rows[0])}"
     else:
-        fix = "No gap in the eight checks"
-    first = f"the {strong_k[0].lower()}" if strong_k else "the build"
-    if gap_k:
-        lesson = f"Keep {first}; fix the {gap_k[0].lower()}."
-    elif part_k:
-        lesson = f"Keep {first}; sharpen the {part_k[0].lower()}."
+        fix = "None — all 8 profile checks meet"
+    first = f"the {pk(strong_rows[0]).lower()}" if strong_rows else "the build"
+    if gap_rows:
+        lesson = f"Keep {first}; fix the {pk(gap_rows[0]).lower()}."
+    elif part_rows:
+        lesson = f"Keep {first}; sharpen the {pk(part_rows[0]).lower()}."
     else:
-        lesson = f"Keep {first}; no gap in the eight checks."
+        lesson = "Copy this build — all 8 profile checks meet."
     f = frontmatter(
         "annex", eyebrow=eyebrow, title=title,
         foot=f"Labels and scores from Sheet 1 › Matrix, Fix list, Evidence ({cid}).",

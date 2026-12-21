@@ -14,7 +14,7 @@ The slide skill decides wording within its limits; it never changes a number.
 import argparse, json, os, re, sys
 
 GATES = ["Stop", "Get", "Trust", "Remember", "Act", "Fit"]
-SHORT = {"Remember": "Rem"}
+SHORT = {}
 
 
 def sample_confidence(n_creatives, n_rivals):
@@ -301,7 +301,7 @@ class Deck:
             sc = f["score"] if f else None
             tone, word = ("t", "n/a") if sc is None else ("g", "Strong") if sc >= 2 else ("m", "Partial") if sc >= 1 else ("b", "Gap")
             out.append({"k": k, "label": self.label(cid, label_id), "score_label": f["label"] if f else None, "score": sc, "tone": tone[-1] if tone != "t" else "m", "s": word,
-                        "evidence": self.evidence(cid, score_id)})
+                        "evidence": self.evidence(cid, score_id), "fix": (f or {}).get("fix")})
         c = self.cre[cid]
         return {"creative": cid, "brand": c["brand"], "focal": c["brand"] == self.focal, "format": c["format"], "placement": c["placement"], "match": c["match"],
                 "duration": self.label(cid, "FIT-04"), "audience": self.label(cid, "STR-12"), "link": c["link"], "image": self.img(cid),

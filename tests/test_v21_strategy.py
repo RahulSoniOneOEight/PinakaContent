@@ -190,10 +190,10 @@ def test_cover_names_the_stage_that_trails_rivals(monkeypatch):
     assert "Your ad opens strong, but brand recall trails rivals" in body
     assert "Fix brand recall first" in body
     assert "loses trust" not in body
-    assert "Indicative (small sample)" in body
-    assert "Your attention grab beats rivals" in body
-    assert "Buying-motivation model" in body
-    assert "Motivation is your weakest buying driver" in body
+    assert "Small sample (2 rival ads)" in body
+    assert "First 3 seconds beats rivals" in body
+    assert "Desire 88% · Ease 100% · Trigger 88%" in body
+    assert "Desire to buy is the weakest driver" in body
     assert "Scoring framework: 69 checks · core v2.1 · pet-food + brand edition" in fm["foot"]
     assert "Open the ad" in body
 
@@ -206,16 +206,16 @@ def test_deck_guidelines_qc(tmp_path):
         (sdir / f"{name}.md").write_text(text, encoding="utf-8")
 
     write("cover", "foot Scoring framework: 69 checks · core v2.1 · pet-food + brand edition\n"
-                   '<div class="hero"><p class="sub">x</p></div> Open the ad ↗\nIndicative (small sample)')
+                   '<div class="hero"><p class="sub">x</p></div> Open the ad ↗\nSmall sample (2 rival ads)')
     write("glance", "So what: keep how the ads start; fix how they end.\n<StatCard sub=\"x\" />")
     write("ad", "What it means: keep the opening.\n<Note sub=\"x\">x</Note>")
     write("choices", '<ChoiceCard icon="bulb" b1="a" b2="b" move="x" source="x" />')
     write("grid", "(out of 2)")
-    write("a-scorecard", "Stage key: Attention grab")
+    write("a-scorecard", "Stage key: First 3 seconds")
     write("a-fogg", "Motivation = desire · Ability = ease · Prompt = trigger")
     write("a-flags", "No warning signs triggered\nwatch")
-    write("compare", "Stage key: Attention grab")
-    write("method", "Indicative (small sample)")
+    write("compare", "Stage key: First 3 seconds")
+    write("method", "Small sample (2 rival ads)")
     assert deck_flow_variable.deck_guidelines_qc(tmp_path) == []
 
     write("cover", "Your ad opens strong\nDirectional · 2 rival ads")
@@ -260,8 +260,8 @@ def test_cover_headline_does_not_say_opens_strong_when_recall_leads(monkeypatch)
                         lambda data, kind: {"n_focal": 1, "n_rival": 2, "confidence": "Directional"})
     _, body = deck_flow_variable.cover(Fake(), {"hero": "C0-1"})
     assert "opens strong" not in body
-    assert "Strong brand recall, attention grab trails rivals" in body
-    assert "Fix attention grab first" in body
+    assert "Brand recall leads; First 3 seconds trails rivals" in body
+    assert "Fix the opening first" in body
 
 
 def test_glance_always_five_cards_and_data_driven_band():
@@ -269,6 +269,8 @@ def test_glance_always_five_cards_and_data_driven_band():
         focal = "Supertails"
         m = {"n_rival": 2, "brands": ["Supertails", "Heads Up For Tails", "Royal Canin"]}
         fids = ["C0-12"]
+        def fixes_for(self, cid):
+            return []
         fogg = {"parts": {"Motivation": {"per_brand": {"Supertails": 0.12}},
                           "Ability": {"per_brand": {"Supertails": 0.67}},
                           "Prompt": {"per_brand": {"Supertails": 0.88}}}}
@@ -284,10 +286,11 @@ def test_glance_always_five_cards_and_data_driven_band():
     fm, body = deck_flow_variable.glance(Fake(), {})
     assert body.count("<StatCard") == 5
     assert "opens strong" not in fm["title"]
-    assert "Brand recall works; Attention grab trails rivals" == fm["title"]
-    assert "keep your brand recall; fix your attention grab." in body
+    assert "Brand recall works; First 3 seconds trails rivals" == fm["title"]
+    assert "keep your brand recall; fix your first 3 seconds." in body
+    assert "Trails rivals in 4 of 6 stages." in body
     # the long fogg card stays in the wide bottom row (last of five)
-    assert body.rfind("Fogg model") > body.rfind("Trails rivals in 4 of 6 stages")
+    assert body.rfind("Buying model") > body.rfind("The biggest gap in the ad.")
 
 
 def test_glance_pads_a_short_run_to_five_cards():
@@ -295,6 +298,8 @@ def test_glance_pads_a_short_run_to_five_cards():
         focal = "Acme"
         m = {"n_rival": 2, "brands": ["Acme"]}
         fids = ["C0-1"]
+        def fixes_for(self, cid):
+            return []
         fogg = {"parts": {}}
         stage_rows = [
             {"name": "Stop", "gap": 0.1, "per_brand": {"Acme": 1.0}, "rivals": 0.9},
@@ -340,7 +345,10 @@ def test_grid_title_follows_the_quadrants(monkeypatch):
         "stop": [],
         "strengths_ahead": [],
     })
-    fm, body = deck_flow_variable.grid(object(), {})
+    class Fake:
+        fids = []
+        stages = {}
+    fm, body = deck_flow_variable.grid(Fake(), {})
     assert fm["title"] == "Keep what works, add hard proof, test the next bet"
     assert "Keep the opening" not in body
 
@@ -366,7 +374,7 @@ def test_scorecard_title_joins_stages(monkeypatch):
         m = {"n_rival": 2}
     fm, body = deck_flow.scorecard(Fake(), {})
     assert fm["title"] == "Supertails trails at Stop, Get, Trust and Act"
-    assert "Stop <span class=\"sub\">\u00b7 grab attention</span>" in body
+    assert "Stop <span class=\"sub\">\u00b7 first 3 seconds</span>" in body
 
 
 def test_flags_title_names_the_real_flags(monkeypatch):
@@ -386,7 +394,8 @@ def test_flags_title_names_the_real_flags(monkeypatch):
     assert "generic openers" in fm["title"]
     assert "weak proof" in fm["title"]
     assert len(fm["title"]) <= 55
-    assert "the Supertails ad and most rivals avoid them" in body
+    assert "rivals flagged on 0 of 2" in body
+    assert "Supertails · C0-12" in body
 
 
 def test_rivals_title_follows_the_chips(monkeypatch):
@@ -402,7 +411,7 @@ def test_rivals_title_follows_the_chips(monkeypatch):
         path = "x"
     fm, body = deck_flow.rivals(Fake(), {})
     assert fm["title"] == "Rivals avoid generic openers and weak proof; you don't"
-    assert "write a specific opener" in body
+    assert "starts with a specific hook" in body
 
 
 def test_profile_titles_are_not_reused_from_the_foxtale_example(monkeypatch):
@@ -426,7 +435,7 @@ def test_profile_titles_are_not_reused_from_the_foxtale_example(monkeypatch):
             return {"placement": "Facebook + Instagram Feed", "format": "Image", "match": "Same product type"}
     fm, body = deck_flow.profile(Fake(), {}, "ad-1", "C1-1", 3)
     assert fm["title"] == "Hook, promise, proof all land"
-    assert "No gap in the eight checks" in body
+    assert "None — all 8 profile checks meet" in body
     assert "Late close" not in body
     assert "Keep the opening" not in body
 

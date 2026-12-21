@@ -14,10 +14,10 @@ internal benchmark jargon and raw scores are demoted to a **secondary line**
 
 | Internal term | Plain English |
 |---|---|
-| Stop / Get / Trust / Remember / Act / Fit | Attention grab / Message clarity / Reason to believe / Brand recall / Buying step / Placement fit |
+| Stop / Get / Trust / Remember / Act / Fit | First 3 seconds / Message clarity / Reason to believe / Brand recall / Buying step / Placement fit |
 | Hook / Hook sharpness | Opening / Opening hook |
-| Directional | Indicative (small sample) |
-| Fogg model, Motivation / Ability / Prompt | Buying-behaviour model, Desire / Ease / Trigger |
+| Directional | Small sample (N rival ads) |
+| Fogg model, Motivation / Ability / Prompt | Buying-behaviour model, Desire to buy / Ease / Trigger |
 | benchmark met | best-practice checks passed |
 | CTA / CVR / KPIs / test cells | call to action / conversion rate / success measures / test designs |
 | n/a (image) | not scored (image ad) |
@@ -32,12 +32,14 @@ internal benchmark jargon and raw scores are demoted to a **secondary line**
 - Headline, lede and confidence chip in **plain English only** (no stage names).
 - The headline is **data-driven**: `opens strong` is used only when the opening
   stage (Stop) leads the gaps; otherwise it names the actual leading stage
-  (`<Best> beats rivals, but <weak> trails rivals`, shortened to
-  `Strong <best>, <weak> trails rivals` when over 55 characters).
+  (`<Best> leads; <weak> trails rivals`, e.g. `Brand recall leads; First 3
+  seconds trails rivals`; shorter fallbacks when over 55 chars).
 - Three takeaways: **primary = short plain sentence + big number**; the exact
   score wording (jargon) sits on the **secondary sub-line**.
 - Footer: `Scoring framework: 69 checks · core v2.1 · <category> + brand edition · details in Sheet 1`.
-- Hero ad image + ad code + `Open the ad ↗` link.
+- Hero ad image + **caption** (`<Brand> ad for <product> · Ad <code>`, e.g.
+  `Supertails ad for Drools adult dog dry food · Ad C0-12`) + `Open the ad ↗`
+  link. Confidence chip: `Small sample (N rival ads)` for a directional run.
 - **Brand logo:** the cover always uses the run's own focal logo
   (`runs/<run>/media/logos/C0.png`, where `C0` is the **focal brand slot**, not a
   creative ID), never the template's shipped mark. If no logo is staged, the
@@ -49,7 +51,8 @@ No slide may state a conclusion that was true only of the Foxtale / first-run
 sample. Every headline, band sentence and list must follow this run's numbers:
 
 - Slide 1 headline: `opens strong` only when Stop leads; otherwise the actual
-  leading stage (`Brand recall beats rivals, but …`). See `cover()`.
+  leading stage (`Brand recall leads; First 3 seconds trails rivals`). See
+  `cover()`.
 - Slide 2 title: `The ad opens strong; …` only when Stop leads; otherwise
   `<Best> works; <Worst> trails rivals`. The “So what” sentence keeps its label
   and is built from the data (`keep your <best>; fix your <worst>.`).
@@ -70,24 +73,33 @@ sample. Every headline, band sentence and list must follow this run's numbers:
 - Each card: **main = plain explained point** (title + one sentence); **jargon +
   score** appear **below a red dotted line** as the secondary line.
 - Keep the **“So what”** band heading; its sentence is data-driven
-  (`keep your <best>; fix your <worst>.`).
+  (`keep your <best>; fix your <worst>.` + `Trails rivals in N of 6 stages.`).
 - Always ship **five cards** in the 3 + 2 `stat-grid`: strengths first, then the
-  worst gap, then the buying-motivation card, then extra gaps/strengths to make
-  five. The long fogg card stays in the wide bottom row (never the narrow top
-  row, where its sub-line wraps and overlaps).
+  worst gap, then the buying-driver card, then extra gaps/strengths to make
+  five. The long fogg card stays in the wide bottom row.
+- Gap cards carry a **fact, not boilerplate** (from the focal ad's own fix:
+  “No proof shown (no reviews or experts).”); the fogg card reads “Desire to buy
+  is the weakest driver”.
+- Stage icons differ by stage (clock, message, shield, target, cart, focus);
+  the fogg card uses a bolt. Cards link to “Stage table ↗ slide 9” / “Buying
+  model ↗ slide 10”.
 - Title is data-driven and plain (`The ad opens strong; Brand recall is the gap
-  to close`, or `Brand recall works; Attention grab trails rivals`).
+  to close`, or `Brand recall works; First 3 seconds trails rivals`).
 - Source: `deck_flow_variable.glance` · component `StatCard` (`sub` prop).
 
 ### Slide 3 — Annotated ad
 - Each numbered note has **two parts**: a **plain-English title + sentence**
-  (main) and a **secondary line** with the jargon + score (`Hook sharpness · Sharp`).
+  (main, from `plain_note(param, label)` — e.g. “The ad gives no reason to stop
+  scrolling.”, “No proof shown (no reviews or experts).”, “The copy gets cut off
+  in the feed.”) and a **status chip** on the secondary line (`Strong` /
+  `Needs fixing` / `Partly meets`).
 - Keep the **“What it means”** band heading; its sentence is data-driven from the
   ad's own strength + top two gaps.
-- **Five notes must fit**: the notes column uses a 6px gap (a 14px gap overflowed
-  the body zone when an ad has 4 high-impact gaps + 1 strength). Note evidence
-  is clipped to one line (`_clip_note`, ≤ 84 chars + …) so long workbook
-  evidence never wraps a note into two lines.
+- Pin numbers are placed on the ad's **content** (bounding box of non-white
+  pixels, along its centre) and the image box matches the creative's aspect
+  ratio — never on blank margin.
+- **Five notes must fit**: 6px gap; note text clipped to one line (`_clip_note`,
+  ≤ 96 chars + …).
 - Source: `deck_flow_variable.ad_slide` · component `Note` (`sub` prop).
 
 ### Slide 4 — Strategic choices
@@ -96,8 +108,12 @@ sample. Every headline, band sentence and list must follow this run's numbers:
 - Bullets are passed as plain string props **`b1` / `b2`** (not a JS array):
   an array literal containing an apostrophe broke the Vue expression parser and
   rendered the whole slide blank/black.
-- The park card is data-driven from the Brand vs sales mix verdict (all
-  activation → `Keep the current ad running` / `Plan a brand-building test next`).
+- The park card is data-driven from the Brand vs sales mix verdict: title
+  `Not now — keep running, plan a brand ad next`, move `Plan a brand-building
+  test next`.
+- Known terms get a plain gloss in the why-line (`Pain call-out — names the
+  problem first`, `Retailer-run — the store itself runs the ad`); the why-line
+  never repeats the title; titles ≤ 22 chars keep cards aligned.
 - Source: `deck_flow_variable.choices` · component `ChoiceCard` (`icon`, `b1`,
   `b2`, `move`, `source`).
 
@@ -108,13 +124,17 @@ sample. Every headline, band sentence and list must follow this run's numbers:
   (“needs more data / a discussion”) instead of a blank box.
 - Title is built from the quadrants (`Keep what works, add hard proof, test the
   next bet`).
+- Quadrant sub-labels are standard: `Always` / `Next 30 days` / `Weeks 5–12` /
+  `Starting now`. Row icons repeat no header icon (no row dots). The Fix
+  quadrant is topped up from the focal ad's own Fix checks with evidence tags
+  (`Add a specific opening hook · First 3 seconds 0%`).
 - Source: `deck_flow_variable.grid` · component `Quad` (`lock` prop).
 
 ### Slide 6 — Roadmap
 - Phases in plain verbs (Prove · Scale · Grow); metrics expanded once
-  (conversion rate, stop-scroll rate, brand recall lift).
-- Keep the “Decisions today” band; replace “approve the fixes” with
-  “approve the tests” when there are no fixes.
+  (`Clicks (CTR)`, `Purchases (CVR)`, `Scroll-stops`, `Watch-through rate`).
+- Keep the “Decisions today” band; no placeholder wording (`approve the test
+  budget by W1 · assign a benchmark owner`); the first bar reads `Set-up`.
 
 ### Slide 7 — Offer
 - Plain counts (“4 recommended actions with success measures”), spell out
@@ -122,39 +142,48 @@ sample. Every headline, band sentence and list must follow this run's numbers:
 
 ### Annexes (8–16)
 - **Jargon and scores are allowed** but must be explained where unclear:
-  - Slide 9 (Scorecard): keep the scoring footnote and add the
-    **Stage key** line (Attention grab · Message clarity · Reason to believe ·
-    Brand recall · Buying step · Placement fit). Each stage row also carries a
-    plain **stage explanation** (e.g. “Stop · grab attention”) and the focal
-    value a 2–3 word **implication** (e.g. “100% · full marks”, “88% · trails
-    rivals”).
-  - Slide 10 (Fogg): foot explains `Motivation = desire · Ability = ease · Prompt = trigger`;
-    title reads “Buying is easy; desire to act is the lowest part” (no overclaim).
-  - Slide 11 (Flags): if no flag fires, show a clear empty state
-    (“No warning signs triggered on your ad”) — never an empty table. If flags
-    do fire, the title names the **actual** flags (plain phrases, e.g.
-    `Every Supertails ad: generic openers, weak proof`), not a fixed phrase.
-    More than 4 flag rows use the compact table and shrink the watch list
-    (`max(0, 6 − rows)` items; 8 rows → no watch block) so the table + band
-    always stay inside the body zone.
-  - Slide 12 (Rivals): title comes from the top rival-avoid chips
-    (`Rivals avoid <a> and <b>; you don't`); chip labels are plain actions
-    (`write a specific opener`, `show hard proof`).
+  - Slide 9 (Scorecard): keep the scoring footnote (adds `Gap = your score −
+    rivals' average`), header `Rivals avg (N)`, and the **Stage key** line.
+    Each stage row carries a plain **stage explanation** (“Stop · first 3
+    seconds”) and the focal value a 2–3 word **implication**. Gaps are shaded by
+    size (strong for ≥40 pts, light for smaller); the title leads with the
+    biggest gaps (`… trails by 75 pts at Stop and Trust`); empty verdict groups
+    are omitted.
+  - Slide 10 (Fogg → Buying-behaviour model): foot explains `Motivation =
+    desire · Ability = ease · Prompt = trigger`; headers `Driver` / `Fed by`;
+    only the focal brand's lowest cell is shaded and only its Fix-first value is
+    shown; title “Desire to buy is the weakest driver”.
+  - Slide 11 (Flags): if no flag fires, show a clear empty state — never an
+    empty table. If flags fire, the title names the actual flags; for one focal
+    ad: `Your ad (C0-12): generic openers, weak proof`, header
+    `Supertails · C0-12`, read `both flags hit your Supertails ad (C0-12);
+    rivals flagged on 0 of 2.` Watch items are a table Item / What’s wrong /
+    Fix; fixes are never cut mid-sentence. More than 4 flag rows use the compact
+    table and shrink the watch list (`max(0, 6 − rows)` items).
+  - Slide 12 (Rivals): title comes from the top rival-avoid chips; rival-card
+    captions name the sub-brand ad (`Heads Up For Tails · C1-1 — NutriMeow cat
+    food`); cards show the full creative frame (`object-fit: contain`); chips
+    read plainly (`starts with a specific hook · you 0 of 1`, `Goal: get a
+    purchase`, `Main promise: Health & wellness`).
   - Slides 13/14 (Profiles): row labels plain (Opening · Main promise · Proof ·
-    Product shown · Call to action · Where to buy · Works without sound · Brand shown);
-    status chips “Meets / Partly meets / Missing / Not scored (image ad)”.
-    Titles and the Lesson box come from the ad's own rows — the Foxtale
-    worked-example titles must never be reused for another client's run.
-  - Slide 15 (Sample): add the same Stage key line.
-  - Slide 16 (Method): disclose codebook (plain framework line), confidence
-    (“Indicative (small sample)”), and the sample limits.
+    Product shown · Call to action · Where to buy · Works without sound · Brand
+    shown); neutral status chips “Meets / Partly meets / Missing / Not scored”;
+    `n/a (image)` reads “Not scored — still image”; Hero reads “Product shown
+    big (hero shot)”; a partial row carries a short fix hint; the Lesson box is
+    a fresh takeaway (`Copy this build — all 8 profile checks meet.`).
+  - Slide 15 (Set comparison): title `All 3 ads side by side`; plain stage
+    names in the header; cells under 60% shaded; an Overall column and a
+    one-line takeaway; the Stage key line stays.
+  - Slide 16 (Method): compact sample table, Can say / Cannot say panels,
+    confidence `Small sample (N rival ads)`, footer “exact counts, no rounding”.
 
 ---
 
 ## Anti-jargon checklist (run before delivery)
 
 - [ ] No `Stop/Get/Trust/Remember/Act/Fit` left un-labelled in main text.
-- [ ] No `Directional` (use `Indicative (small sample)`).
+- [ ] No `Directional` or `Indicative` (use `Small sample (N rival ads)`).
+- [ ] No `First 3 seconds` (use `First 3 seconds`).
 - [ ] No raw codebook slugs (`core-2.1 · <pack>+<client>`) in the footer.
 - [ ] “So what” (slide 2) and “What it means” (slide 3) band headings present;
       their sentences follow this run's data.
@@ -188,9 +217,8 @@ Added after the CXO review of the Supertails deck; coverage audit in
   repeat the title.
 - Use full words in plain labels; avoid model-speak on the secondary line
   (“Desire to buy: 12% — the weak link”, not “Motivation 12%, Ease 67%…”).
-- Open decision (with the owner, not yet applied): whether “Attention grab”
-  becomes “First 3 seconds / opening” and “Indicative (small sample)” becomes
-  “Small sample (2 rival ads)”.
+- Applied (21 Dec 2026): “Attention grab” → **First 3 seconds** and “Indicative
+  (small sample)” → **Small sample (N rival ads)**. The global map above is updated.
 
 ### Slide 1 — Cover
 - Headline must read unambiguously (no comma form that can be read as two
