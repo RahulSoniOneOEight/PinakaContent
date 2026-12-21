@@ -674,21 +674,25 @@ def flags(data: DeckData, picks):
         )
         body_rows.append(f'<tr><td class="k">{esc(r["flag"])}</td>{cells}<td class="c">{esc(r["rivals"])}</td></tr>')
     all_hit = [r["flag"] for r in rows if sum(1 for c in cols if r.get(c) == "Yes") == len(cols)]
-    title = f"Two flags hit every {data.focal} ad: no route, no proof" if len(all_hit) >= 2 else "The flags that hit every ad"
     if not rows:
-        read = f"no focus flag fires on all {len(cols)} {data.focal} ads; the fixes sit in the ad profiles."
-    elif len(rows) == 1:
-        read = (f"one flag fires on all {len(cols)} {data.focal} ads; "
-                f"rivals avoid it in {rows[0]['rivals']} of their ads.")
+        title = f"No warning signs on your {data.focal} ad"
+        read = ("No warning sign applies to your ad. It passes every red-flag check "
+                "— a strong hook, proof, a clear ask and a buy route. "
+                "The remaining fixes sit in the ad profiles.")
+        body = f"""<div class="band good"><p><b>No warning signs triggered.</b> Your ad passes every red-flag check — a strong hook, proof, a clear ask and a buy route. The fixes sit in the ad profiles.</p></div>
+
+<!--
+No focus flag fired on this ad; that is good news, so show an explicit empty state rather than a table.
+-->"""
     else:
-        read = (f"the top two rows hit all {len(cols)} {data.focal} ads and most rivals avoid them; "
-                "lower rows are single-ad fixes.")
-    f = frontmatter(
-        "annex", eyebrow="Annex 1c · Red flags", title=title,
-        back="{{slide:glance}}",
-        foot=f"Source: Sheet 1 › Scorecard C (red flags). Rows sorted by {data.focal} ads flagged, then by fewest rival ads flagged.",
-    )
-    body = f"""<table class="t"><tbody>
+        title = f"Two flags hit every {data.focal} ad: no route, no proof" if len(all_hit) >= 2 else "The flags that hit every ad"
+        if len(rows) == 1:
+            read = (f"one flag fires on all {len(cols)} {data.focal} ads; "
+                    f"rivals avoid it in {rows[0]['rivals']} of their ads.")
+        else:
+            read = (f"the top two rows hit all {len(cols)} {data.focal} ads and most rivals avoid them; "
+                    "lower rows are single-ad fixes.")
+        body = f"""<table class="t"><tbody>
 <tr><th>Flag</th>{header}<th class="c">Rival ads flagged</th></tr>
 {chr(10).join(body_rows)}
 </tbody></table>
@@ -698,6 +702,11 @@ def flags(data: DeckData, picks):
 <!--
 The top rows are the whole story. Rows further down are ad-specific fixes.
 -->"""
+    f = frontmatter(
+        "annex", eyebrow="Annex 1c · Red flags", title=title,
+        back="{{slide:glance}}",
+        foot=f"Source: Sheet 1 › Scorecard C (red flags). Rows sorted by {data.focal} ads flagged, then by fewest rival ads flagged.",
+    )
     return f, body
 
 
