@@ -101,11 +101,6 @@ titles/lesson not reused; `_check_brand_slots` fail-closed; `extract` passes
 
 ## 5. Remaining limitations (not fixed)
 
-- **Legacy 12-ad exact-template path** (`tools/deck_flow.py` cover/glance/
-  choices/grid/ad_slide for the Foxtale 12-ID worked example) still contains its
-  worked-example wording; all new runs (3–11, 13–20, or any run with IDs outside
-  the Foxtale template) use `deck_flow_variable` and the shared data-driven annex
-  writers fixed above.
 - **Excel UI check:** re-open/recalc in Excel remains manual (environment has no
   Excel/LibreOffice); cached values and recalc flags verified.
 - **Sample:** 1 creative per brand → “Indicative (small sample)”; re-using the
@@ -114,16 +109,64 @@ titles/lesson not reused; `_check_brand_slots` fail-closed; `extract` passes
   image); noted as a visual-polish item, not a QC failure.
 - `check.py` did not flag the slide-2 card overlap after padding; caught by
   visual inspection. A layout-level assertion for card overlap is not added.
+- **Default-pack (beauty) narrative:** a run with no vertical pack pinned keeps
+  the template's same-category worked-example prose on the strategy tabs
+  (brand names are localised); supply run-specific `v21_localize.json`
+  overrides as with any new client. Non-default packs neutralise the template
+  wording automatically.
 
-## 6. Reproduce
+## 6. Post-fix — legacy 12-ad path removed + fresh 12-ad QC (follow-up)
+
+**Fresh 12-ad test run:** `runs/qc-12ad-fresh-2026-12-21/` — 12 template-slot
+creatives (C0-12..C3-3), **Acme Skin** as focal vs Bare Roots / Glow Lab /
+Bean Bar, all 12 ads, `v21_localize.json` brand_map only. Full logs:
+
+```
+v2.1 sheets: {'creatives': 12, 'formula_cells': 4516, 'insights': 45, 'actions': 16} · 0 issues · 0 warnings
+v2.1 deck: 16 slides · 16 PNGs · pdf=True · 0 issues (3 whitespace-band warnings)
+```
+
+Legacy-wording scan of the 16 slides (Foxtale / Dot & Key / Derma brand /
+mCaffeine / "purple clay" / "10-minute" / "8 of 9" …): **0 hits**. Slide titles
+are all data-driven (`Every Acme Skin ad: weak proof, missing buy routes`,
+`Acme Skin trails at Trust and Act`, `Hook lands; ask misses`, …).
+
+Fixes applied for this follow-up:
+
+| # | Symptom (fresh 12-ad run) | Fix |
+|---|---|---|
+| 1 | 12-ad template-ID runs still used the old Foxtale-copy deck writers | `pipeline.deck_run` always uses `deck_flow_variable.build/qc`; `pipeline.v21` uses `v21_variable.build/qc` for 3–12 creatives (incl. full 12-slot run) and `v21_dynamic` only for >12 / non-template IDs (`workbook_builder`). `deck_flow.build/qc` are no longer a pipeline path. |
+| 2 | Profile order did not follow the documented profile-pick rules for 12 ads | `deck_flow_variable.build` now uses `base.profile_picks` (slide 3 → best remaining focal → exact rival → hook-sharing rival); 3-ad runs unchanged (rivals C1-1, C2-1). |
+| 3 | `deck_guidelines_qc` demanded compare/method slides that a 4-profile run does not have | compare/method checks only when those slide files exist |
+| 4 | Slide 3 overflowed 86px: long template evidence made each note wrap | `_clip_note` clips note evidence to one line (≤ 84 chars + …) |
+| 5 | Slide 11 overflowed 86px: 8 flag rows + 4-item watch block | `flags()` uses the compact table when > 4 rows and shrinks the watch list (`max(0, 6 - rows)`; 8 rows → no watch block) |
+| 6 | `cache_deliverables` crashed: “Not a valid formula” `Matrix!$F$25:Matrix!$H$25` | `fix_concept_diversity` builds one sheet prefix per range (`Matrix!$F$25:$H$25`) — only hit brands with 2–3 creatives (the 12-ad run) |
+| 7 | Sheet 2 Matrix labels blanked (27 QC mismatches): category-word sweep wiped legitimate run labels | `neutralise_template_notes` skips run-data tabs (Matrix, Scores, Codebook, Creatives, Ad frames, Evidence, All insights, Actionables, Stage scores, Read me); `finish` only runs it for a pinned non-default pack |
+| 8 | `CEP map: expected owner/status/size/fit/priority/note columns` | `apply_cep` accepts the template's “Fit with mask” header and renames it “Fit with need” |
+| 9 | Lowercase “foxtale wordmark” leaked from template evidence | `replace_brands` is case-insensitive |
+| 10 | Read-me scope line hard-coded “India, Meta and YouTube/Google, Dec 2026” and showed `?` separators | `v21_variable._readme` derives month from `date_seen` and platform list from creatives; uses `·` / `—` |
+| 11 | Slide 1 failed: “Failed to resolve import /brand/focal-mark.png” when no logo was staged | cover logo is a dynamic `logo` prop (`v-if`); when `media/logos/C0.png` is absent no `<img>` is rendered and the template mark is removed |
+| 12 | Foxtale-only C2-3 frame slice could drop a fresh run's first C2-3 frame | `v21_flow.attach_frames` applies the C2-3 skip only to Foxtale worked-example data |
+
+Tests: **411 passed** (+9: concept diversity range, note-sweep scope, readme
+dates, case-insensitive brand swap, note clip, compact flags, CEP header,
+workbook-builder routing, deck_run uses the data-driven builder).
+
+Regression re-check after the fixes: HUFT run `v21` → 0 issues/0 warnings,
+deck 0 issues; Supertails run `v21` → 0 issues/0 warnings, deck 0 issues;
+fresh 12-ad run → 0 issues/0 warnings, deck 0 issues.
+
+## 7. Reproduce
 
 ```powershell
 $env:PYTHONUTF8='1'
 cd D:\ContentBenchmark
 python -m pytest -q
-python tools/pipeline.py runs/heads-up-for-tails-2026-12-21 deck
+python tools/pipeline.py runs/heads-up-for-tails-2026-12-21 v21
 python tools/pipeline.py runs/supertails-2026-12-21 research
 python tools/v21_pack_author.py --brief runs/supertails-2026-12-21/brief.json `
   --run runs/supertails-2026-12-21 --preflight
 python tools/pipeline.py runs/supertails-2026-12-21 v21
+# fresh 12-ad template-slot run (qc-12ad-fresh-2026-12-21)
+python tools/pipeline.py runs/qc-12ad-fresh-2026-12-21 v21
 ```

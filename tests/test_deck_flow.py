@@ -54,3 +54,46 @@ def test_cache_types_keep_errors_and_strings_distinct():
     assert _cell_value("#not-an-excel-error") == ("str", "#not-an-excel-error")
     assert _cell_value(True) == ("b", "1")
     assert _cell_value(float("nan")) == (None, None)
+
+
+def test_workbook_builder_routes_twelve_ad_template_runs_to_variable():
+    import pipeline
+    approved = ["C0-12", "C0-13", "C0-14", "C1-1", "C1-2", "C1-3",
+                "C2-1", "C2-2", "C2-3", "C3-1", "C3-2", "C3-3"]
+    twelve = {"creatives": [{"id": cid} for cid in approved]}
+    assert pipeline.workbook_builder(twelve, approved) == "variable"
+    unknown = {"creatives": [{"id": "C9-1"}]}
+    assert pipeline.workbook_builder(unknown, approved) == "dynamic"
+    thirteen = {"creatives": twelve["creatives"] + [{"id": "C0-99"}]}
+    assert pipeline.workbook_builder(thirteen, approved) == "dynamic"
+
+
+def test_deck_run_uses_data_driven_builder_for_a_twelve_ad_run(tmp_path, monkeypatch):
+    import json
+    import pipeline
+    import deck_flow
+    import deck_flow_variable
+    matrix = {"brand": "Acme", "creatives": [{"id": f"C0-{i}"} for i in range(1, 13)]}
+    (tmp_path / "m.json").write_text(json.dumps(matrix), encoding="utf-8")
+    (tmp_path / "creatives.json").write_text(json.dumps({"creatives": []}), encoding="utf-8")
+    (tmp_path / "o1.xlsx").write_text("x", encoding="utf-8")
+    (tmp_path / "o2.xlsx").write_text("x", encoding="utf-8")
+    called = {}
+
+    def fake_build(run, out1, out2, deck, creatives=None, matrix=None):
+        called["build"] = True
+        return {"data": str(tmp_path / "d.json"), "slides": 16}
+
+    def fail_build(*a, **k):
+        raise AssertionError("legacy deck_flow.build must not be used for a fresh run")
+
+    monkeypatch.setattr(deck_flow_variable, "build", fake_build)
+    monkeypatch.setattr(deck_flow_variable, "qc",
+                        lambda deck, data, rendered=False: {"issues": [], "warnings": [],
+                                                            "slides": 16, "png": 0, "pdf": False})
+    monkeypatch.setattr(deck_flow, "build", fail_build)
+    config = {"out1": "o1.xlsx", "out2": "o2.xlsx", "deck_dir": "deck", "matrix": "m.json",
+              "creatives": "creatives.json", "render_deck": False, "deck_qc": "deck_qc.json"}
+    assert pipeline.deck_run(tmp_path, config) == 0
+    assert called.get("build")
+

@@ -121,8 +121,9 @@ def attach_frames(matrix: dict, creatives_path: Path, run_dir: Path) -> None:
             continue
         files = [f["file"] for f in rec.get("frames", [])] or rec.get("media", [])
         files = [f for f in files if Path(str(f)).suffix.lower() in IMAGE_EXT]
-        if c["id"] == "C2-3":
-            files = files[1:5]  # skip the frame mislabelled as the opening
+        # Foxtale worked-example data only: C2-3's first saved frame is mislabelled.
+        if c["id"] == "C2-3" and str(matrix.get("brand", "")).lower() == "foxtale":
+            files = files[1:5]
         resolved = []
         for f in files[:4]:
             for base in (run_dir, creatives_path.parent):

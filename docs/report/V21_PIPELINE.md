@@ -45,9 +45,12 @@ The v1 report pipeline is unchanged.
 per parameter**. Two builders cover the range:
 
 - **3–12:** `tools/v21_variable.py` keeps each selected creative in its approved
-  slot and clears the rest.
-- **13–20:** `tools/v21_dynamic.py` builds N-column tables from scratch, because
-  the approved template only has twelve slots.
+  slot and clears the rest. A full 12-slot template run uses all twelve slots
+  through the same builder and QC as a 3-ad pilot (no separate legacy workbook
+  path).
+- **13–20 (or non-template creative IDs):** `tools/v21_dynamic.py` builds
+  N-column tables from scratch, because the approved template only has twelve
+  slots.
 
 - The selected creatives stay in their original workbook slots; unselected slots
   are cleared, not filled with fake ads.
@@ -317,16 +320,33 @@ annotated-ad slide uses 2–3 bullet points and an icon per note, never a paragr
 The v2.1 deck carries five comparison annexes plus up to four ad profiles. The
 separate Blue Tokai pilot has its own 14-slide annex layout.
 
-`tools/deck_flow.py`:
+The deck stage uses the **data-driven builder for every run** (3–20 creatives,
+including a full 12-slot template run): `tools/deck_flow_variable.build`, then
+`tools/deck_flow.render`, then `tools/deck_flow_variable.qc`. There is no
+separate "12-ad worked example" deck path in the pipeline any more: the old
+Foxtale-copy writers in `deck_flow.py` are kept only as the reference worked
+example and are never called for a run.
 
-- `build` — recalculates the two workbooks, extracts deck data, copies the ad
-  frames, writes `plan.yaml` and all 16 `slides/<id>.md` files, and assembles
-  `slides.md`.
-- `render` — installs the Slidev project if needed, starts Slidev, runs
-  `check.py` over 16 slides, and exports the PDF.
-- `qc` — checks 16 slides, 7 main + 9 annex, titles ≤ 55 characters, no
-  placeholders, non-empty bodies, stage values, 12 ad frames, 16 rendered PNGs
-  and a 16-page PDF.
+- `deck_flow_variable.build` — recalculates the two workbooks, extracts deck
+  data, copies the ad frames, writes `plan.yaml` and all 16 `slides/<id>.md`
+  files, and assembles `slides.md`. Ad profiles follow the documented
+  `profile-picks` rules (`slide_data.profile_picks` + `deck_flow.profile_picks`):
+  slide 3, best remaining focal, exact rival, hook-sharing rival; when fewer
+  than four profile ads exist the free annex slots become the set comparison and
+  method slides.
+- `deck_flow.render` — installs the Slidev project if needed, starts Slidev,
+  runs `check.py` over 16 slides, and exports the PDF.
+- `deck_flow_variable.qc` — checks 16 slides, 7 main + 9 annex, titles ≤ 55
+  characters, no placeholders, non-empty bodies, stage values, the creative ad
+  frames, only the slides in the plan, a matching PNG count and PDF page count,
+  and runs `deck_guidelines_qc` on the slide markdown.
+- Shared annex writers stay in `deck_flow.py` (`facts`, `scorecard`, `fogg`,
+  `flags`, `rivals`, `profile`, `offer`) and are data-driven:
+  - flags uses a compact table when > 4 flag rows and shortens the watch list as
+    rows grow (never overflows the footer);
+  - notes on slide 3 clip long evidence to one line (`_clip_note`);
+  - the cover logo is a dynamic prop: if no `media/logos/C0.png` is staged the
+    `<img>` is not rendered (no Vite import error, no placeholder brand).
 
 ### Deck config
 

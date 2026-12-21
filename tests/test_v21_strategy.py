@@ -457,3 +457,44 @@ def test_deck_extract_passes_the_matrix_focal(monkeypatch):
     assert "--focal" in seen["args"]
     assert seen["args"][seen["args"].index("--focal") + 1] == "Supertails"
 
+
+def test_clip_note_shortens_long_note_text():
+    long = ("Reconciled from the independent checker against saved Acme Skin frames "
+            "and measures: measure: key benefit text contrast")
+    out = deck_flow_variable._clip_note(long)
+    assert len(out) <= 85
+    assert out.endswith("\u2026")
+    assert deck_flow_variable._clip_note("Short line.") == "Short line."
+
+
+def test_flags_with_many_rows_uses_compact_table_and_drops_watch(monkeypatch):
+    import deck_flow
+    rows = [{"flag": f"Flag {i}", "C0-12": "Yes", "rivals": "0 of 9"} for i in range(6)]
+    info = {"columns": ["C0-12"], "rows": rows,
+            "watch": [{"param": "Text load", "label": "Heavy", "fix": "Cut copy."}]}
+    monkeypatch.setattr(deck_flow, "slide_data", lambda path, name: info)
+
+    class Fake:
+        focal = "Acme Skin"
+        path = "x"
+
+    fm, body = deck_flow.flags(Fake(), {})
+    assert 'class="t compact"' in body
+    assert 'class="watch"' not in body
+    assert len(fm["title"]) <= 55
+
+
+def test_cep_map_accepts_and_renames_legacy_fit_with_mask_header():
+    from openpyxl import Workbook
+    from v21_strategy import apply_cep
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "CEP map"
+    headers = ["Buying moment", "Explainer", "Blue Tokai", "Rival", "Current owner",
+               "Blue Tokai status", "Size", "Fit with mask", "Priority", "Note"]
+    for i, h in enumerate(headers, 1):
+        ws.cell(5, i, h)
+    ws.cell(6, 1, "Morning first cup")
+    apply_cep(wb, MATRIX)
+    assert ws.cell(5, 8).value == "Fit with need"
+

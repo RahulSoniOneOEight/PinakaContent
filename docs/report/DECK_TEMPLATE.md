@@ -3,8 +3,9 @@
 **Status:** standard for every new v2.1 run, 3–20 creatives.
 **Canvas:** 1280 × 720, Slidev.
 **Template:** `tools/creative_deck/template/`.
-**Builder:** `tools/deck_flow.py` for 12 ads, `tools/deck_flow_variable.py` for
-3–11 and 13–20.
+**Builder:** `tools/deck_flow_variable.py` for every run (3–20 creatives,
+including 12); `tools/deck_flow.py` holds the shared annex writers and the
+reference worked example.
 
 The slide count is fixed at **16**. The content scales with the sample; the
 sequence and focus do not.

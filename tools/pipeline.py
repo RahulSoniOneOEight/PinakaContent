@@ -429,25 +429,17 @@ def deck_run(run, config):
     deck = path("deck_dir", "deck")
     creatives = path("creatives") if config.get("creatives") else (run / "creatives.json")
     matrix = json.loads(path("matrix").read_text(encoding="utf-8"))
-    approved = template_creative_ids(path("sheet1_template"))
-    variable = len(matrix["creatives"]) != 12 or any(c["id"] not in approved for c in matrix["creatives"])
-    if variable:
-        import deck_flow_variable
-        built = deck_flow_variable.build(run, out1, out2, deck, creatives=creatives, matrix=matrix)
-        structural = deck_flow_variable.qc(deck, built["data"])
-        rendered = False
-        if config.get("render_deck", True):
-            deck_flow.render(deck, count=built["slides"])
-            rendered = True
-        result = deck_flow_variable.qc(deck, built["data"], rendered=rendered)
-    else:
-        built = deck_flow.build(run, out1, out2, deck, creatives=creatives, matrix=matrix)
-        structural = deck_flow.qc(deck, built["data"])
-        rendered = False
-        if config.get("render_deck", True):
-            deck_flow.render(deck)
-            rendered = True
-        result = deck_flow.qc(deck, built["data"], rendered=rendered)
+    # Every run (3–20 creatives, including a full 12-slot template run) uses the
+    # data-driven writers. The old Foxtale worked-example writers in deck_flow
+    # are not a fresh-run path: they carry fixed sample copy.
+    import deck_flow_variable
+    built = deck_flow_variable.build(run, out1, out2, deck, creatives=creatives, matrix=matrix)
+    structural = deck_flow_variable.qc(deck, built["data"])
+    rendered = False
+    if config.get("render_deck", True):
+        deck_flow.render(deck, count=built["slides"])
+        rendered = True
+    result = deck_flow_variable.qc(deck, built["data"], rendered=rendered)
     result.update({"built": built, "structural_issues": structural["issues"],
                    "rendered": rendered, "deck": str(deck)})
     qc_path = path("deck_qc", "deck_qc.json")
@@ -523,6 +515,13 @@ def research_run(run):
     return 0
 
 
+def workbook_builder(matrix, approved):
+    """3-12 creatives (incl. a full 12-slot template run) -> variable; else dynamic."""
+    n = len(matrix["creatives"])
+    arbitrary = any(c["id"] not in approved for c in matrix["creatives"])
+    return "dynamic" if (n > 12 or arbitrary) else "variable"
+
+
 def v21(run):
     """Package the v2.1 Sheet 1/Sheet 2 workbooks and run their QC."""
     import v21_flow
@@ -577,22 +576,17 @@ def v21(run):
     actions = engine.actions(insights)
     n_creatives = len(matrix["creatives"])
     approved = template_creative_ids(path("sheet1_template"))
-    arbitrary = any(c["id"] not in approved for c in matrix["creatives"])
-    variable = n_creatives != 12 or arbitrary
-    if n_creatives > 12 or arbitrary:
+    builder = workbook_builder(matrix, approved)
+    # 3–12 creatives (including a full 12-slot template run) use the same
+    # data-driven builder; >12 or non-template IDs use the dynamic builder.
+    if builder == "dynamic":
         import v21_dynamic
         v21_dynamic.build(path("sheet1_template"), path("sheet2_template"), matrix,
                           path("out1"), path("out2"))
-    elif variable:
+    else:
         import v21_variable
         v21_variable.build(path("sheet1_template"), path("sheet2_template"), matrix,
                            path("out1"), path("out2"))
-    else:
-        v21_flow.build(path("sheet1_template"), path("sheet2_template"), matrix,
-                       path("out1"), path("out2"))
-        v21_flow.fill_sheet2(path("out2"), insights, actions)
-    if not variable:
-        v21_flow.update_stage_scores(path("out2"), matrix)
     localize_config = config.get("localize") or {}
     if isinstance(localize_config, str):
         loc_path = Path(localize_config)
@@ -628,17 +622,14 @@ def v21(run):
                           pack=pack, assets=assets)
     cache_deliverables(path("out1"), path("out2"))
     memo = path("memo") if config.get("memo") else None
-    if n_creatives > 12 or arbitrary:
+    if builder == "dynamic":
         import v21_dynamic
         result = v21_dynamic.qc(path("out1"), path("out2"), matrix, memo=memo,
                                 expected_insights=insights, expected_actions=actions)
-    elif variable:
+    else:
         import v21_variable
         result = v21_variable.qc(path("out1"), path("out2"), matrix, memo=memo,
                                  expected_insights=insights, expected_actions=actions)
-    else:
-        result = v21_flow.qc(path("out1"), path("out2"), matrix, memo=memo,
-                             expected_insights=insights, expected_actions=actions)
     result["issues"] += v21_sheet_tabs.score_consistency_issues(path("out1"), matrix)
     qc_path = path("qc", "v21_qc.json")
     qc_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

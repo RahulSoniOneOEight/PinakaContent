@@ -1,13 +1,14 @@
 <script setup>
 // Cover: dark, brand bar (client left, studio right), hero slot, footer line and page number.
-// Frontmatter: client, subtitle, foot (HTML), pg
-defineProps({ client: String, subtitle: String, foot: String, pg: String })
+// Frontmatter: client, subtitle, foot (HTML), pg, logo (empty = no staged logo)
+defineProps({ client: String, subtitle: String, foot: String, pg: String,
+  logo: { type: String, default: '' } })
 </script>
 <template>
   <div class="slidev-layout cd cover">
     <div class="brandbar">
       <div class="side">
-        <img src="/brand/focal-mark.png" :alt="client + ' logo'" @error="($event.target.style.display='none')" />
+        <img v-if="logo" :src="logo" :alt="client + ' logo'" @error="($event.target.style.display='none')" />
         <div><p class="n">{{ client }}</p><p class="s">{{ subtitle }}</p></div>
       </div>
       <div class="side">

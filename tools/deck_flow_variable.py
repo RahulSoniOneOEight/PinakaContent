@@ -134,6 +134,14 @@ _MEAN_FIX = {
 }
 
 
+def _clip_note(text, width=84):
+    """One-line note evidence: clip on a word boundary so five notes always fit."""
+    text = " ".join(str(text or "").split())
+    if len(text) <= width:
+        return text
+    return text[:width].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+
+
 def _what_it_means(strength, gaps):
     """One plain-English takeaway built from the ad's own strength and top gaps."""
     if strength:
@@ -229,6 +237,7 @@ def cover(data, picks):
         "cover", client=data.focal,
         subtitle="Creative benchmark · " + _month(data.m.get("date_seen")),
         foot=f"Scoring framework: {esc(_framework(data.d['codebook']['label']))} · details in Sheet 1",
+        logo="/brand/focal-mark.png" if picks.get("has_logo") else "",
     )
     body = f"""<div class="hero">
 <div class="txt">
@@ -358,12 +367,12 @@ def ad_slide(data, picks):
     c = data.card(cid)
     notes = []
     for g in info["gaps"][:4]:
-        evidence = (g.get("evidence") or "").split(". ")[0][:120]
+        evidence = _clip_note((g.get("evidence") or "").split(". ")[0])
         notes.append((_NOTE_PLAIN.get(g["param"], g["param"]),
                       evidence or g["label"], f"{g['param']} · {g['label']}"))
     strength = info["strengths"][0] if info["strengths"] else None
     if strength:
-        evidence = (strength.get("evidence") or "").split(". ")[0][:120]
+        evidence = _clip_note((strength.get("evidence") or "").split(". ")[0])
         notes.insert(0, (_NOTE_PLAIN.get(strength["param"], strength["param"]),
                          evidence or strength["label"], f"{strength['param']} · {strength['label']}"))
     notes = notes[:5]
@@ -714,16 +723,27 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     data.d["product"] = matrix.get("product", "")
     data.d["codebook"] = base.workbook_codebook(sheet1)
 
-    slide3 = _slide_data(data, "annotated-ad")["creative"]
+    # Follow the documented profile-pick rules (slide 3, best remaining focal,
+    # exact rival, hook-sharing rival) for every size, then fill any remaining
+    # slots from the rest of the sample.
+    pk = base.profile_picks(data)
+    slide3 = pk["slide3"]
     remaining_focal = [c for c in data.fids if c != slide3]
-    profiles = remaining_focal[:2]
     rivals = [c for c in data.rids if (deck / "public" / "ads" / f"{c}.jpg").is_file()]
-    if len(profiles) < 4:
-        profiles += rivals[:4 - len(profiles)]
-    if len(profiles) < 4:
-        profiles += [c for c in remaining_focal[2:] if c not in profiles][:4 - len(profiles)]
+    profiles = []
+    for key in ("annex_3", "annex_4", "annex_5", "annex_6"):
+        cid = pk.get(key)
+        if (cid and cid != slide3 and cid not in profiles
+                and (deck / "public" / "ads" / f"{cid}.jpg").is_file()):
+            profiles.append(cid)
+    for c in remaining_focal + rivals:
+        if len(profiles) >= 4:
+            break
+        if c not in profiles:
+            profiles.append(c)
     profiles = profiles[:4]
-    picks = {"slide3": slide3, "hero": slide3, "profiles": profiles}
+    picks = {"slide3": slide3, "hero": slide3, "profiles": profiles,
+             "has_logo": logo.is_file()}
 
     slides = [
         {"id": "cover", "kind": "main", "skill": "cd-s1-cover"},
@@ -812,14 +832,16 @@ def deck_guidelines_qc(deck):
         issues.append("guideline scorecard: Stage key missing")
     if "Motivation = desire" not in fogg:
         issues.append("guideline fogg: part key missing")
-    if "Stage key:" not in compare:
+    # The small-sample run adds a compare + method slide; a run with four
+    # eligible profile ads uses those two annex slots for profiles instead.
+    if (sdir / "compare.md").is_file() and "Stage key:" not in compare:
         issues.append("guideline compare: Stage key missing")
     if not flags.strip():
         issues.append("guideline flags: slide is blank")
     elif ("No warning signs triggered" not in flags and "watch" not in flags
           and '<td class="k">' not in flags):
         issues.append("guideline flags: no content (table or empty-state)")
-    if "Directional" in method:
+    if (sdir / "method.md").is_file() and "Directional" in method:
         issues.append("guideline method: 'Directional' jargon (use 'Indicative (small sample)')")
     return issues
 

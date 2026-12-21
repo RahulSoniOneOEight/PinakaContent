@@ -292,6 +292,7 @@ def cover(data: DeckData, picks):
         "cover", client=brand,
         subtitle=f"{data.d.get('product', 'Category')} | creative benchmark | {_month(data.m.get('date_seen'))}",
         foot=f"<b>Today:</b> four decisions, slide {{{{slide:roadmap}}}} · Codebook: {esc(data.d['codebook']['label'])} · Details: Sheet 1 Read me",
+        logo="/brand/focal-mark.png" if picks.get("has_logo") else "",
     )
     body = f"""<div class="hero">
 <div class="txt">
@@ -722,11 +723,16 @@ def flags(data: DeckData, picks):
                     "Trust signals": "Proof", "Problem → fix link": "Problem link",
                     "Text load": "Text volume", "Copy fit": "Copy length"}
     watch_html = ""
-    if info.get("watch"):
+    watch_items = list(info.get("watch") or [])
+    # A long flag table leaves no room for the watch block: trade the list off
+    # against the row count, then use the compact table when many flags fire.
+    if rows:
+        watch_items = watch_items[:max(0, 6 - len(rows))]
+    if watch_items:
         lis = "".join(
             f'<li><b>{esc(_param_plain.get(w["param"], w["param"]))}</b>'
-            f' <span class="m">({esc(w["param"])} · {esc(w["label"])})</span> — {esc((w["fix"] or "")[:120])}</li>'
-            for w in info["watch"]
+            f' <span class="m">({esc(w["param"])} · {esc(w["label"])})</span> — {esc((w["fix"] or "")[:110])}</li>'
+            for w in watch_items
         )
         watch_html = ('<div class="watch"><h4>Watch items — below benchmark, not yet red flags</h4>'
                       f'<ul>{lis}</ul></div>')
@@ -775,7 +781,8 @@ No focus flag fired on this ad; that is good news, so show an explicit empty sta
         else:
             read = (f"the top two rows hit all {len(cols)} {data.focal} ads and most rivals avoid them; "
                     "lower rows are single-ad fixes.")
-        body = f"""<table class="t"><tbody>
+        table_cls = "t compact" if len(rows) > 4 else "t"
+        body = f"""<table class="{table_cls}"><tbody>
 <tr><th>Flag</th>{header}<th class="c">Rival ads flagged</th></tr>
 {chr(10).join(body_rows)}
 </tbody></table>
@@ -1056,6 +1063,7 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     picks = profile_picks(data)
     picks["hero"] = next((c for c in [picks["slide3"], *data.fids]
                           if (deck / "public" / "ads" / f"{c}.jpg").is_file()), data.fids[0])
+    picks["has_logo"] = logo.is_file()
     plan = {
         "title": f"{data.focal} {matrix.get('product', '')} · creative benchmark",
         "headmatter": {"exportFilename": f"{data.focal.lower()}-creative-benchmark"},

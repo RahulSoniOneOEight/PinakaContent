@@ -156,3 +156,55 @@ def test_dynamic_takeaways_do_not_write_into_a_merged_title():
     tabs.write_takeaways(wb, MATRIX)
     assert ws["K1"].value == "Key takeaways"
     assert all(ws.cell(row, 11).value for row in (2, 3, 4))
+
+
+def test_concept_diversity_range_for_multi_creative_brand_is_valid():
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Concept diversity"
+    ws.cell(24, 4, "x")
+    mx = wb.create_sheet("Matrix")
+    for i, cid in enumerate(("C0-12", "C0-13", "C0-14")):
+        mx.cell(6, 6 + i, cid)
+    matrix = {"brand": "Brand", "parameters": [], "creatives": [
+        {"id": c, "brand": "Brand"} for c in ("C0-12", "C0-13", "C0-14")]}
+    tabs.fix_concept_diversity(wb, matrix)
+    v = ws.cell(20, 4).value
+    assert "Matrix!$F$25:$H$25" in v
+    assert "Matrix!$F$25:Matrix!" not in v
+    assert v.count("Matrix!") == 2
+
+
+def test_template_note_sweep_keeps_run_data_tabs():
+    from openpyxl import Workbook
+    wb = Workbook()
+    mx = wb.active
+    mx.title = "Matrix"
+    mx.cell(12, 1, "Oily, acne-prone 18-34 (copy only)")
+    ls = wb.create_sheet("Landscape")
+    ls.cell(5, 10, "Fit with mask")
+    ls.cell(33, 13, "Untapped; masks have a change to show.")
+    tabs.neutralise_template_notes(wb, MATRIX)
+    assert mx.cell(12, 1).value == "Oily, acne-prone 18-34 (copy only)"
+    assert ls.cell(33, 13).value is None
+    assert ls.cell(5, 10).value == "Fit with need"
+
+
+def test_variable_readme_uses_run_dates_and_platforms(tmp_path):
+    from openpyxl import Workbook, load_workbook
+    import v21_variable
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Read me"
+    path = tmp_path / "x.xlsx"
+    wb.save(path)
+    matrix = {"brand": "Acme", "product": "Pet Food", "creatives": [
+        {"id": "C0-12", "brand": "Acme", "date_seen": "2026-11-05", "platform": "Meta"},
+        {"id": "C1-1", "brand": "Rival", "date_seen": "2026-10-01", "platform": "Meta"}]}
+    v21_variable._readme(path, matrix)
+    ws = load_workbook(path)["Read me"]
+    assert "Nov 2026" in ws["B5"].value and "Meta" in ws["B5"].value
+    assert "Dec 2026" not in ws["B5"].value
+    assert ws["A1"].value.startswith("Sheet 1 ")
+

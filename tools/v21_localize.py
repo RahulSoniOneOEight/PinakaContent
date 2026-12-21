@@ -40,8 +40,12 @@ def _ordered(mapping):
 
 
 def replace_brands(wb, mapping):
-    """Replace brand names in every text cell, including formula literals."""
+    """Replace brand names in every text cell, including formula literals.
+
+    Case-insensitive so mid-sentence spellings ('foxtale wordmark') are caught too.
+    """
     hits = 0
+    pairs = [(re.compile(re.escape(old), re.I), target) for old, target in _ordered(mapping)]
     for ws in wb.worksheets:
         for row in ws.iter_rows():
             for cell in row:
@@ -49,9 +53,8 @@ def replace_brands(wb, mapping):
                 if not isinstance(value, str):
                     continue
                 new = value
-                for old, target in _ordered(mapping):
-                    if old in new:
-                        new = new.replace(old, target)
+                for pattern, target in pairs:
+                    new = pattern.sub(lambda _m, t=target: t, new)
                 if new != value:
                     cell.value = new
                     hits += 1

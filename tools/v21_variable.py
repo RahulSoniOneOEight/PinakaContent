@@ -293,10 +293,26 @@ def _readme(path, matrix, sheet=1):
     n = len(matrix["creatives"])
     nf = sum(1 for c in matrix["creatives"] if c["brand"] == focal)
     nr = n - nf
-    ws.cell(1, 1).value = f"Sheet {sheet} ? {'Parameters and Scores' if sheet == 1 else 'Insights and Strategy'} ? {focal} {matrix.get('product', '')}"
+    # Scope line follows this run's own dates and platforms, never a fixed month.
+    seen = max((str(c.get("date_seen") or "") for c in matrix["creatives"]), default="")
+    when = ""
+    if len(seen) >= 7 and seen[5:7].isdigit():
+        months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        m = int(seen[5:7])
+        if 1 <= m <= 12:
+            when = f"{months[m - 1]} {seen[:4]}"
+    platforms = []
+    for c in matrix["creatives"]:
+        for part in re.split(r"\s*[/,]\s*|\s+and\s+", str(c.get("platform") or "")):
+            part = part.strip()
+            if part and part not in platforms:
+                platforms.append(part)
+    tail = ", ".join(x for x in (matrix.get("market"), ", ".join(platforms), when) if x)
+    ws.cell(1, 1).value = (f"Sheet {sheet} · {'Parameters and Scores' if sheet == 1 else 'Insights and Strategy'}"
+                           f" — {focal} {matrix.get('product', '')}")
     ws.cell(5, 2).value = (
         f"{n} live paid ads: {nf} {focal}, {nr} rival ads from "
-        f"{', '.join(brands[1:]) or 'no rival brand'}. India, Meta and YouTube/Google, Dec 2026"
+        f"{', '.join(brands[1:]) or 'no rival brand'}." + (f" {tail}" if tail else "")
     )
     ws.cell(6, 2).value = (
         f"Confidence: {sample_confidence(n, nr)} — {nr} rival ads from {len(brands) - 1} brands. "

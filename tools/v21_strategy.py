@@ -48,12 +48,14 @@ def apply_cep(wb, matrix):
     status = next((v for k, v in headers.items() if k.endswith(" status") or k == "Focal observation"), None)
     priority = headers.get("Priority")
     size = headers.get("Size of moment") or headers.get("Size")
-    fit = headers.get("Fit with need") or headers.get("Fit")
+    fit = headers.get("Fit with need") or headers.get("Fit") or headers.get("Fit with mask")
     note = headers.get("Note")
     if not all((owner, status, priority, size, fit, note)):
         raise ValueError("CEP map: expected owner/status/size/fit/priority/note columns")
     ws.cell(5, owner, "Most observed in sample")
     ws.cell(5, status, "Focal observation")
+    if str(ws.cell(5, fit).value or "").strip() == "Fit with mask":
+        ws.cell(5, fit, "Fit with need")  # template wording
     brands = list(dict.fromkeys(c["brand"] for c in matrix["creatives"]))
     last = get_column_letter(2 + len(brands))
     repeated = (sum(c["brand"] == matrix["brand"] for c in matrix["creatives"]) >= 3

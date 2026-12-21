@@ -98,13 +98,13 @@ def fix_concept_diversity(wb, matrix):
         cell.value = brands[i] if i < len(brands) else None
 
     def block(cids, row):
-        refs = [f"Matrix!${_col(c)}${row}" for c in cids]
-        first, last = refs[0], refs[-1]
-        lo = f"Matrix!${_col(cids[0])}${row}"
-        hi = f"Matrix!${_col(cids[-1])}${row}"
+        c1, c2 = _col(cids[0]), _col(cids[-1])
         if len(cids) == 1:
-            return f"=IFERROR(1/COUNTIF({lo},{lo}),0)"
-        return f"=IFERROR(SUMPRODUCT(1/COUNTIF({lo}:{hi},{lo}:{hi})),0)"
+            ref = f"Matrix!${c1}${row}"
+            return f"=IFERROR(1/COUNTIF({ref},{ref}),0)"
+        # One sheet prefix per range: Matrix!$F$25:$H$25 (not Matrix!$F$25:Matrix!$H$25).
+        rng = f"Matrix!${c1}${row}:${c2}${row}"
+        return f"=IFERROR(SUMPRODUCT(1/COUNTIF({rng},{rng})),0)"
 
     def _col(cid):
         from openpyxl.utils import get_column_letter
@@ -167,6 +167,9 @@ def _col_letter(n):
 # ------------------------------------------------------- template leftovers
 
 CATEGORY_WORDS = ("mask", "purple", "tan ", "skin", "serum", "acne", "pore", "clay")
+# Tabs that hold this run's own data must never be swept by a category-word rule.
+NEUTRALISE_SKIP = {"Matrix", "Scores", "Codebook", "Creatives", "Ad frames", "Evidence",
+                   "All insights", "Actionables", "Stage scores", "Read me"}
 
 
 def neutralise_template_notes(wb, matrix):
@@ -174,10 +177,14 @@ def neutralise_template_notes(wb, matrix):
 
     Only note rows (row 7 and below) are cleared: header labels carry the column
     positions the deck extractor reads, so they are renamed, never blanked.
+    Run-data tabs (Matrix, insights, actions ...) are skipped so a legitimate
+    label that happens to contain a category word is never blanked.
     """
     n = len(matrix["creatives"])
     changed = 0
     for ws in wb.worksheets:
+        if ws.title in NEUTRALISE_SKIP:
+            continue
         for row in ws.iter_rows():
             for cell in row:
                 value = cell.value
@@ -548,7 +555,10 @@ def finish(out1, out2, matrix, provenance=None, pack=None, assets=None):
     """Run all three passes over the packaged pair and save."""
     wb1, wb2 = load_workbook(out1), load_workbook(out2)
     concept = fix_concept_diversity(wb2, matrix)
-    notes = neutralise_template_notes(wb2, matrix)
+    # Only a non-default vertical pack can make the template's beauty words
+    # "another category": with the default vocabulary those option rows are the
+    # run's own vocabulary and must stay intact.
+    notes = neutralise_template_notes(wb2, matrix) if pack is not None else 0
     hidden = hide_unused_creatives(wb2, matrix)
     hedge_landscape(wb2)
     fix_framework_count(wb2, matrix)

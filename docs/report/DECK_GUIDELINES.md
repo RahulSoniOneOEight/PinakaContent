@@ -85,7 +85,9 @@ sample. Every headline, band sentence and list must follow this run's numbers:
 - Keep the **“What it means”** band heading; its sentence is data-driven from the
   ad's own strength + top two gaps.
 - **Five notes must fit**: the notes column uses a 6px gap (a 14px gap overflowed
-  the body zone when an ad has 4 high-impact gaps + 1 strength).
+  the body zone when an ad has 4 high-impact gaps + 1 strength). Note evidence
+  is clipped to one line (`_clip_note`, ≤ 84 chars + …) so long workbook
+  evidence never wraps a note into two lines.
 - Source: `deck_flow_variable.ad_slide` · component `Note` (`sub` prop).
 
 ### Slide 4 — Strategic choices
@@ -132,6 +134,9 @@ sample. Every headline, band sentence and list must follow this run's numbers:
     (“No warning signs triggered on your ad”) — never an empty table. If flags
     do fire, the title names the **actual** flags (plain phrases, e.g.
     `Every Supertails ad: generic openers, weak proof`), not a fixed phrase.
+    More than 4 flag rows use the compact table and shrink the watch list
+    (`max(0, 6 − rows)` items; 8 rows → no watch block) so the table + band
+    always stay inside the body zone.
   - Slide 12 (Rivals): title comes from the top rival-avoid chips
     (`Rivals avoid <a> and <b>; you don't`); chip labels are plain actions
     (`write a specific opener`, `show hard proof`).

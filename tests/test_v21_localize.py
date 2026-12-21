@@ -81,3 +81,15 @@ def test_overrides_clear_or_replace_a_cell(tmp_path):
     })
     assert load_workbook(out1)["Read me"]["B5"].value is None
     assert load_workbook(out2)["Read me"]["B5"].value == "Scope rewritten for this run"
+
+
+def test_brand_replacement_is_case_insensitive():
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Evidence"
+    ws["A1"] = "the foxtale wordmark on the jar"
+    ws["A2"] = '=IF(B1="Foxtale","x","y")'
+    loc.replace_brands(wb, {"Foxtale": "Acme Skin"})
+    assert ws["A1"].value == "the Acme Skin wordmark on the jar"
+    assert "Acme Skin" in ws["A2"].value
+
