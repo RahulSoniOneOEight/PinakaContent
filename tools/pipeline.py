@@ -639,6 +639,7 @@ def v21(run):
     else:
         result = v21_flow.qc(path("out1"), path("out2"), matrix, memo=memo,
                              expected_insights=insights, expected_actions=actions)
+    result["issues"] += v21_sheet_tabs.score_consistency_issues(path("out1"), matrix)
     qc_path = path("qc", "v21_qc.json")
     qc_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for w in result["warnings"]:

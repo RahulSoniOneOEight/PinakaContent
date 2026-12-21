@@ -9,9 +9,9 @@ and **Supertails**, one creative each (3 total), in
 `category_research.json`) + schema/dependency fixes; local tooling only.
 
 **Outcome:** flow completed end-to-end and produced Sheet 1, Sheet 2 and a 16-slide
-deck (PDF + 16 PNGs) with **0 workbook issues, 0 deck issues**. 20 gaps/defects
+deck (PDF + 16 PNGs) with **0 workbook issues, 0 deck issues**. 28 gaps/defects
 were found across the new-category path (build, workbook text, scoring, rules,
-deck) and fixed; remaining limitations are listed below.
+deck, counts, evidence) and fixed; remaining limitations are listed below.
 
 ---
 
@@ -59,9 +59,9 @@ Run folder `runs/heads-up-for-tails-2026-12-21/` (Git-ignored):
 
 | File | Size |
 |---|---|
-| `Heads Up For Tails - Sheet 1.xlsx` | 239,188 bytes |
-| `Heads Up For Tails - Sheet 2.xlsx` | 120,639 bytes |
-| `deck_v21/out/deck.pdf` (16 pages) | 476,323 bytes |
+| `Heads Up For Tails - Sheet 1.xlsx` | 240,345 bytes |
+| `Heads Up For Tails - Sheet 2.xlsx` | 120,633 bytes |
+| `deck_v21/out/deck.pdf` (16 pages) | 476,699 bytes |
 | `deck_v21/out/slide-*.png` (16) | — |
 | `category_research.json`, `proposal.json`, `auto_author_audit.json`, `v21_qc.json`, `deck_qc.json` | — |
 
@@ -77,7 +77,7 @@ human-approved from research + observed evidence).
 
 | Check | Result |
 |---|---|
-| Full test suite | **388 passed** |
+| Full test suite | **390 passed** |
 | Workbook QC (`v21_qc.json`) | 0 issues, 0 warnings; 3 creatives, 3,513 formula cells, 24 insights, 4 actions |
 | Deck QC (`deck_qc.json`) | 0 issues, 16 slides, 16 PNGs, 16-page PDF, 4 known whitespace warnings |
 | Cached Excel errors | 0 |
@@ -123,36 +123,32 @@ recall and uniqueness.
 | 18 | Foxtale-specific hand-typed cells in Parameters/Framework/ERRC | template text needs per-run overrides (as in Blue Tokai) | `runs/heads-up-for-tails-2026-12-21/v21_localize.json`: overrides for Parameters I5/K27/K40/K46/I11, ERRC B8–B15, Framework D17/D18/D22/D50/B81–B91 |
 | 19 | Scorecard per-ad Trust (Royal Canin 25%) disagreed with brand column (75%) and Stage scores; deck said rivals 38% while Stage scores said 12.5% | Engine `TRU-01` used a hard-coded AUTHORITY set that lacked the pack's category authority ("Vet / nutrition expert"), while the workbook Scores formula scores any hard signal 2 | `tools/v21_rules.py`: TRU-01 mirrors the Scores rule (0 None / 1 lone Creator-as-user / 2 any hard signal); `Engine.authority` extended with the pack relabel target of "Dermat / expert" (+ "Guarantee"); `pipeline.py` passes `_pack_relabel`. Now per-ad = brand = Stage scores = deck (Royal Canin Trust 75%, rivals 37.5%); tests |
 | 20 | Scores tab showed `?` for `n/a (no ad text)` cells (GET-07/09/10/11 on packshots) | template Scores guard only treats `n/a (image)` as unscored | `tools/v21_sheet_tabs.fix_scores_na`: rewrite the guard to `LEFT(cell,3)="n/a"` so every n/a variant is blank; test |
+| 21 | Read me / Creatives still said “12 ads” for a 3-ad run | `fix_readme`/`neutralise_template_notes` only replaced some count phrases | `tools/v21_sheet_tabs.fix_template_counts`: rewrite “The 12 ads”, “× 12 ads”, “each of the 12 ads”; test |
+| 22 | Concept diversity said “each brand’s 3 ads” (each brand has 1) | template hard-coded per-brand count | `fix_template_counts`: “each brand’s 3 ads” → “each brand’s ads”; test |
+| 23 | Mix read-line wrong (“no ad in the 12 … only one is feeling-led”) | template hand-typed read-line | `fix_template_counts`: compute brand-building & feeling-led counts from matrix; test |
+| 24 | Core non-bound explainers beauty-worded (“mature skin, parents”, “names the skin problem”, “'for oily skin…'”, “applied on skin”, “%, hours, SPF”) | frozen core `options.json` explainers | core-version bump: neutralised those 5 explainers in `knowledge/v21/options.json` (labels/scores unchanged); beauty golden-master test still green |
+| 25 | Evidence notes label-derived → thin annotated-ad notes | local run evidence generated from labels | authored real per-parameter narratives for all 3 creatives (29 keys each) in `runs/…/v21_evidence.json`; deck slide 3 now shows real observations |
+| 26 | Relaxed `BOUND` upper ranges promised counts the template Codebook cannot display | upper bounds exceeded template row capacity | `v21_pack_author.BOUND` upper = `CORE_COUNTS` (template capacity); `map_to_draft` reasons “more options than the template Codebook can hold”; tests updated |
+| 27 | Risk: Engine gate scores could diverge from workbook Scorecard brand columns for special-rule params | no cross-check existed | `v21_sheet_tabs.score_consistency_issues` compares cached Scorecard brand gate scores to `Engine.gate_pct`; wired into `pipeline.v21` QC (0 mismatches on this run) |
+| 28 | Deck showed “Why you” (pronoun scrub of param name “Why us”) | `second_person` scrubbed the param name | `deck_flow.second_person`: map “Why us” → “Why this brand” before pronoun scrub; deck now reads “Why this brand” |
 
 ## 6. Remaining limitations (not fixed)
 
-- **Template count leftovers:** Sheet 1 `Read me!B12/B13/B21` and `Creatives!A2`
-  still say "12 ads"; `Concept diversity!B19` says "each brand's 3 ads";
-  `Brand vs sales mix!A17` says "no ad in the 12 … only one is feeling-led".
-  `fix_readme`/`neutralise_template_notes` only replace some count phrases.
-  Suggested fix: generalise the count rewrite to "The 12 ads", "× 12 ads",
-  "each of the 12 ads", "each brand's 3 ads" and the mix read-line, or add
-  per-run overrides.
-- **Core explainer wording:** universal (non-bound) parameter explainers in
-  `knowledge/v21/options.json` still carry some skincare examples (e.g., STR-13
-  "mature skin, parents", STP-03 "names the skin problem", GET-04 "applied on
-  skin", TRU-03 "%, hours, SPF"). Labels, coding and scores are unaffected; the
-  workbooks neutralise them at build time for non-beauty packs, but the core JSON
-  itself still reads beauty-first. This is the frozen core; a neutral rewrite
-  should be a deliberate core-version change.
-- **Evidence notes are label-derived:** `v21_evidence.json` in this local run was
-  generated from the coded labels (matching the v1 Evidence rows), so annotated-ad
-  notes on slide 3 read like "Text legibility: Medium". A full run should carry
-  per-parameter evidence narratives (as in the Blue Tokai pilot).
-- **Template Codebook capacity:** `apply_to_workbook` / dropdown alignment require
-  a pack parameter's count to fit the template rows (core counts 8/9/12/9/7). The
-  relaxed `BOUND` ranges allow fewer options, but counts above core cannot fit
-  without inserting template rows. `pet-food-1.0` uses core counts, so unaffected.
+The earlier open items (template count leftovers, core explainer wording, thin
+evidence notes, Codebook row capacity, Engine-vs-Scorecard cross-check, “Why you”
+scrub) are now **fixed** — see §5 rows 21–28. What remains:
+
 - **Sample:** 1 creative per brand, Directional; mixed dog/cat and brand/retailer
-  ads (see §1); not a market claim.
+  ads (see §1); not a market claim. Reaching “Established” needs ≥3 creatives per
+  brand (a larger collection run); the like-for-like caveat is already in
+  `Creatives!A18` and the deck.
 - **Excel UI check:** Excel/LibreOffice are not installed here. Cached values and
   recalc-on-open flags were verified; opening/recalculating/visually checking in
-  Excel remains unverified.
+  Excel remains unverified (environment/manual step).
+- **Codebook capacity is now a documented cap, not a bug:** `BOUND` upper =
+  template row capacity (core counts). A future pack needing *more* options than
+  core requires a template change (insert Codebook/Options rows + extend the
+  `$…$370` formula ranges); that is deliberately out of scope here.
 
 ## 7. Reproduce
 

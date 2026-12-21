@@ -30,6 +30,26 @@ for pid, p in PARAMS.items():
     })
 
 
+def test_template_counts_and_mix_readline_follow_matrix():
+    wb = Workbook()
+    rm = wb.active
+    rm.title = "Read me"
+    rm["B12"] = "The 12 ads, each with a link to the original ad."
+    rm["B13"] = "The coded labels: 69 parameters × 12 ads."
+    cr = wb.create_sheet("Creatives")
+    cr["A2"] = 'The 12 ads in this analysis. Click "Open ad" to see each original.'
+    cd = wb.create_sheet("Concept diversity")
+    cd["B19"] = "Unique choices across each brand's 3 ads →"
+    mx = wb.create_sheet("Brand vs sales mix")
+    mx["A17"] = "Read: no ad in the 12 has a brand-building job, and only one is feeling-led. x"
+    assert tabs.fix_template_counts(wb, MATRIX) >= 4
+    assert rm["B12"].value == "The 3 ads, each with a link to the original ad."
+    assert "× 3 ads" in rm["B13"].value
+    assert "The 3 ads" in cr["A2"].value
+    assert "each brand's ads" in cd["B19"].value
+    assert "3 of 3 ads" in mx["A17"].value and "feeling-led" in mx["A17"].value
+
+
 def test_scores_na_guard_covers_all_na_variants():
     wb = Workbook()
     ws = wb.active

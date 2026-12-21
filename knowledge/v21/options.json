@@ -1,3662 +1,3662 @@
 [
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-12",
-    "parameter": "Audience gender",
-    "type": "Choice",
-    "option": "Women",
-    "explainer": "cast or copy for women",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-12",
-    "parameter": "Audience gender",
-    "type": "Choice",
-    "option": "Men",
-    "explainer": "cast or copy for men",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-12",
-    "parameter": "Audience gender",
-    "type": "Choice",
-    "option": "All",
-    "explainer": "both clearly addressed",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-12",
-    "parameter": "Audience gender",
-    "type": "Choice",
-    "option": "Unclear",
-    "explainer": "no gender signal",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-13",
-    "parameter": "Age band",
-    "type": "Choice",
-    "option": "18–24",
-    "explainer": "college, first jobs",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-13",
-    "parameter": "Age band",
-    "type": "Choice",
-    "option": "25–34",
-    "explainer": "young professionals",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-13",
-    "parameter": "Age band",
-    "type": "Choice",
-    "option": "35+",
-    "explainer": "mature skin, parents",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-13",
-    "parameter": "Age band",
-    "type": "Choice",
-    "option": "Broad 18–34",
-    "explainer": "mixed young adult",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-13",
-    "parameter": "Age band",
-    "type": "Choice",
-    "option": "Unclear",
-    "explainer": "no age signal",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "Acne / breakouts",
-    "explainer": "pimples, active acne",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "Oil / pores",
-    "explainer": "oily skin, open pores",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "Blackheads",
-    "explainer": "nose / T-zone plugs",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "Tan / dullness",
-    "explainer": "sun tan, dull skin",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "Dryness",
-    "explainer": "dehydrated, flaky",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "Marks / pigmentation",
-    "explainer": "spots, dark marks",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "Ageing",
-    "explainer": "fine lines, firmness",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "Sensitivity",
-    "explainer": "redness, irritation",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "General glow",
-    "explainer": "glow without a problem",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-14",
-    "parameter": "Skin concern",
-    "type": "Choice",
-    "option": "None stated",
-    "explainer": "no concern named",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-02",
-    "parameter": "Buyer readiness",
-    "type": "Choice",
-    "option": "Unaware",
-    "explainer": "life or feeling only",
-    "score": "–",
-    "replaces": "Unaware"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-02",
-    "parameter": "Buyer readiness",
-    "type": "Choice",
-    "option": "Problem-aware",
-    "explainer": "names the pain only",
-    "score": "–",
-    "replaces": "Problem-aware"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-02",
-    "parameter": "Buyer readiness",
-    "type": "Choice",
-    "option": "Solution-aware",
-    "explainer": "sells the category",
-    "score": "–",
-    "replaces": "Solution-aware"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-02",
-    "parameter": "Buyer readiness",
-    "type": "Choice",
-    "option": "Product-aware",
-    "explainer": "sells this product",
-    "score": "–",
-    "replaces": "Product-aware"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-02",
-    "parameter": "Buyer readiness",
-    "type": "Choice",
-    "option": "Ready to buy",
-    "explainer": "deal or price only",
-    "score": "–",
-    "replaces": "Most aware"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-03",
-    "parameter": "Funnel job",
-    "type": "Choice",
-    "option": "Awareness",
-    "explainer": "story, no offer",
-    "score": "–",
-    "replaces": "Awareness"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-03",
-    "parameter": "Funnel job",
-    "type": "Choice",
-    "option": "Consideration",
-    "explainer": "features, proof, learn",
-    "score": "–",
-    "replaces": "Consideration"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-03",
-    "parameter": "Funnel job",
-    "type": "Choice",
-    "option": "Conversion",
-    "explainer": "offer or buy push",
-    "score": "–",
-    "replaces": "Action"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-03",
-    "parameter": "Funnel job",
-    "type": "Choice",
-    "option": "Full funnel",
-    "explainer": "all three, long-form",
-    "score": "–",
-    "replaces": "Full funnel"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Visible results",
-    "explainer": "skin looks better",
-    "score": "–",
-    "replaces": "Results / transformation"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Fast results",
-    "explainer": "works in minutes",
-    "score": "–",
-    "replaces": "Speed"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Gentle & safe",
-    "explainer": "kind, protective, no harm",
-    "score": "–",
-    "replaces": "Safety / trust"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Premium quality",
-    "explainer": "better made",
-    "score": "–",
-    "replaces": "Quality"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Easy routine",
-    "explainer": "simpler, fewer steps",
-    "score": "–",
-    "replaces": "Convenience"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Value / deal",
-    "explainer": "more for less",
-    "score": "–",
-    "replaces": "Price / savings"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Wellness",
-    "explainer": "overall well-being",
-    "score": "–",
-    "replaces": "Health"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Status",
-    "explainer": "prestige image",
-    "score": "–",
-    "replaces": "Status"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-04",
-    "parameter": "Core promise",
-    "type": "Choice",
-    "option": "Identity",
-    "explainer": "who I am, my values",
-    "score": "–",
-    "replaces": "Identity"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-05",
-    "parameter": "Appeal mode",
-    "type": "Choice",
-    "option": "Logic-led",
-    "explainer": "facts, specs, price",
-    "score": "–",
-    "replaces": "Rational"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-05",
-    "parameter": "Appeal mode",
-    "type": "Choice",
-    "option": "Feeling-led",
-    "explainer": "emotion drives it",
-    "score": "–",
-    "replaces": "Emotional – humour, Emotional – aspiration, Emotional – FOMO, Emotional – relief, Emotional – belonging, Emotional – surprise, Emotional – fear, Emotional – nostalgia"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-05",
-    "parameter": "Appeal mode",
-    "type": "Choice",
-    "option": "Balanced",
-    "explainer": "facts + feeling equal",
-    "score": "–",
-    "replaces": "Mixed"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "Aspiration",
-    "explainer": "a better me",
-    "score": "–",
-    "replaces": "Emotional – aspiration"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "Relief",
-    "explainer": "worry goes away",
-    "score": "–",
-    "replaces": "Emotional – relief"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "Belonging",
-    "explainer": "friends, family, tribe",
-    "score": "–",
-    "replaces": "Emotional – belonging"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "Humour",
-    "explainer": "makes you laugh",
-    "score": "–",
-    "replaces": "Emotional – humour"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "FOMO",
-    "explainer": "others have it",
-    "score": "–",
-    "replaces": "Emotional – FOMO"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "Surprise",
-    "explainer": "unexpected reveal",
-    "score": "–",
-    "replaces": "Emotional – surprise"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "Fear",
-    "explainer": "risk or threat",
-    "score": "–",
-    "replaces": "Emotional – fear"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "Nostalgia",
-    "explainer": "the good old days",
-    "score": "–",
-    "replaces": "Emotional – nostalgia"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-06",
-    "parameter": "Lead emotion",
-    "type": "Choice",
-    "option": "None",
-    "explainer": "facts carry it",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-07",
-    "parameter": "Moment",
-    "type": "Choice",
-    "option": "Festival",
-    "explainer": "Diwali, Holi, weddings",
-    "score": "–",
-    "replaces": "Festival / holiday"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-07",
-    "parameter": "Moment",
-    "type": "Choice",
-    "option": "Sale event",
-    "explainer": "named sale period",
-    "score": "–",
-    "replaces": "Sale event"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-07",
-    "parameter": "Moment",
-    "type": "Choice",
-    "option": "Launch",
-    "explainer": "new / introducing",
-    "score": "–",
-    "replaces": "Launch"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-07",
-    "parameter": "Moment",
-    "type": "Choice",
-    "option": "Season",
-    "explainer": "summer, monsoon, winter",
-    "score": "–",
-    "replaces": "Season"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-07",
-    "parameter": "Moment",
-    "type": "Choice",
-    "option": "Trend",
-    "explainer": "meme, sound, format",
-    "score": "–",
-    "replaces": "Pop-culture trend"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-07",
-    "parameter": "Moment",
-    "type": "Choice",
-    "option": "Always-on",
-    "explainer": "no time cue",
-    "score": "–",
-    "replaces": "Evergreen"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-08",
-    "parameter": "Language",
-    "type": "Choice",
-    "option": "English",
-    "explainer": "all English",
-    "score": "–",
-    "replaces": "English"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-08",
-    "parameter": "Language",
-    "type": "Choice",
-    "option": "Hindi",
-    "explainer": "Devanagari or Hindi VO",
-    "score": "–",
-    "replaces": "Hindi"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-08",
-    "parameter": "Language",
-    "type": "Choice",
-    "option": "Hinglish",
-    "explainer": "mixed in one line",
-    "score": "–",
-    "replaces": "Hinglish"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-08",
-    "parameter": "Language",
-    "type": "Choice",
-    "option": "Regional",
-    "explainer": "Tamil, Bengali, etc.",
-    "score": "–",
-    "replaces": "Regional language"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-08",
-    "parameter": "Language",
-    "type": "Choice",
-    "option": "Multi-language",
-    "explainer": "separate lines per language",
-    "score": "–",
-    "replaces": "Multi-language"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Catalogue packshot",
-    "explainer": "pack on a plain card",
-    "score": "–",
-    "replaces": "Catalogue packshot"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Designed static",
-    "explainer": "graphic layout",
-    "score": "–",
-    "replaces": "Designed static"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Carousel",
-    "explainer": "swipeable cards",
-    "score": "–",
-    "replaces": "Carousel"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Cinemagraph",
-    "explainer": "one moving element",
-    "score": "–",
-    "replaces": "Cinemagraph"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Animated still",
-    "explainer": "static brought to life",
-    "score": "–",
-    "replaces": "Static-to-motion"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "UGC",
-    "explainer": "creator-shot on phone",
-    "score": "–",
-    "replaces": "UGC"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Talking head",
-    "explainer": "one person to camera",
-    "score": "–",
-    "replaces": "Talking head"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Film / skit",
-    "explainer": "acted scenes",
-    "score": "–",
-    "replaces": "Film / skit"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Podcast clip",
-    "explainer": "interview cut-down",
-    "score": "–",
-    "replaces": "Podcast clip"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "Motion graphics",
-    "explainer": "animated design",
-    "score": "–",
-    "replaces": "Animation / motion graphics"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-09",
-    "parameter": "Format",
-    "type": "Choice",
-    "option": "App montage",
-    "explainer": "screen recording",
-    "score": "–",
-    "replaces": "App montage"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-10",
-    "parameter": "Ad source",
-    "type": "Choice",
-    "option": "Brand page",
-    "explainer": "own handle",
-    "score": "–",
-    "replaces": "Brand page"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-10",
-    "parameter": "Ad source",
-    "type": "Choice",
-    "option": "Creator collab",
-    "explainer": "paid partnership label",
-    "score": "–",
-    "replaces": "Creator partnership"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-10",
-    "parameter": "Ad source",
-    "type": "Choice",
-    "option": "Retailer-run",
-    "explainer": "Nykaa / Amazon page",
-    "score": "–",
-    "replaces": "Retailer / marketplace"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-10",
-    "parameter": "Ad source",
-    "type": "Choice",
-    "option": "Co-brand",
-    "explainer": "two brand logos",
-    "score": "–",
-    "replaces": "Co-brand"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-10",
-    "parameter": "Ad source",
-    "type": "Choice",
-    "option": "Finance partner",
-    "explainer": "bank or EMI partner",
-    "score": "–",
-    "replaces": "Financing partner"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-11",
-    "parameter": "Buying moment",
-    "type": "Choice",
-    "option": "Quick fix before plans",
-    "explainer": "need to look good fast",
-    "score": "–",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-11",
-    "parameter": "Buying moment",
-    "type": "Choice",
-    "option": "Post-sun / tan repair",
-    "explainer": "after sun or travel",
-    "score": "–",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-11",
-    "parameter": "Buying moment",
-    "type": "Choice",
-    "option": "Weekly self-care",
-    "explainer": "pamper ritual",
-    "score": "–",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-11",
-    "parameter": "Buying moment",
-    "type": "Choice",
-    "option": "Breakout / oil flare",
-    "explainer": "skin acting up",
-    "score": "–",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-11",
-    "parameter": "Buying moment",
-    "type": "Choice",
-    "option": "Daily routine",
-    "explainer": "everyday regimen step",
-    "score": "–",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-11",
-    "parameter": "Buying moment",
-    "type": "Choice",
-    "option": "Festive / event prep",
-    "explainer": "weddings, festivals",
-    "score": "–",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-11",
-    "parameter": "Buying moment",
-    "type": "Choice",
-    "option": "Stock-up / deal",
-    "explainer": "buying on offer",
-    "score": "–",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "0 · Strategy",
-    "id": "STR-11",
-    "parameter": "Buying moment",
-    "type": "Choice",
-    "option": "Not clear",
-    "explainer": "no moment signalled",
-    "score": "–",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-02",
-    "parameter": "Hook sharpness",
-    "type": "Quality",
-    "option": "Sharp",
-    "explainer": "specific pain or promise",
-    "score": "2",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-02",
-    "parameter": "Hook sharpness",
-    "type": "Quality",
-    "option": "Generic",
-    "explainer": "product name or mood",
-    "score": "1",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-02",
-    "parameter": "Hook sharpness",
-    "type": "Quality",
-    "option": "No hook",
-    "explainer": "nothing to stop for",
-    "score": "",
-    "replaces": "(new parameter)"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Pain call-out",
-    "explainer": "names the skin problem",
-    "score": "–",
-    "replaces": "Problem call-out"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Persona call-out",
-    "explainer": "'for oily skin…'",
-    "score": "–",
-    "replaces": "Persona call-out"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Question",
-    "explainer": "asks the viewer",
-    "score": "–",
-    "replaces": "Question"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Bold claim",
-    "explainer": "#1, best, superiority",
-    "score": "–",
-    "replaces": "Bold claim"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Number hook",
-    "explainer": "a figure leads",
-    "score": "–",
-    "replaces": "Statistic"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Curiosity gap",
-    "explainer": "withholds the answer",
-    "score": "–",
-    "replaces": "Curiosity gap"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Myth-buster",
-    "explainer": "goes against belief",
-    "score": "–",
-    "replaces": "Contrarian"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "User testimony",
-    "explainer": "someone vouches first",
-    "score": "–",
-    "replaces": "Testimonial"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Before → after",
-    "explainer": "opens on the change",
-    "score": "–",
-    "replaces": "Before / after"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Product in action",
-    "explainer": "opens on application",
-    "score": "–",
-    "replaces": "Demo / product in action"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Deal first",
-    "explainer": "discount is the opener",
-    "score": "–",
-    "replaces": "Offer-led"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Story open",
-    "explainer": "starts a narrative",
-    "score": "–",
-    "replaces": "Story open"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Scroll-breaker",
-    "explainer": "unexpected visual or sound",
-    "score": "–",
-    "replaces": "Pattern interrupt"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "Trend ride",
-    "explainer": "meme, sound, format",
-    "score": "–",
-    "replaces": "Trend / pop-culture"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-03",
-    "parameter": "Hook tactic",
-    "type": "Choice",
-    "option": "No clear hook",
-    "explainer": "pack or logo only",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-04",
-    "parameter": "3-second hook",
-    "type": "Quality",
-    "option": "Seen + heard",
-    "explainer": "visual and voice",
-    "score": "2",
-    "replaces": "Yes – both"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-04",
-    "parameter": "3-second hook",
-    "type": "Quality",
-    "option": "Seen only",
-    "explainer": "works on mute",
-    "score": "2",
-    "replaces": "Yes – visual"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-04",
-    "parameter": "3-second hook",
-    "type": "Quality",
-    "option": "Heard only",
-    "explainer": "needs sound on",
-    "score": "1",
-    "replaces": "Yes – spoken"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-04",
-    "parameter": "3-second hook",
-    "type": "Quality",
-    "option": "Missed",
-    "explainer": "slow, logo or blank",
-    "score": "",
-    "replaces": "No"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-05",
-    "parameter": "Opening frame",
-    "type": "Quality",
-    "option": "Thumb-stopping",
-    "explainer": "strong as thumbnail",
-    "score": "2",
-    "replaces": "Strong"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-05",
-    "parameter": "Opening frame",
-    "type": "Quality",
-    "option": "Flat",
-    "explainer": "low interest",
-    "score": "1",
-    "replaces": "Weak"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-05",
-    "parameter": "Opening frame",
-    "type": "Quality",
-    "option": "Blank / dark",
-    "explainer": "nothing to see",
-    "score": "",
-    "replaces": "Blank / dark"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-06",
-    "parameter": "Edit pace",
-    "type": "Quality",
-    "option": "Fast",
-    "explainer": "cut every 1–3 s",
-    "score": "2",
-    "replaces": "Fast cuts"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-06",
-    "parameter": "Edit pace",
-    "type": "Quality",
-    "option": "Moderate",
-    "explainer": "cut every 3–5 s",
-    "score": "1",
-    "replaces": "Moderate"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-06",
-    "parameter": "Edit pace",
-    "type": "Quality",
-    "option": "Single take",
-    "explainer": "one continuous shot",
-    "score": "1",
-    "replaces": "Single take"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-06",
-    "parameter": "Edit pace",
-    "type": "Quality",
-    "option": "Slow build",
-    "explainer": "long held shots",
-    "score": "",
-    "replaces": "Slow build"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-07",
-    "parameter": "Production feel",
-    "type": "Choice",
-    "option": "Studio-polished",
-    "explainer": "commercial shoot",
-    "score": "–",
-    "replaces": "High (commercial)"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-07",
-    "parameter": "Production feel",
-    "type": "Choice",
-    "option": "Semi-polished",
-    "explainer": "brand-shot, casual",
-    "score": "–",
-    "replaces": "Medium"
-  },
-  {
-    "gate": "1 · Stop",
-    "id": "STP-07",
-    "parameter": "Production feel",
-    "type": "Choice",
-    "option": "Native / lo-fi",
-    "explainer": "looks like an organic post",
-    "score": "–",
-    "replaces": "Low (native / UGC)"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-01",
-    "parameter": "Message clarity",
-    "type": "Quality",
-    "option": "Clear & early",
-    "explainer": "one idea, first 3 s",
-    "score": "2",
-    "replaces": "Clear and early"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-01",
-    "parameter": "Message clarity",
-    "type": "Quality",
-    "option": "Clear but late",
-    "explainer": "one idea, after 3 s",
-    "score": "1",
-    "replaces": "Clear but buried"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-01",
-    "parameter": "Message clarity",
-    "type": "Quality",
-    "option": "Mixed messages",
-    "explainer": "competing claims",
-    "score": "",
-    "replaces": "Several competing messages"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-02",
-    "parameter": "Problem → fix link",
-    "type": "Quality",
-    "option": "Explicit",
-    "explainer": "pain shown, product fixes",
-    "score": "2",
-    "replaces": "Clear"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-02",
-    "parameter": "Problem → fix link",
-    "type": "Quality",
-    "option": "Implied",
-    "explainer": "only one side shown",
-    "score": "1",
-    "replaces": "Partial"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-02",
-    "parameter": "Problem → fix link",
-    "type": "Quality",
-    "option": "Missing",
-    "explainer": "no problem framed",
-    "score": "",
-    "replaces": "Absent"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-03",
-    "parameter": "Reasons to believe",
-    "type": "Quality",
-    "option": "Problem named",
-    "explainer": "pain stated",
-    "score": "by rule",
-    "replaces": "Problem"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-03",
-    "parameter": "Reasons to believe",
-    "type": "Quality",
-    "option": "Feature",
-    "explainer": "what it has",
-    "score": "by rule",
-    "replaces": "Feature"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-03",
-    "parameter": "Reasons to believe",
-    "type": "Quality",
-    "option": "Benefit",
-    "explainer": "what it does for you",
-    "score": "by rule",
-    "replaces": "Benefit"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-03",
-    "parameter": "Reasons to believe",
-    "type": "Quality",
-    "option": "Hero ingredient",
-    "explainer": "named active or %",
-    "score": "by rule",
-    "replaces": "Spec / ingredient"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-03",
-    "parameter": "Reasons to believe",
-    "type": "Quality",
-    "option": "Mechanism",
-    "explainer": "how it works",
-    "score": "by rule",
-    "replaces": "How it works"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-03",
-    "parameter": "Reasons to believe",
-    "type": "Quality",
-    "option": "Comparison",
-    "explainer": "vs rival or old way",
-    "score": "by rule",
-    "replaces": "Comparison"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-03",
-    "parameter": "Reasons to believe",
-    "type": "Quality",
-    "option": "Proof point",
-    "explainer": "test, rating, award",
-    "score": "by rule",
-    "replaces": "Proof point"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-03",
-    "parameter": "Reasons to believe",
-    "type": "Quality",
-    "option": "None",
-    "explainer": "no support",
-    "score": "by rule",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-04",
-    "parameter": "Product role",
-    "type": "Choice",
-    "option": "Hero",
-    "explainer": "biggest thing on screen",
-    "score": "–",
-    "replaces": "Hero"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-04",
-    "parameter": "Product role",
-    "type": "Choice",
-    "option": "In use",
-    "explainer": "applied on skin",
-    "score": "–",
-    "replaces": "In use / demo"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-04",
-    "parameter": "Product role",
-    "type": "Choice",
-    "option": "Hero + in use",
-    "explainer": "hero and demonstrated",
-    "score": "–",
-    "replaces": "Hero + In use / demo"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-04",
-    "parameter": "Product role",
-    "type": "Choice",
-    "option": "Supporting",
-    "explainer": "seen, not the focus",
-    "score": "–",
-    "replaces": "Visible, secondary"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-04",
-    "parameter": "Product role",
-    "type": "Choice",
-    "option": "Cameo",
-    "explainer": "brief or tiny",
-    "score": "–",
-    "replaces": "Incidental"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-04",
-    "parameter": "Product role",
-    "type": "Choice",
-    "option": "Absent",
-    "explainer": "no product",
-    "score": "–",
-    "replaces": "Not shown"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Full arc",
-    "explainer": "hook→demo→proof→CTA",
-    "score": "–",
-    "replaces": "Hook–context–demo–proof–CTA"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Problem-agitate-solve",
-    "explainer": "dwells on pain first",
-    "score": "–",
-    "replaces": "Problem–agitate–solve"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Demo",
-    "explainer": "mostly product working",
-    "score": "–",
-    "replaces": "Demo"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Testimonial",
-    "explainer": "user tells it",
-    "score": "–",
-    "replaces": "Testimonial"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Founder story",
-    "explainer": "founder explains why",
-    "score": "–",
-    "replaces": "Founder story"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Skit",
-    "explainer": "acted plot",
-    "score": "–",
-    "replaces": "Skit / film"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Listicle",
-    "explainer": "numbered points",
-    "score": "–",
-    "replaces": "Listicle"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Unboxing",
-    "explainer": "opens the pack",
-    "score": "–",
-    "replaces": "Unboxing"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Before → after",
-    "explainer": "the change is the story",
-    "score": "–",
-    "replaces": "Before / after"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Talk clip",
-    "explainer": "podcast or interview",
-    "score": "–",
-    "replaces": "Podcast / talk clip"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-05",
-    "parameter": "Story arc",
-    "type": "Choice",
-    "option": "Montage",
-    "explainer": "shots, no narrative",
-    "score": "–",
-    "replaces": "Montage"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-06",
-    "parameter": "Sound-off ready",
-    "type": "Quality",
-    "option": "Full captions",
-    "explainer": "every line on screen",
-    "score": "2",
-    "replaces": "Burned-in captions"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-06",
-    "parameter": "Sound-off ready",
-    "type": "Quality",
-    "option": "Kinetic text",
-    "explainer": "animated key words",
-    "score": "2",
-    "replaces": "Kinetic text"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-06",
-    "parameter": "Sound-off ready",
-    "type": "Quality",
-    "option": "Key supers",
-    "explainer": "headlines only",
-    "score": "1",
-    "replaces": "Supers / lower thirds"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-06",
-    "parameter": "Sound-off ready",
-    "type": "Quality",
-    "option": "Partial",
-    "explainer": "some lines missing",
-    "score": "1",
-    "replaces": "Partial"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-06",
-    "parameter": "Sound-off ready",
-    "type": "Quality",
-    "option": "Sound-dependent",
-    "explainer": "message only spoken",
-    "score": "",
-    "replaces": "None"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-07",
-    "parameter": "Text legibility",
-    "type": "Quality",
-    "option": "High",
-    "explainer": "reads instantly",
-    "score": "2",
-    "replaces": "High"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-07",
-    "parameter": "Text legibility",
-    "type": "Quality",
-    "option": "Medium",
-    "explainer": "readable with effort",
-    "score": "1",
-    "replaces": "Medium"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-07",
-    "parameter": "Text legibility",
-    "type": "Quality",
-    "option": "Low",
-    "explainer": "text blends in",
-    "score": "",
-    "replaces": "Low"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-08",
-    "parameter": "Text load",
-    "type": "Quality",
-    "option": "No text",
-    "explainer": "image only",
-    "score": "1",
-    "replaces": "No text"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-08",
-    "parameter": "Text load",
-    "type": "Quality",
-    "option": "Light",
-    "explainer": "≤10% of frame",
-    "score": "2",
-    "replaces": "Up to 10%"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-08",
-    "parameter": "Text load",
-    "type": "Quality",
-    "option": "Moderate",
-    "explainer": "10–20% of frame",
-    "score": "2",
-    "replaces": "10–20%"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-08",
-    "parameter": "Text load",
-    "type": "Quality",
-    "option": "Heavy",
-    "explainer": "20–40% of frame",
-    "score": "1",
-    "replaces": "20–40%"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-08",
-    "parameter": "Text load",
-    "type": "Quality",
-    "option": "Text wall",
-    "explainer": "over 40% of frame",
-    "score": "",
-    "replaces": "Over 40%"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-09",
-    "parameter": "Font count",
-    "type": "Quality",
-    "option": "1 font",
-    "explainer": "single family",
-    "score": "2",
-    "replaces": "1 font"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-09",
-    "parameter": "Font count",
-    "type": "Quality",
-    "option": "2 fonts",
-    "explainer": "headline + body",
-    "score": "2",
-    "replaces": "2 fonts"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-09",
-    "parameter": "Font count",
-    "type": "Quality",
-    "option": "3+ fonts",
-    "explainer": "visual noise",
-    "score": "",
-    "replaces": "3+ fonts"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-10",
-    "parameter": "Text hierarchy",
-    "type": "Quality",
-    "option": "Clear",
-    "explainer": "headline > sub > CTA",
-    "score": "2",
-    "replaces": "Clear hierarchy"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-10",
-    "parameter": "Text hierarchy",
-    "type": "Quality",
-    "option": "Weak",
-    "explainer": "levels compete",
-    "score": "1",
-    "replaces": "Weak"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-10",
-    "parameter": "Text hierarchy",
-    "type": "Quality",
-    "option": "Flat",
-    "explainer": "all same weight",
-    "score": "",
-    "replaces": "Flat"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-11",
-    "parameter": "Mobile readability",
-    "type": "Quality",
-    "option": "Readable",
-    "explainer": "clear at phone size",
-    "score": "2",
-    "replaces": "Legible on mobile"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-11",
-    "parameter": "Mobile readability",
-    "type": "Quality",
-    "option": "Borderline",
-    "explainer": "needs a squint",
-    "score": "1",
-    "replaces": "Borderline"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-11",
-    "parameter": "Mobile readability",
-    "type": "Quality",
-    "option": "Too small",
-    "explainer": "unreadable on phone",
-    "score": "",
-    "replaces": "Too small"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-12",
-    "parameter": "Single focus",
-    "type": "Quality",
-    "option": "One focus",
-    "explainer": "eye lands once",
-    "score": "2",
-    "replaces": "Single focal point"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-12",
-    "parameter": "Single focus",
-    "type": "Quality",
-    "option": "Two competing",
-    "explainer": "eye splits",
-    "score": "1",
-    "replaces": "Two competing"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-12",
-    "parameter": "Single focus",
-    "type": "Quality",
-    "option": "Scattered",
-    "explainer": "no clear point",
-    "score": "",
-    "replaces": "None / cluttered"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-13",
-    "parameter": "Reading order",
-    "type": "Quality",
-    "option": "As intended",
-    "explainer": "eye follows the plan",
-    "score": "2",
-    "replaces": "Intended order followed"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-13",
-    "parameter": "Reading order",
-    "type": "Quality",
-    "option": "Partly",
-    "explainer": "one step out of order",
-    "score": "1",
-    "replaces": "Partly"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-13",
-    "parameter": "Reading order",
-    "type": "Quality",
-    "option": "Broken",
-    "explainer": "eye wanders",
-    "score": "",
-    "replaces": "Not followed"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-14",
-    "parameter": "Breathing room",
-    "type": "Quality",
-    "option": "Airy",
-    "explainer": "generous space",
-    "score": "2",
-    "replaces": "Generous"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-14",
-    "parameter": "Breathing room",
-    "type": "Quality",
-    "option": "Balanced",
-    "explainer": "space and content",
-    "score": "2",
-    "replaces": "Balanced"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-14",
-    "parameter": "Breathing room",
-    "type": "Quality",
-    "option": "Busy",
-    "explainer": "dense but OK",
-    "score": "1",
-    "replaces": "Busy"
-  },
-  {
-    "gate": "2 · Get",
-    "id": "GET-14",
-    "parameter": "Breathing room",
-    "type": "Quality",
-    "option": "Overloaded",
-    "explainer": "no room to breathe",
-    "score": "",
-    "replaces": "Cluttered"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Star rating",
-    "explainer": "★ score shown",
-    "score": "by rule",
-    "replaces": "Rating / stars"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Review count",
-    "explainer": "number of reviews",
-    "score": "by rule",
-    "replaces": "Review count"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Customer quote",
-    "explainer": "user's own words",
-    "score": "by rule",
-    "replaces": "Testimonial"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "User count",
-    "explainer": "'10 lakh+ customers'",
-    "score": "by rule",
-    "replaces": "Customer numbers"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Dermat / expert",
-    "explainer": "credentialed voice",
-    "score": "by rule",
-    "replaces": "Expert / doctor"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Celebrity",
-    "explainer": "famous face",
-    "score": "by rule",
-    "replaces": "Celebrity"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Creator as user",
-    "explainer": "creator vouches",
-    "score": "by rule",
-    "replaces": "Creator / UGC"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Award / ranking",
-    "explainer": "#1, award badge",
-    "score": "by rule",
-    "replaces": "Awards / records"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Press / TV",
-    "explainer": "as seen on",
-    "score": "by rule",
-    "replaces": "Press / Shark Tank"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Tested / certified",
-    "explainer": "derm-tested, seals",
-    "score": "by rule",
-    "replaces": "Certification"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "Guarantee",
-    "explainer": "money-back promise",
-    "score": "by rule",
-    "replaces": "Guarantee"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-01",
-    "parameter": "Trust signals",
-    "type": "Quality",
-    "option": "None",
-    "explainer": "no validation",
-    "score": "by rule",
-    "replaces": "None"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-02",
-    "parameter": "Why us",
-    "type": "Quality",
-    "option": "Proven edge",
-    "explainer": "unique + fact-backed",
-    "score": "2",
-    "replaces": "Explicit and credible"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-02",
-    "parameter": "Why us",
-    "type": "Quality",
-    "option": "Claimed edge",
-    "explainer": "different, no proof",
-    "score": "1",
-    "replaces": "Implied"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-02",
-    "parameter": "Why us",
-    "type": "Quality",
-    "option": "Generic",
-    "explainer": "any brand could say it",
-    "score": "",
-    "replaces": "Category-generic"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-03",
-    "parameter": "Claim type",
-    "type": "Choice",
-    "option": "Superlative",
-    "explainer": "best, #1, most",
-    "score": "–",
-    "replaces": "Superlative claim"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-03",
-    "parameter": "Claim type",
-    "type": "Choice",
-    "option": "Number claim",
-    "explainer": "%, hours, SPF",
-    "score": "–",
-    "replaces": "Numeric claim"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-03",
-    "parameter": "Claim type",
-    "type": "Choice",
-    "option": "Before → after",
-    "explainer": "shown change",
-    "score": "–",
-    "replaces": "Before / after"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-03",
-    "parameter": "Claim type",
-    "type": "Choice",
-    "option": "Fine-print claim",
-    "explainer": "asterisk + T&C",
-    "score": "–",
-    "replaces": "Claim with asterisk and T&C"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-03",
-    "parameter": "Claim type",
-    "type": "Choice",
-    "option": "No claims",
-    "explainer": "nothing claimed",
-    "score": "–",
-    "replaces": "No claims"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "Celebrity",
-    "explainer": "famous face",
-    "score": "–",
-    "replaces": "Celebrity"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "Founder",
-    "explainer": "brand's founder",
-    "score": "–",
-    "replaces": "Founder"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "Creator",
-    "explainer": "known influencer",
-    "score": "–",
-    "replaces": "Creator / influencer"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "Dermat / expert",
-    "explainer": "credentials shown",
-    "score": "–",
-    "replaces": "Expert"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "Real customer",
-    "explainer": "actual user",
-    "score": "–",
-    "replaces": "Customer"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "Presenter",
-    "explainer": "scripted, to camera",
-    "score": "–",
-    "replaces": "Presenter / actor"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "Silent model",
-    "explainer": "on screen, no lines",
-    "score": "–",
-    "replaces": "Model"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "Mascot",
-    "explainer": "brand character",
-    "score": "–",
-    "replaces": "Mascot"
-  },
-  {
-    "gate": "3 · Trust",
-    "id": "TRU-04",
-    "parameter": "Messenger",
-    "type": "Choice",
-    "option": "No person",
-    "explainer": "product only",
-    "score": "–",
-    "replaces": "No person"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-01",
-    "parameter": "Brand cues",
-    "type": "Quality",
-    "option": "Logo",
-    "explainer": "mark on screen",
-    "score": "by rule",
-    "replaces": "Logo"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-01",
-    "parameter": "Brand cues",
-    "type": "Quality",
-    "option": "Brand colours",
-    "explainer": "own colours lead",
-    "score": "by rule",
-    "replaces": "Brand colours"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-01",
-    "parameter": "Brand cues",
-    "type": "Quality",
-    "option": "Pack",
-    "explainer": "product pack visible",
-    "score": "by rule",
-    "replaces": "Pack / product"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-01",
-    "parameter": "Brand cues",
-    "type": "Quality",
-    "option": "Spoken name",
-    "explainer": "brand said aloud",
-    "score": "by rule",
-    "replaces": "Spoken name"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-01",
-    "parameter": "Brand cues",
-    "type": "Quality",
-    "option": "Tagline",
-    "explainer": "brand line",
-    "score": "by rule",
-    "replaces": "Tagline"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-01",
-    "parameter": "Brand cues",
-    "type": "Quality",
-    "option": "Mascot",
-    "explainer": "brand character",
-    "score": "by rule",
-    "replaces": "Mascot"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-01",
-    "parameter": "Brand cues",
-    "type": "Quality",
-    "option": "Sonic logo",
-    "explainer": "audio signature",
-    "score": "by rule",
-    "replaces": "Sonic logo"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-02",
-    "parameter": "Brand reveal time",
-    "type": "Quality",
-    "option": "Under 1 s",
-    "explainer": "instant",
-    "score": "2",
-    "replaces": "Under 1 s"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-02",
-    "parameter": "Brand reveal time",
-    "type": "Quality",
-    "option": "1–2 s",
-    "explainer": "Meta-safe",
-    "score": "2",
-    "replaces": "1–2 s"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-02",
-    "parameter": "Brand reveal time",
-    "type": "Quality",
-    "option": "2–5 s",
-    "explainer": "YouTube-safe only",
-    "score": "1",
-    "replaces": "2–5 s"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-02",
-    "parameter": "Brand reveal time",
-    "type": "Quality",
-    "option": "5–10 s",
-    "explainer": "late",
-    "score": "",
-    "replaces": "5–10 s"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-02",
-    "parameter": "Brand reveal time",
-    "type": "Quality",
-    "option": "After 10 s",
-    "explainer": "very late",
-    "score": "",
-    "replaces": "Later"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-02",
-    "parameter": "Brand reveal time",
-    "type": "Quality",
-    "option": "End card only",
-    "explainer": "last 3 s",
-    "score": "",
-    "replaces": "End card only"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-02",
-    "parameter": "Brand reveal time",
-    "type": "Quality",
-    "option": "Never",
-    "explainer": "no brand",
-    "score": "",
-    "replaces": "Not shown"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-03",
-    "parameter": "Product reveal time",
-    "type": "Quality",
-    "option": "Under 2 s",
-    "explainer": "Meta-safe",
-    "score": "2",
-    "replaces": "Under 2 s"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-03",
-    "parameter": "Product reveal time",
-    "type": "Quality",
-    "option": "2–5 s",
-    "explainer": "YouTube-safe only",
-    "score": "1",
-    "replaces": "2–5 s"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-03",
-    "parameter": "Product reveal time",
-    "type": "Quality",
-    "option": "After 5 s",
-    "explainer": "late",
-    "score": "",
-    "replaces": "Later"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-03",
-    "parameter": "Product reveal time",
-    "type": "Quality",
-    "option": "Never",
-    "explainer": "no product",
-    "score": "",
-    "replaces": "Never"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-04",
-    "parameter": "Brand colour use",
-    "type": "Quality",
-    "option": "Leading",
-    "explainer": "brand colours dominate",
-    "score": "2",
-    "replaces": "Dominant"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-04",
-    "parameter": "Brand colour use",
-    "type": "Quality",
-    "option": "Accent",
-    "explainer": "small touches",
-    "score": "1",
-    "replaces": "Accent only"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-04",
-    "parameter": "Brand colour use",
-    "type": "Quality",
-    "option": "Absent",
-    "explainer": "no brand colour",
-    "score": "",
-    "replaces": "Absent"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-04",
-    "parameter": "Brand colour use",
-    "type": "Quality",
-    "option": "Off-brand",
-    "explainer": "clashing palette",
-    "score": "",
-    "replaces": "Off-brand"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-05",
-    "parameter": "Logo position",
-    "type": "Quality",
-    "option": "Top-left",
-    "explainer": "safe corner",
-    "score": "2",
-    "replaces": "Top-left"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-05",
-    "parameter": "Logo position",
-    "type": "Quality",
-    "option": "Top-centre",
-    "explainer": "safe, prominent",
-    "score": "2",
-    "replaces": "Top-centre"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-05",
-    "parameter": "Logo position",
-    "type": "Quality",
-    "option": "Top-right",
-    "explainer": "safe corner",
-    "score": "2",
-    "replaces": "Top-right"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-05",
-    "parameter": "Logo position",
-    "type": "Quality",
-    "option": "Centre",
-    "explainer": "in the middle",
-    "score": "2",
-    "replaces": "Centre"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-05",
-    "parameter": "Logo position",
-    "type": "Quality",
-    "option": "On pack",
-    "explainer": "only on product",
-    "score": "2",
-    "replaces": "On product"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-05",
-    "parameter": "Logo position",
-    "type": "Quality",
-    "option": "Watermark",
-    "explainer": "persistent corner mark",
-    "score": "2",
-    "replaces": "Persistent watermark"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-05",
-    "parameter": "Logo position",
-    "type": "Quality",
-    "option": "Bottom",
-    "explainer": "risk: under UI",
-    "score": "1",
-    "replaces": "Bottom"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-05",
-    "parameter": "Logo position",
-    "type": "Quality",
-    "option": "No logo",
-    "explainer": "not shown",
-    "score": "",
-    "replaces": "Absent"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-06",
-    "parameter": "Logo prominence",
-    "type": "Quality",
-    "option": "Dominant",
-    "explainer": "can't miss it",
-    "score": "2",
-    "replaces": "Dominant"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-06",
-    "parameter": "Logo prominence",
-    "type": "Quality",
-    "option": "Moderate",
-    "explainer": "clear, not loud",
-    "score": "2",
-    "replaces": "Moderate"
-  },
-  {
-    "gate": "4 · Remember",
-    "id": "REM-06",
-    "parameter": "Logo prominence",
-    "type": "Quality",
-    "option": "Subtle",
-    "explainer": "easy to miss",
-    "score": "1",
-    "replaces": "Subtle"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "% off",
-    "explainer": "percentage discount",
-    "score": "–",
-    "replaces": "Discount %"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "Flat price",
-    "explainer": "₹X or ₹X off",
-    "score": "–",
-    "replaces": "Flat price"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "Struck MRP",
-    "explainer": "old price crossed",
-    "score": "–",
-    "replaces": "Price anchoring (MRP struck)"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "From-price",
-    "explainer": "'starting at ₹X'",
-    "score": "–",
-    "replaces": "Starting at"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "EMI / pay later",
-    "explainer": "instalments",
-    "score": "–",
-    "replaces": "EMI / pay later"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "Bundle / BOGO",
-    "explainer": "buy X get Y, combos",
-    "score": "–",
-    "replaces": "BOGO / bundle"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "Free gift",
-    "explainer": "gift with purchase",
-    "score": "–",
-    "replaces": "Free gift"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "Free shipping",
-    "explainer": "no delivery fee",
-    "score": "–",
-    "replaces": "Free shipping"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "Free sample",
-    "explainer": "trial or mini",
-    "score": "–",
-    "replaces": "Free trial / demo"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-01",
-    "parameter": "Offer",
-    "type": "Choice",
-    "option": "No offer",
-    "explainer": "full price, no deal",
-    "score": "–",
-    "replaces": "No offer"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-02",
-    "parameter": "Urgency",
-    "type": "Choice",
-    "option": "Deadline",
-    "explainer": "ends on a date",
-    "score": "–",
-    "replaces": "Time-limited"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-02",
-    "parameter": "Urgency",
-    "type": "Choice",
-    "option": "Low stock",
-    "explainer": "few left",
-    "score": "–",
-    "replaces": "Limited stock"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-02",
-    "parameter": "Urgency",
-    "type": "Choice",
-    "option": "Countdown",
-    "explainer": "visible timer",
-    "score": "–",
-    "replaces": "Countdown"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-02",
-    "parameter": "Urgency",
-    "type": "Choice",
-    "option": "None",
-    "explainer": "no pressure",
-    "score": "–",
-    "replaces": "None"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-03",
-    "parameter": "Buy path",
-    "type": "Quality",
-    "option": "Brand site",
-    "explainer": "own website",
-    "score": "by rule",
-    "replaces": "Own website"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-03",
-    "parameter": "Buy path",
-    "type": "Quality",
-    "option": "Brand app",
-    "explainer": "own app",
-    "score": "by rule",
-    "replaces": "Own app"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-03",
-    "parameter": "Buy path",
-    "type": "Quality",
-    "option": "Marketplace",
-    "explainer": "Amazon, Nykaa, Flipkart",
-    "score": "by rule",
-    "replaces": "Marketplace logos"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-03",
-    "parameter": "Buy path",
-    "type": "Quality",
-    "option": "Quick commerce",
-    "explainer": "Blinkit, Zepto, Instamart",
-    "score": "by rule",
-    "replaces": "Quick commerce"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-03",
-    "parameter": "Buy path",
-    "type": "Quality",
-    "option": "Store",
-    "explainer": "offline retail",
-    "score": "by rule",
-    "replaces": "Offline store"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-03",
-    "parameter": "Buy path",
-    "type": "Quality",
-    "option": "Delivery promise",
-    "explainer": "'in 10 minutes'",
-    "score": "by rule",
-    "replaces": "Delivery promise"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-03",
-    "parameter": "Buy path",
-    "type": "Quality",
-    "option": "Not shown",
-    "explainer": "no place to buy",
-    "score": "by rule",
-    "replaces": "Not shown"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-04",
-    "parameter": "CTA wording",
-    "type": "Quality",
-    "option": "Direct action",
-    "explainer": "Shop now, Buy, Try",
-    "score": "2",
-    "replaces": "Specific verb (Shop now, Book demo)"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-04",
-    "parameter": "CTA wording",
-    "type": "Quality",
-    "option": "Generic",
-    "explainer": "Learn more",
-    "score": "1",
-    "replaces": "Generic (Learn more)"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-04",
-    "parameter": "CTA wording",
-    "type": "Quality",
-    "option": "Slogan only",
-    "explainer": "no way to act",
-    "score": "",
-    "replaces": "Soft / implied"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-04",
-    "parameter": "CTA wording",
-    "type": "Quality",
-    "option": "No CTA",
-    "explainer": "nothing asked",
-    "score": "",
-    "replaces": "None"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-05",
-    "parameter": "CTA format",
-    "type": "Choice",
-    "option": "On-image button",
-    "explainer": "drawn button",
-    "score": "–",
-    "replaces": "In-image button"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-05",
-    "parameter": "CTA format",
-    "type": "Choice",
-    "option": "Text line",
-    "explainer": "CTA in on-screen text",
-    "score": "–",
-    "replaces": "Text only"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-05",
-    "parameter": "CTA format",
-    "type": "Choice",
-    "option": "End card",
-    "explainer": "closing frame",
-    "score": "–",
-    "replaces": "End card"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-05",
-    "parameter": "CTA format",
-    "type": "Choice",
-    "option": "Spoken",
-    "explainer": "said aloud",
-    "score": "–",
-    "replaces": "Spoken"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-05",
-    "parameter": "CTA format",
-    "type": "Choice",
-    "option": "Platform button only",
-    "explainer": "no CTA in creative",
-    "score": "–",
-    "replaces": "Platform button only"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-06",
-    "parameter": "CTA timing",
-    "type": "Quality",
-    "option": "Throughout",
-    "explainer": "visible whole ad",
-    "score": "2",
-    "replaces": "Throughout"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-06",
-    "parameter": "CTA timing",
-    "type": "Quality",
-    "option": "Early",
-    "explainer": "first third",
-    "score": "2",
-    "replaces": "Early"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-06",
-    "parameter": "CTA timing",
-    "type": "Quality",
-    "option": "Middle",
-    "explainer": "mid-ad",
-    "score": "1",
-    "replaces": "Middle"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-06",
-    "parameter": "CTA timing",
-    "type": "Quality",
-    "option": "End only",
-    "explainer": "last frames",
-    "score": "1",
-    "replaces": "End card"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-07",
-    "parameter": "Copy tone",
-    "type": "Choice",
-    "option": "Casual",
-    "explainer": "friendly, chatty",
-    "score": "–",
-    "replaces": "Casual"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-07",
-    "parameter": "Copy tone",
-    "type": "Choice",
-    "option": "Formal",
-    "explainer": "clinical, polished",
-    "score": "–",
-    "replaces": "Formal"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-07",
-    "parameter": "Copy tone",
-    "type": "Choice",
-    "option": "Playful",
-    "explainer": "jokes, wit",
-    "score": "–",
-    "replaces": "Humorous"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-07",
-    "parameter": "Copy tone",
-    "type": "Choice",
-    "option": "Urgent",
-    "explainer": "act-now",
-    "score": "–",
-    "replaces": "Urgent"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-07",
-    "parameter": "Copy tone",
-    "type": "Choice",
-    "option": "Calm",
-    "explainer": "soft, reassuring",
-    "score": "–",
-    "replaces": "Calm"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-07",
-    "parameter": "Copy tone",
-    "type": "Choice",
-    "option": "High-energy",
-    "explainer": "loud, exciting",
-    "score": "–",
-    "replaces": "Energetic"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-08",
-    "parameter": "Copy fit",
-    "type": "Quality",
-    "option": "Fits",
-    "explainer": "key line not cut",
-    "score": "2",
-    "replaces": "Within limit"
-  },
-  {
-    "gate": "5 · Act",
-    "id": "ACT-08",
-    "parameter": "Copy fit",
-    "type": "Quality",
-    "option": "Truncated",
-    "explainer": "cut by '…more'",
-    "score": "",
-    "replaces": "Truncated"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-01",
-    "parameter": "Aspect ratio",
-    "type": "Choice",
-    "option": "1:1",
-    "explainer": "square feed",
-    "score": "–",
-    "replaces": "1:1"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-01",
-    "parameter": "Aspect ratio",
-    "type": "Choice",
-    "option": "4:5",
-    "explainer": "tall feed",
-    "score": "–",
-    "replaces": "4:5"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-01",
-    "parameter": "Aspect ratio",
-    "type": "Choice",
-    "option": "9:16",
-    "explainer": "full-screen vertical",
-    "score": "–",
-    "replaces": "9:16"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-01",
-    "parameter": "Aspect ratio",
-    "type": "Choice",
-    "option": "16:9",
-    "explainer": "landscape",
-    "score": "–",
-    "replaces": "16:9"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-01",
-    "parameter": "Aspect ratio",
-    "type": "Choice",
-    "option": "1.91:1",
-    "explainer": "link / display",
-    "score": "–",
-    "replaces": "1.91:1"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-02",
-    "parameter": "Placement fit",
-    "type": "Quality",
-    "option": "Native",
-    "explainer": "built for placement",
-    "score": "2",
-    "replaces": "Native"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-02",
-    "parameter": "Placement fit",
-    "type": "Quality",
-    "option": "Cropped",
-    "explainer": "letterboxed or cut",
-    "score": "",
-    "replaces": "Cropped / letterboxed"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-03",
-    "parameter": "Safe zones",
-    "type": "Quality",
-    "option": "Clear",
-    "explainer": "nothing under UI",
-    "score": "2",
-    "replaces": "Fully clear"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-03",
-    "parameter": "Safe zones",
-    "type": "Quality",
-    "option": "Minor overlap",
-    "explainer": "edges touched",
-    "score": "1",
-    "replaces": "Minor overlap"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-03",
-    "parameter": "Safe zones",
-    "type": "Quality",
-    "option": "Key element covered",
-    "explainer": "text / CTA hidden",
-    "score": "",
-    "replaces": "Key element covered"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-04",
-    "parameter": "Duration",
-    "type": "Choice",
-    "option": "Under 6 s",
-    "explainer": "bumper",
-    "score": "–",
-    "replaces": "Under 6 s"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-04",
-    "parameter": "Duration",
-    "type": "Choice",
-    "option": "6–15 s",
-    "explainer": "Reels sweet spot",
-    "score": "–",
-    "replaces": "6–15 s"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-04",
-    "parameter": "Duration",
-    "type": "Choice",
-    "option": "15–30 s",
-    "explainer": "feed standard",
-    "score": "–",
-    "replaces": "15–30 s"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-04",
-    "parameter": "Duration",
-    "type": "Choice",
-    "option": "30–60 s",
-    "explainer": "long-form",
-    "score": "–",
-    "replaces": "30–60 s"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-04",
-    "parameter": "Duration",
-    "type": "Choice",
-    "option": "Over 60 s",
-    "explainer": "YouTube story",
-    "score": "–",
-    "replaces": "Over 60 s"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-05",
-    "parameter": "Sound design",
-    "type": "Quality",
-    "option": "Voiceover",
-    "explainer": "off-screen voice",
-    "score": "by rule",
-    "replaces": "Voiceover"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-05",
-    "parameter": "Sound design",
-    "type": "Quality",
-    "option": "Creator voice",
-    "explainer": "on-screen talk",
-    "score": "by rule",
-    "replaces": "Creator voice"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-05",
-    "parameter": "Sound design",
-    "type": "Quality",
-    "option": "Dialogue",
-    "explainer": "people talking",
-    "score": "by rule",
-    "replaces": "Dialogue"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-05",
-    "parameter": "Sound design",
-    "type": "Quality",
-    "option": "Trending audio",
-    "explainer": "platform sound",
-    "score": "by rule",
-    "replaces": "Trending music"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-05",
-    "parameter": "Sound design",
-    "type": "Quality",
-    "option": "Music bed",
-    "explainer": "background track",
-    "score": "by rule",
-    "replaces": "Background music"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-05",
-    "parameter": "Sound design",
-    "type": "Quality",
-    "option": "Sound effects",
-    "explainer": "whooshes, pops",
-    "score": "by rule",
-    "replaces": "Sound effects"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-05",
-    "parameter": "Sound design",
-    "type": "Quality",
-    "option": "Silent",
-    "explainer": "no audio",
-    "score": "by rule",
-    "replaces": "No audio"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Minimal",
-    "explainer": "clean, sparse",
-    "score": "–",
-    "replaces": "Minimal / clean"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Bold graphic",
-    "explainer": "strong shapes, type",
-    "score": "–",
-    "replaces": "Bold graphic"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Polished photo",
-    "explainer": "glossy shoot",
-    "score": "–",
-    "replaces": "Polished photo"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Illustrated",
-    "explainer": "drawn",
-    "score": "–",
-    "replaces": "Illustrated"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "3D / CGI",
-    "explainer": "rendered",
-    "score": "–",
-    "replaces": "3D / CGI"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Lo-fi native",
-    "explainer": "phone-shot feel",
-    "score": "–",
-    "replaces": "UGC / lo-fi"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Editorial",
-    "explainer": "magazine style",
-    "score": "–",
-    "replaces": "Editorial"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Meme",
-    "explainer": "internet-native",
-    "score": "–",
-    "replaces": "Meme / native"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Collage",
-    "explainer": "cut-and-paste mix",
-    "score": "–",
-    "replaces": "Collage"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-06",
-    "parameter": "Look & feel",
-    "type": "Choice",
-    "option": "Infographic",
-    "explainer": "data-led layout",
-    "score": "–",
-    "replaces": "Infographic"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-07",
-    "parameter": "Product shot",
-    "type": "Choice",
-    "option": "Packshot",
-    "explainer": "pack on plain",
-    "score": "–",
-    "replaces": "Packshot on plain"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-07",
-    "parameter": "Product shot",
-    "type": "Choice",
-    "option": "3D render",
-    "explainer": "CGI pack",
-    "score": "–",
-    "replaces": "3D render"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-07",
-    "parameter": "Product shot",
-    "type": "Choice",
-    "option": "On skin",
-    "explainer": "applied / in use",
-    "score": "–",
-    "replaces": "Lifestyle in use"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-07",
-    "parameter": "Product shot",
-    "type": "Choice",
-    "option": "In hand",
-    "explainer": "held to camera",
-    "score": "–",
-    "replaces": "Hand-held"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-07",
-    "parameter": "Product shot",
-    "type": "Choice",
-    "option": "Texture / swatch",
-    "explainer": "formula close-up",
-    "score": "–",
-    "replaces": "Serving / usage suggestion"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-07",
-    "parameter": "Product shot",
-    "type": "Choice",
-    "option": "Range line-up",
-    "explainer": "variants together",
-    "score": "–",
-    "replaces": "Variant line-up"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-07",
-    "parameter": "Product shot",
-    "type": "Choice",
-    "option": "No product",
-    "explainer": "not pictured",
-    "score": "–",
-    "replaces": "Not shown"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-08",
-    "parameter": "Setting",
-    "type": "Choice",
-    "option": "Solid colour",
-    "explainer": "flat background",
-    "score": "–",
-    "replaces": "Plain / solid"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-08",
-    "parameter": "Setting",
-    "type": "Choice",
-    "option": "Gradient",
-    "explainer": "colour fade",
-    "score": "–",
-    "replaces": "Gradient"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-08",
-    "parameter": "Setting",
-    "type": "Choice",
-    "option": "Studio",
-    "explainer": "lit set",
-    "score": "–",
-    "replaces": "Studio"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-08",
-    "parameter": "Setting",
-    "type": "Choice",
-    "option": "Styled lifestyle",
-    "explainer": "designed home scene",
-    "score": "–",
-    "replaces": "Lifestyle scene"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-08",
-    "parameter": "Setting",
-    "type": "Choice",
-    "option": "Real home",
-    "explainer": "actual room, phone-shot",
-    "score": "–",
-    "replaces": "Real-world / UGC"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-08",
-    "parameter": "Setting",
-    "type": "Choice",
-    "option": "Abstract graphic",
-    "explainer": "shapes, patterns",
-    "score": "–",
-    "replaces": "Abstract / graphic"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-08",
-    "parameter": "Setting",
-    "type": "Choice",
-    "option": "Texture",
-    "explainer": "material close-up",
-    "score": "–",
-    "replaces": "Texture"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-09",
-    "parameter": "Palette mood",
-    "type": "Choice",
-    "option": "Bright",
-    "explainer": "saturated, punchy",
-    "score": "–",
-    "replaces": "Bright / saturated"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-09",
-    "parameter": "Palette mood",
-    "type": "Choice",
-    "option": "Pastel",
-    "explainer": "soft, muted",
-    "score": "–",
-    "replaces": "Pastel / muted"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-09",
-    "parameter": "Palette mood",
-    "type": "Choice",
-    "option": "Dark / moody",
-    "explainer": "low-key",
-    "score": "–",
-    "replaces": "Dark / moody"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-09",
-    "parameter": "Palette mood",
-    "type": "Choice",
-    "option": "Monochrome",
-    "explainer": "one hue",
-    "score": "–",
-    "replaces": "Monochrome"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-09",
-    "parameter": "Palette mood",
-    "type": "Choice",
-    "option": "High contrast",
-    "explainer": "light vs dark",
-    "score": "–",
-    "replaces": "High contrast"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-10",
-    "parameter": "Colour count",
-    "type": "Quality",
-    "option": "1–2 colours",
-    "explainer": "tight palette",
-    "score": "2",
-    "replaces": "1–2 colours"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-10",
-    "parameter": "Colour count",
-    "type": "Quality",
-    "option": "3–4 colours",
-    "explainer": "on benchmark",
-    "score": "2",
-    "replaces": "3–4 colours"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-10",
-    "parameter": "Colour count",
-    "type": "Quality",
-    "option": "5+ colours",
-    "explainer": "busy palette",
-    "score": "",
-    "replaces": "5+ colours"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-11",
-    "parameter": "Badges & stickers",
-    "type": "Choice",
-    "option": "NEW tag",
-    "explainer": "launch marker",
-    "score": "–",
-    "replaces": "NEW / launch tag"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-11",
-    "parameter": "Badges & stickers",
-    "type": "Choice",
-    "option": "Price sticker",
-    "explainer": "price burst",
-    "score": "–",
-    "replaces": "Price sticker"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-11",
-    "parameter": "Badges & stickers",
-    "type": "Choice",
-    "option": "Star badge",
-    "explainer": "rating graphic",
-    "score": "–",
-    "replaces": "Rating stars"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-11",
-    "parameter": "Badges & stickers",
-    "type": "Choice",
-    "option": "Award badge",
-    "explainer": "record / award",
-    "score": "–",
-    "replaces": "Record / award badge"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-11",
-    "parameter": "Badges & stickers",
-    "type": "Choice",
-    "option": "Icons",
-    "explainer": "benefit icons",
-    "score": "–",
-    "replaces": "Icons"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-11",
-    "parameter": "Badges & stickers",
-    "type": "Choice",
-    "option": "Emoji",
-    "explainer": "emoji overlays",
-    "score": "–",
-    "replaces": "Emoji"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-11",
-    "parameter": "Badges & stickers",
-    "type": "Choice",
-    "option": "None",
-    "explainer": "no add-ons",
-    "score": "–",
-    "replaces": "None"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-12",
-    "parameter": "Composition",
-    "type": "Choice",
-    "option": "Centred",
-    "explainer": "subject in middle",
-    "score": "–",
-    "replaces": "Centred"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-12",
-    "parameter": "Composition",
-    "type": "Choice",
-    "option": "Rule of thirds",
-    "explainer": "off-centre balance",
-    "score": "–",
-    "replaces": "Rule of thirds"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-12",
-    "parameter": "Composition",
-    "type": "Choice",
-    "option": "Z-pattern",
-    "explainer": "zig-zag read",
-    "score": "–",
-    "replaces": "Z-pattern"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-12",
-    "parameter": "Composition",
-    "type": "Choice",
-    "option": "F-pattern",
-    "explainer": "left-column read",
-    "score": "–",
-    "replaces": "F-pattern"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-12",
-    "parameter": "Composition",
-    "type": "Choice",
-    "option": "Split screen",
-    "explainer": "two panels",
-    "score": "–",
-    "replaces": "Split screen"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-12",
-    "parameter": "Composition",
-    "type": "Choice",
-    "option": "Close-up",
-    "explainer": "tight crop",
-    "score": "–",
-    "replaces": "Close-up"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-12",
-    "parameter": "Composition",
-    "type": "Choice",
-    "option": "Wide shot",
-    "explainer": "full scene",
-    "score": "–",
-    "replaces": "Wide"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-13",
-    "parameter": "Subject size",
-    "type": "Quality",
-    "option": "Fills frame",
-    "explainer": "60%+ of frame",
-    "score": "2",
-    "replaces": "60% or more"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-13",
-    "parameter": "Subject size",
-    "type": "Quality",
-    "option": "Large",
-    "explainer": "30–59%",
-    "score": "2",
-    "replaces": "30–59%"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-13",
-    "parameter": "Subject size",
-    "type": "Quality",
-    "option": "Medium",
-    "explainer": "10–29%",
-    "score": "1",
-    "replaces": "10–29%"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-13",
-    "parameter": "Subject size",
-    "type": "Quality",
-    "option": "Small",
-    "explainer": "under 10%",
-    "score": "",
-    "replaces": "Under 10%"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-14",
-    "parameter": "People on screen",
-    "type": "Choice",
-    "option": "No people",
-    "explainer": "product only",
-    "score": "–",
-    "replaces": "No people"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-14",
-    "parameter": "People on screen",
-    "type": "Choice",
-    "option": "Hands only",
-    "explainer": "hands, no face",
-    "score": "–",
-    "replaces": "Hands only"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-14",
-    "parameter": "People on screen",
-    "type": "Choice",
-    "option": "Face",
-    "explainer": "one person visible",
-    "score": "–",
-    "replaces": "Face visible"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-14",
-    "parameter": "People on screen",
-    "type": "Choice",
-    "option": "Group",
-    "explainer": "2+ people",
-    "score": "–",
-    "replaces": "Multiple people"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-15",
-    "parameter": "Eye contact",
-    "type": "Choice",
-    "option": "To camera",
-    "explainer": "looks at viewer",
-    "score": "–",
-    "replaces": "Gaze at camera"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-15",
-    "parameter": "Eye contact",
-    "type": "Choice",
-    "option": "To product",
-    "explainer": "looks at pack",
-    "score": "–",
-    "replaces": "Gaze at product"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-15",
-    "parameter": "Eye contact",
-    "type": "Choice",
-    "option": "No eye contact",
-    "explainer": "away, or no face",
-    "score": "–",
-    "replaces": "(new)"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-16",
-    "parameter": "Expression",
-    "type": "Choice",
-    "option": "Positive",
-    "explainer": "smiling, happy",
-    "score": "–",
-    "replaces": "Positive"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-16",
-    "parameter": "Expression",
-    "type": "Choice",
-    "option": "Neutral",
-    "explainer": "flat",
-    "score": "–",
-    "replaces": "Neutral"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-16",
-    "parameter": "Expression",
-    "type": "Choice",
-    "option": "Negative",
-    "explainer": "frustrated, worried",
-    "score": "–",
-    "replaces": "Negative"
-  },
-  {
-    "gate": "6 · Fit",
-    "id": "FIT-16",
-    "parameter": "Expression",
-    "type": "Choice",
-    "option": "No face",
-    "explainer": "not applicable",
-    "score": "–",
-    "replaces": "(new)"
-  }
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-12",
+  "parameter": "Audience gender",
+  "type": "Choice",
+  "option": "Women",
+  "explainer": "cast or copy for women",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-12",
+  "parameter": "Audience gender",
+  "type": "Choice",
+  "option": "Men",
+  "explainer": "cast or copy for men",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-12",
+  "parameter": "Audience gender",
+  "type": "Choice",
+  "option": "All",
+  "explainer": "both clearly addressed",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-12",
+  "parameter": "Audience gender",
+  "type": "Choice",
+  "option": "Unclear",
+  "explainer": "no gender signal",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-13",
+  "parameter": "Age band",
+  "type": "Choice",
+  "option": "18–24",
+  "explainer": "college, first jobs",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-13",
+  "parameter": "Age band",
+  "type": "Choice",
+  "option": "25–34",
+  "explainer": "young professionals",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-13",
+  "parameter": "Age band",
+  "type": "Choice",
+  "option": "35+",
+  "explainer": "mature adults, parents",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-13",
+  "parameter": "Age band",
+  "type": "Choice",
+  "option": "Broad 18–34",
+  "explainer": "mixed young adult",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-13",
+  "parameter": "Age band",
+  "type": "Choice",
+  "option": "Unclear",
+  "explainer": "no age signal",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "Acne / breakouts",
+  "explainer": "pimples, active acne",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "Oil / pores",
+  "explainer": "oily skin, open pores",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "Blackheads",
+  "explainer": "nose / T-zone plugs",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "Tan / dullness",
+  "explainer": "sun tan, dull skin",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "Dryness",
+  "explainer": "dehydrated, flaky",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "Marks / pigmentation",
+  "explainer": "spots, dark marks",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "Ageing",
+  "explainer": "fine lines, firmness",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "Sensitivity",
+  "explainer": "redness, irritation",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "General glow",
+  "explainer": "glow without a problem",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-14",
+  "parameter": "Skin concern",
+  "type": "Choice",
+  "option": "None stated",
+  "explainer": "no concern named",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-02",
+  "parameter": "Buyer readiness",
+  "type": "Choice",
+  "option": "Unaware",
+  "explainer": "life or feeling only",
+  "score": "–",
+  "replaces": "Unaware"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-02",
+  "parameter": "Buyer readiness",
+  "type": "Choice",
+  "option": "Problem-aware",
+  "explainer": "names the pain only",
+  "score": "–",
+  "replaces": "Problem-aware"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-02",
+  "parameter": "Buyer readiness",
+  "type": "Choice",
+  "option": "Solution-aware",
+  "explainer": "sells the category",
+  "score": "–",
+  "replaces": "Solution-aware"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-02",
+  "parameter": "Buyer readiness",
+  "type": "Choice",
+  "option": "Product-aware",
+  "explainer": "sells this product",
+  "score": "–",
+  "replaces": "Product-aware"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-02",
+  "parameter": "Buyer readiness",
+  "type": "Choice",
+  "option": "Ready to buy",
+  "explainer": "deal or price only",
+  "score": "–",
+  "replaces": "Most aware"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-03",
+  "parameter": "Funnel job",
+  "type": "Choice",
+  "option": "Awareness",
+  "explainer": "story, no offer",
+  "score": "–",
+  "replaces": "Awareness"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-03",
+  "parameter": "Funnel job",
+  "type": "Choice",
+  "option": "Consideration",
+  "explainer": "features, proof, learn",
+  "score": "–",
+  "replaces": "Consideration"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-03",
+  "parameter": "Funnel job",
+  "type": "Choice",
+  "option": "Conversion",
+  "explainer": "offer or buy push",
+  "score": "–",
+  "replaces": "Action"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-03",
+  "parameter": "Funnel job",
+  "type": "Choice",
+  "option": "Full funnel",
+  "explainer": "all three, long-form",
+  "score": "–",
+  "replaces": "Full funnel"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Visible results",
+  "explainer": "skin looks better",
+  "score": "–",
+  "replaces": "Results / transformation"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Fast results",
+  "explainer": "works in minutes",
+  "score": "–",
+  "replaces": "Speed"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Gentle & safe",
+  "explainer": "kind, protective, no harm",
+  "score": "–",
+  "replaces": "Safety / trust"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Premium quality",
+  "explainer": "better made",
+  "score": "–",
+  "replaces": "Quality"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Easy routine",
+  "explainer": "simpler, fewer steps",
+  "score": "–",
+  "replaces": "Convenience"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Value / deal",
+  "explainer": "more for less",
+  "score": "–",
+  "replaces": "Price / savings"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Wellness",
+  "explainer": "overall well-being",
+  "score": "–",
+  "replaces": "Health"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Status",
+  "explainer": "prestige image",
+  "score": "–",
+  "replaces": "Status"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-04",
+  "parameter": "Core promise",
+  "type": "Choice",
+  "option": "Identity",
+  "explainer": "who I am, my values",
+  "score": "–",
+  "replaces": "Identity"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-05",
+  "parameter": "Appeal mode",
+  "type": "Choice",
+  "option": "Logic-led",
+  "explainer": "facts, specs, price",
+  "score": "–",
+  "replaces": "Rational"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-05",
+  "parameter": "Appeal mode",
+  "type": "Choice",
+  "option": "Feeling-led",
+  "explainer": "emotion drives it",
+  "score": "–",
+  "replaces": "Emotional – humour, Emotional – aspiration, Emotional – FOMO, Emotional – relief, Emotional – belonging, Emotional – surprise, Emotional – fear, Emotional – nostalgia"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-05",
+  "parameter": "Appeal mode",
+  "type": "Choice",
+  "option": "Balanced",
+  "explainer": "facts + feeling equal",
+  "score": "–",
+  "replaces": "Mixed"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "Aspiration",
+  "explainer": "a better me",
+  "score": "–",
+  "replaces": "Emotional – aspiration"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "Relief",
+  "explainer": "worry goes away",
+  "score": "–",
+  "replaces": "Emotional – relief"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "Belonging",
+  "explainer": "friends, family, tribe",
+  "score": "–",
+  "replaces": "Emotional – belonging"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "Humour",
+  "explainer": "makes you laugh",
+  "score": "–",
+  "replaces": "Emotional – humour"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "FOMO",
+  "explainer": "others have it",
+  "score": "–",
+  "replaces": "Emotional – FOMO"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "Surprise",
+  "explainer": "unexpected reveal",
+  "score": "–",
+  "replaces": "Emotional – surprise"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "Fear",
+  "explainer": "risk or threat",
+  "score": "–",
+  "replaces": "Emotional – fear"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "Nostalgia",
+  "explainer": "the good old days",
+  "score": "–",
+  "replaces": "Emotional – nostalgia"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-06",
+  "parameter": "Lead emotion",
+  "type": "Choice",
+  "option": "None",
+  "explainer": "facts carry it",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-07",
+  "parameter": "Moment",
+  "type": "Choice",
+  "option": "Festival",
+  "explainer": "Diwali, Holi, weddings",
+  "score": "–",
+  "replaces": "Festival / holiday"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-07",
+  "parameter": "Moment",
+  "type": "Choice",
+  "option": "Sale event",
+  "explainer": "named sale period",
+  "score": "–",
+  "replaces": "Sale event"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-07",
+  "parameter": "Moment",
+  "type": "Choice",
+  "option": "Launch",
+  "explainer": "new / introducing",
+  "score": "–",
+  "replaces": "Launch"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-07",
+  "parameter": "Moment",
+  "type": "Choice",
+  "option": "Season",
+  "explainer": "summer, monsoon, winter",
+  "score": "–",
+  "replaces": "Season"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-07",
+  "parameter": "Moment",
+  "type": "Choice",
+  "option": "Trend",
+  "explainer": "meme, sound, format",
+  "score": "–",
+  "replaces": "Pop-culture trend"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-07",
+  "parameter": "Moment",
+  "type": "Choice",
+  "option": "Always-on",
+  "explainer": "no time cue",
+  "score": "–",
+  "replaces": "Evergreen"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-08",
+  "parameter": "Language",
+  "type": "Choice",
+  "option": "English",
+  "explainer": "all English",
+  "score": "–",
+  "replaces": "English"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-08",
+  "parameter": "Language",
+  "type": "Choice",
+  "option": "Hindi",
+  "explainer": "Devanagari or Hindi VO",
+  "score": "–",
+  "replaces": "Hindi"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-08",
+  "parameter": "Language",
+  "type": "Choice",
+  "option": "Hinglish",
+  "explainer": "mixed in one line",
+  "score": "–",
+  "replaces": "Hinglish"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-08",
+  "parameter": "Language",
+  "type": "Choice",
+  "option": "Regional",
+  "explainer": "Tamil, Bengali, etc.",
+  "score": "–",
+  "replaces": "Regional language"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-08",
+  "parameter": "Language",
+  "type": "Choice",
+  "option": "Multi-language",
+  "explainer": "separate lines per language",
+  "score": "–",
+  "replaces": "Multi-language"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Catalogue packshot",
+  "explainer": "pack on a plain card",
+  "score": "–",
+  "replaces": "Catalogue packshot"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Designed static",
+  "explainer": "graphic layout",
+  "score": "–",
+  "replaces": "Designed static"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Carousel",
+  "explainer": "swipeable cards",
+  "score": "–",
+  "replaces": "Carousel"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Cinemagraph",
+  "explainer": "one moving element",
+  "score": "–",
+  "replaces": "Cinemagraph"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Animated still",
+  "explainer": "static brought to life",
+  "score": "–",
+  "replaces": "Static-to-motion"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "UGC",
+  "explainer": "creator-shot on phone",
+  "score": "–",
+  "replaces": "UGC"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Talking head",
+  "explainer": "one person to camera",
+  "score": "–",
+  "replaces": "Talking head"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Film / skit",
+  "explainer": "acted scenes",
+  "score": "–",
+  "replaces": "Film / skit"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Podcast clip",
+  "explainer": "interview cut-down",
+  "score": "–",
+  "replaces": "Podcast clip"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "Motion graphics",
+  "explainer": "animated design",
+  "score": "–",
+  "replaces": "Animation / motion graphics"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-09",
+  "parameter": "Format",
+  "type": "Choice",
+  "option": "App montage",
+  "explainer": "screen recording",
+  "score": "–",
+  "replaces": "App montage"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-10",
+  "parameter": "Ad source",
+  "type": "Choice",
+  "option": "Brand page",
+  "explainer": "own handle",
+  "score": "–",
+  "replaces": "Brand page"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-10",
+  "parameter": "Ad source",
+  "type": "Choice",
+  "option": "Creator collab",
+  "explainer": "paid partnership label",
+  "score": "–",
+  "replaces": "Creator partnership"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-10",
+  "parameter": "Ad source",
+  "type": "Choice",
+  "option": "Retailer-run",
+  "explainer": "Nykaa / Amazon page",
+  "score": "–",
+  "replaces": "Retailer / marketplace"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-10",
+  "parameter": "Ad source",
+  "type": "Choice",
+  "option": "Co-brand",
+  "explainer": "two brand logos",
+  "score": "–",
+  "replaces": "Co-brand"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-10",
+  "parameter": "Ad source",
+  "type": "Choice",
+  "option": "Finance partner",
+  "explainer": "bank or EMI partner",
+  "score": "–",
+  "replaces": "Financing partner"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-11",
+  "parameter": "Buying moment",
+  "type": "Choice",
+  "option": "Quick fix before plans",
+  "explainer": "need to look good fast",
+  "score": "–",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-11",
+  "parameter": "Buying moment",
+  "type": "Choice",
+  "option": "Post-sun / tan repair",
+  "explainer": "after sun or travel",
+  "score": "–",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-11",
+  "parameter": "Buying moment",
+  "type": "Choice",
+  "option": "Weekly self-care",
+  "explainer": "pamper ritual",
+  "score": "–",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-11",
+  "parameter": "Buying moment",
+  "type": "Choice",
+  "option": "Breakout / oil flare",
+  "explainer": "skin acting up",
+  "score": "–",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-11",
+  "parameter": "Buying moment",
+  "type": "Choice",
+  "option": "Daily routine",
+  "explainer": "everyday regimen step",
+  "score": "–",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-11",
+  "parameter": "Buying moment",
+  "type": "Choice",
+  "option": "Festive / event prep",
+  "explainer": "weddings, festivals",
+  "score": "–",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-11",
+  "parameter": "Buying moment",
+  "type": "Choice",
+  "option": "Stock-up / deal",
+  "explainer": "buying on offer",
+  "score": "–",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "0 · Strategy",
+  "id": "STR-11",
+  "parameter": "Buying moment",
+  "type": "Choice",
+  "option": "Not clear",
+  "explainer": "no moment signalled",
+  "score": "–",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-02",
+  "parameter": "Hook sharpness",
+  "type": "Quality",
+  "option": "Sharp",
+  "explainer": "specific pain or promise",
+  "score": "2",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-02",
+  "parameter": "Hook sharpness",
+  "type": "Quality",
+  "option": "Generic",
+  "explainer": "product name or mood",
+  "score": "1",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-02",
+  "parameter": "Hook sharpness",
+  "type": "Quality",
+  "option": "No hook",
+  "explainer": "nothing to stop for",
+  "score": "",
+  "replaces": "(new parameter)"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Pain call-out",
+  "explainer": "names the problem or pain",
+  "score": "–",
+  "replaces": "Problem call-out"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Persona call-out",
+  "explainer": "'for the target user?'",
+  "score": "–",
+  "replaces": "Persona call-out"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Question",
+  "explainer": "asks the viewer",
+  "score": "–",
+  "replaces": "Question"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Bold claim",
+  "explainer": "#1, best, superiority",
+  "score": "–",
+  "replaces": "Bold claim"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Number hook",
+  "explainer": "a figure leads",
+  "score": "–",
+  "replaces": "Statistic"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Curiosity gap",
+  "explainer": "withholds the answer",
+  "score": "–",
+  "replaces": "Curiosity gap"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Myth-buster",
+  "explainer": "goes against belief",
+  "score": "–",
+  "replaces": "Contrarian"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "User testimony",
+  "explainer": "someone vouches first",
+  "score": "–",
+  "replaces": "Testimonial"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Before → after",
+  "explainer": "opens on the change",
+  "score": "–",
+  "replaces": "Before / after"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Product in action",
+  "explainer": "opens on application",
+  "score": "–",
+  "replaces": "Demo / product in action"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Deal first",
+  "explainer": "discount is the opener",
+  "score": "–",
+  "replaces": "Offer-led"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Story open",
+  "explainer": "starts a narrative",
+  "score": "–",
+  "replaces": "Story open"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Scroll-breaker",
+  "explainer": "unexpected visual or sound",
+  "score": "–",
+  "replaces": "Pattern interrupt"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "Trend ride",
+  "explainer": "meme, sound, format",
+  "score": "–",
+  "replaces": "Trend / pop-culture"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-03",
+  "parameter": "Hook tactic",
+  "type": "Choice",
+  "option": "No clear hook",
+  "explainer": "pack or logo only",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-04",
+  "parameter": "3-second hook",
+  "type": "Quality",
+  "option": "Seen + heard",
+  "explainer": "visual and voice",
+  "score": "2",
+  "replaces": "Yes – both"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-04",
+  "parameter": "3-second hook",
+  "type": "Quality",
+  "option": "Seen only",
+  "explainer": "works on mute",
+  "score": "2",
+  "replaces": "Yes – visual"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-04",
+  "parameter": "3-second hook",
+  "type": "Quality",
+  "option": "Heard only",
+  "explainer": "needs sound on",
+  "score": "1",
+  "replaces": "Yes – spoken"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-04",
+  "parameter": "3-second hook",
+  "type": "Quality",
+  "option": "Missed",
+  "explainer": "slow, logo or blank",
+  "score": "",
+  "replaces": "No"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-05",
+  "parameter": "Opening frame",
+  "type": "Quality",
+  "option": "Thumb-stopping",
+  "explainer": "strong as thumbnail",
+  "score": "2",
+  "replaces": "Strong"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-05",
+  "parameter": "Opening frame",
+  "type": "Quality",
+  "option": "Flat",
+  "explainer": "low interest",
+  "score": "1",
+  "replaces": "Weak"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-05",
+  "parameter": "Opening frame",
+  "type": "Quality",
+  "option": "Blank / dark",
+  "explainer": "nothing to see",
+  "score": "",
+  "replaces": "Blank / dark"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-06",
+  "parameter": "Edit pace",
+  "type": "Quality",
+  "option": "Fast",
+  "explainer": "cut every 1–3 s",
+  "score": "2",
+  "replaces": "Fast cuts"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-06",
+  "parameter": "Edit pace",
+  "type": "Quality",
+  "option": "Moderate",
+  "explainer": "cut every 3–5 s",
+  "score": "1",
+  "replaces": "Moderate"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-06",
+  "parameter": "Edit pace",
+  "type": "Quality",
+  "option": "Single take",
+  "explainer": "one continuous shot",
+  "score": "1",
+  "replaces": "Single take"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-06",
+  "parameter": "Edit pace",
+  "type": "Quality",
+  "option": "Slow build",
+  "explainer": "long held shots",
+  "score": "",
+  "replaces": "Slow build"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-07",
+  "parameter": "Production feel",
+  "type": "Choice",
+  "option": "Studio-polished",
+  "explainer": "commercial shoot",
+  "score": "–",
+  "replaces": "High (commercial)"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-07",
+  "parameter": "Production feel",
+  "type": "Choice",
+  "option": "Semi-polished",
+  "explainer": "brand-shot, casual",
+  "score": "–",
+  "replaces": "Medium"
+ },
+ {
+  "gate": "1 · Stop",
+  "id": "STP-07",
+  "parameter": "Production feel",
+  "type": "Choice",
+  "option": "Native / lo-fi",
+  "explainer": "looks like an organic post",
+  "score": "–",
+  "replaces": "Low (native / UGC)"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-01",
+  "parameter": "Message clarity",
+  "type": "Quality",
+  "option": "Clear & early",
+  "explainer": "one idea, first 3 s",
+  "score": "2",
+  "replaces": "Clear and early"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-01",
+  "parameter": "Message clarity",
+  "type": "Quality",
+  "option": "Clear but late",
+  "explainer": "one idea, after 3 s",
+  "score": "1",
+  "replaces": "Clear but buried"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-01",
+  "parameter": "Message clarity",
+  "type": "Quality",
+  "option": "Mixed messages",
+  "explainer": "competing claims",
+  "score": "",
+  "replaces": "Several competing messages"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-02",
+  "parameter": "Problem → fix link",
+  "type": "Quality",
+  "option": "Explicit",
+  "explainer": "pain shown, product fixes",
+  "score": "2",
+  "replaces": "Clear"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-02",
+  "parameter": "Problem → fix link",
+  "type": "Quality",
+  "option": "Implied",
+  "explainer": "only one side shown",
+  "score": "1",
+  "replaces": "Partial"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-02",
+  "parameter": "Problem → fix link",
+  "type": "Quality",
+  "option": "Missing",
+  "explainer": "no problem framed",
+  "score": "",
+  "replaces": "Absent"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-03",
+  "parameter": "Reasons to believe",
+  "type": "Quality",
+  "option": "Problem named",
+  "explainer": "pain stated",
+  "score": "by rule",
+  "replaces": "Problem"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-03",
+  "parameter": "Reasons to believe",
+  "type": "Quality",
+  "option": "Feature",
+  "explainer": "what it has",
+  "score": "by rule",
+  "replaces": "Feature"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-03",
+  "parameter": "Reasons to believe",
+  "type": "Quality",
+  "option": "Benefit",
+  "explainer": "what it does for you",
+  "score": "by rule",
+  "replaces": "Benefit"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-03",
+  "parameter": "Reasons to believe",
+  "type": "Quality",
+  "option": "Hero ingredient",
+  "explainer": "named active or %",
+  "score": "by rule",
+  "replaces": "Spec / ingredient"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-03",
+  "parameter": "Reasons to believe",
+  "type": "Quality",
+  "option": "Mechanism",
+  "explainer": "how it works",
+  "score": "by rule",
+  "replaces": "How it works"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-03",
+  "parameter": "Reasons to believe",
+  "type": "Quality",
+  "option": "Comparison",
+  "explainer": "vs rival or old way",
+  "score": "by rule",
+  "replaces": "Comparison"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-03",
+  "parameter": "Reasons to believe",
+  "type": "Quality",
+  "option": "Proof point",
+  "explainer": "test, rating, award",
+  "score": "by rule",
+  "replaces": "Proof point"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-03",
+  "parameter": "Reasons to believe",
+  "type": "Quality",
+  "option": "None",
+  "explainer": "no support",
+  "score": "by rule",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-04",
+  "parameter": "Product role",
+  "type": "Choice",
+  "option": "Hero",
+  "explainer": "biggest thing on screen",
+  "score": "–",
+  "replaces": "Hero"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-04",
+  "parameter": "Product role",
+  "type": "Choice",
+  "option": "In use",
+  "explainer": "shown in use",
+  "score": "–",
+  "replaces": "In use / demo"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-04",
+  "parameter": "Product role",
+  "type": "Choice",
+  "option": "Hero + in use",
+  "explainer": "hero and demonstrated",
+  "score": "–",
+  "replaces": "Hero + In use / demo"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-04",
+  "parameter": "Product role",
+  "type": "Choice",
+  "option": "Supporting",
+  "explainer": "seen, not the focus",
+  "score": "–",
+  "replaces": "Visible, secondary"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-04",
+  "parameter": "Product role",
+  "type": "Choice",
+  "option": "Cameo",
+  "explainer": "brief or tiny",
+  "score": "–",
+  "replaces": "Incidental"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-04",
+  "parameter": "Product role",
+  "type": "Choice",
+  "option": "Absent",
+  "explainer": "no product",
+  "score": "–",
+  "replaces": "Not shown"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Full arc",
+  "explainer": "hook→demo→proof→CTA",
+  "score": "–",
+  "replaces": "Hook–context–demo–proof–CTA"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Problem-agitate-solve",
+  "explainer": "dwells on pain first",
+  "score": "–",
+  "replaces": "Problem–agitate–solve"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Demo",
+  "explainer": "mostly product working",
+  "score": "–",
+  "replaces": "Demo"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Testimonial",
+  "explainer": "user tells it",
+  "score": "–",
+  "replaces": "Testimonial"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Founder story",
+  "explainer": "founder explains why",
+  "score": "–",
+  "replaces": "Founder story"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Skit",
+  "explainer": "acted plot",
+  "score": "–",
+  "replaces": "Skit / film"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Listicle",
+  "explainer": "numbered points",
+  "score": "–",
+  "replaces": "Listicle"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Unboxing",
+  "explainer": "opens the pack",
+  "score": "–",
+  "replaces": "Unboxing"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Before → after",
+  "explainer": "the change is the story",
+  "score": "–",
+  "replaces": "Before / after"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Talk clip",
+  "explainer": "podcast or interview",
+  "score": "–",
+  "replaces": "Podcast / talk clip"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-05",
+  "parameter": "Story arc",
+  "type": "Choice",
+  "option": "Montage",
+  "explainer": "shots, no narrative",
+  "score": "–",
+  "replaces": "Montage"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-06",
+  "parameter": "Sound-off ready",
+  "type": "Quality",
+  "option": "Full captions",
+  "explainer": "every line on screen",
+  "score": "2",
+  "replaces": "Burned-in captions"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-06",
+  "parameter": "Sound-off ready",
+  "type": "Quality",
+  "option": "Kinetic text",
+  "explainer": "animated key words",
+  "score": "2",
+  "replaces": "Kinetic text"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-06",
+  "parameter": "Sound-off ready",
+  "type": "Quality",
+  "option": "Key supers",
+  "explainer": "headlines only",
+  "score": "1",
+  "replaces": "Supers / lower thirds"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-06",
+  "parameter": "Sound-off ready",
+  "type": "Quality",
+  "option": "Partial",
+  "explainer": "some lines missing",
+  "score": "1",
+  "replaces": "Partial"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-06",
+  "parameter": "Sound-off ready",
+  "type": "Quality",
+  "option": "Sound-dependent",
+  "explainer": "message only spoken",
+  "score": "",
+  "replaces": "None"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-07",
+  "parameter": "Text legibility",
+  "type": "Quality",
+  "option": "High",
+  "explainer": "reads instantly",
+  "score": "2",
+  "replaces": "High"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-07",
+  "parameter": "Text legibility",
+  "type": "Quality",
+  "option": "Medium",
+  "explainer": "readable with effort",
+  "score": "1",
+  "replaces": "Medium"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-07",
+  "parameter": "Text legibility",
+  "type": "Quality",
+  "option": "Low",
+  "explainer": "text blends in",
+  "score": "",
+  "replaces": "Low"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-08",
+  "parameter": "Text load",
+  "type": "Quality",
+  "option": "No text",
+  "explainer": "image only",
+  "score": "1",
+  "replaces": "No text"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-08",
+  "parameter": "Text load",
+  "type": "Quality",
+  "option": "Light",
+  "explainer": "≤10% of frame",
+  "score": "2",
+  "replaces": "Up to 10%"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-08",
+  "parameter": "Text load",
+  "type": "Quality",
+  "option": "Moderate",
+  "explainer": "10–20% of frame",
+  "score": "2",
+  "replaces": "10–20%"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-08",
+  "parameter": "Text load",
+  "type": "Quality",
+  "option": "Heavy",
+  "explainer": "20–40% of frame",
+  "score": "1",
+  "replaces": "20–40%"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-08",
+  "parameter": "Text load",
+  "type": "Quality",
+  "option": "Text wall",
+  "explainer": "over 40% of frame",
+  "score": "",
+  "replaces": "Over 40%"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-09",
+  "parameter": "Font count",
+  "type": "Quality",
+  "option": "1 font",
+  "explainer": "single family",
+  "score": "2",
+  "replaces": "1 font"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-09",
+  "parameter": "Font count",
+  "type": "Quality",
+  "option": "2 fonts",
+  "explainer": "headline + body",
+  "score": "2",
+  "replaces": "2 fonts"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-09",
+  "parameter": "Font count",
+  "type": "Quality",
+  "option": "3+ fonts",
+  "explainer": "visual noise",
+  "score": "",
+  "replaces": "3+ fonts"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-10",
+  "parameter": "Text hierarchy",
+  "type": "Quality",
+  "option": "Clear",
+  "explainer": "headline > sub > CTA",
+  "score": "2",
+  "replaces": "Clear hierarchy"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-10",
+  "parameter": "Text hierarchy",
+  "type": "Quality",
+  "option": "Weak",
+  "explainer": "levels compete",
+  "score": "1",
+  "replaces": "Weak"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-10",
+  "parameter": "Text hierarchy",
+  "type": "Quality",
+  "option": "Flat",
+  "explainer": "all same weight",
+  "score": "",
+  "replaces": "Flat"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-11",
+  "parameter": "Mobile readability",
+  "type": "Quality",
+  "option": "Readable",
+  "explainer": "clear at phone size",
+  "score": "2",
+  "replaces": "Legible on mobile"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-11",
+  "parameter": "Mobile readability",
+  "type": "Quality",
+  "option": "Borderline",
+  "explainer": "needs a squint",
+  "score": "1",
+  "replaces": "Borderline"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-11",
+  "parameter": "Mobile readability",
+  "type": "Quality",
+  "option": "Too small",
+  "explainer": "unreadable on phone",
+  "score": "",
+  "replaces": "Too small"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-12",
+  "parameter": "Single focus",
+  "type": "Quality",
+  "option": "One focus",
+  "explainer": "eye lands once",
+  "score": "2",
+  "replaces": "Single focal point"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-12",
+  "parameter": "Single focus",
+  "type": "Quality",
+  "option": "Two competing",
+  "explainer": "eye splits",
+  "score": "1",
+  "replaces": "Two competing"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-12",
+  "parameter": "Single focus",
+  "type": "Quality",
+  "option": "Scattered",
+  "explainer": "no clear point",
+  "score": "",
+  "replaces": "None / cluttered"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-13",
+  "parameter": "Reading order",
+  "type": "Quality",
+  "option": "As intended",
+  "explainer": "eye follows the plan",
+  "score": "2",
+  "replaces": "Intended order followed"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-13",
+  "parameter": "Reading order",
+  "type": "Quality",
+  "option": "Partly",
+  "explainer": "one step out of order",
+  "score": "1",
+  "replaces": "Partly"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-13",
+  "parameter": "Reading order",
+  "type": "Quality",
+  "option": "Broken",
+  "explainer": "eye wanders",
+  "score": "",
+  "replaces": "Not followed"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-14",
+  "parameter": "Breathing room",
+  "type": "Quality",
+  "option": "Airy",
+  "explainer": "generous space",
+  "score": "2",
+  "replaces": "Generous"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-14",
+  "parameter": "Breathing room",
+  "type": "Quality",
+  "option": "Balanced",
+  "explainer": "space and content",
+  "score": "2",
+  "replaces": "Balanced"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-14",
+  "parameter": "Breathing room",
+  "type": "Quality",
+  "option": "Busy",
+  "explainer": "dense but OK",
+  "score": "1",
+  "replaces": "Busy"
+ },
+ {
+  "gate": "2 · Get",
+  "id": "GET-14",
+  "parameter": "Breathing room",
+  "type": "Quality",
+  "option": "Overloaded",
+  "explainer": "no room to breathe",
+  "score": "",
+  "replaces": "Cluttered"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Star rating",
+  "explainer": "★ score shown",
+  "score": "by rule",
+  "replaces": "Rating / stars"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Review count",
+  "explainer": "number of reviews",
+  "score": "by rule",
+  "replaces": "Review count"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Customer quote",
+  "explainer": "user's own words",
+  "score": "by rule",
+  "replaces": "Testimonial"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "User count",
+  "explainer": "'10 lakh+ customers'",
+  "score": "by rule",
+  "replaces": "Customer numbers"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Dermat / expert",
+  "explainer": "credentialed voice",
+  "score": "by rule",
+  "replaces": "Expert / doctor"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Celebrity",
+  "explainer": "famous face",
+  "score": "by rule",
+  "replaces": "Celebrity"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Creator as user",
+  "explainer": "creator vouches",
+  "score": "by rule",
+  "replaces": "Creator / UGC"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Award / ranking",
+  "explainer": "#1, award badge",
+  "score": "by rule",
+  "replaces": "Awards / records"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Press / TV",
+  "explainer": "as seen on",
+  "score": "by rule",
+  "replaces": "Press / Shark Tank"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Tested / certified",
+  "explainer": "derm-tested, seals",
+  "score": "by rule",
+  "replaces": "Certification"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "Guarantee",
+  "explainer": "money-back promise",
+  "score": "by rule",
+  "replaces": "Guarantee"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-01",
+  "parameter": "Trust signals",
+  "type": "Quality",
+  "option": "None",
+  "explainer": "no validation",
+  "score": "by rule",
+  "replaces": "None"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-02",
+  "parameter": "Why us",
+  "type": "Quality",
+  "option": "Proven edge",
+  "explainer": "unique + fact-backed",
+  "score": "2",
+  "replaces": "Explicit and credible"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-02",
+  "parameter": "Why us",
+  "type": "Quality",
+  "option": "Claimed edge",
+  "explainer": "different, no proof",
+  "score": "1",
+  "replaces": "Implied"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-02",
+  "parameter": "Why us",
+  "type": "Quality",
+  "option": "Generic",
+  "explainer": "any brand could say it",
+  "score": "",
+  "replaces": "Category-generic"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-03",
+  "parameter": "Claim type",
+  "type": "Choice",
+  "option": "Superlative",
+  "explainer": "best, #1, most",
+  "score": "–",
+  "replaces": "Superlative claim"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-03",
+  "parameter": "Claim type",
+  "type": "Choice",
+  "option": "Number claim",
+  "explainer": "%, hours, a measured claim",
+  "score": "–",
+  "replaces": "Numeric claim"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-03",
+  "parameter": "Claim type",
+  "type": "Choice",
+  "option": "Before → after",
+  "explainer": "shown change",
+  "score": "–",
+  "replaces": "Before / after"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-03",
+  "parameter": "Claim type",
+  "type": "Choice",
+  "option": "Fine-print claim",
+  "explainer": "asterisk + T&C",
+  "score": "–",
+  "replaces": "Claim with asterisk and T&C"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-03",
+  "parameter": "Claim type",
+  "type": "Choice",
+  "option": "No claims",
+  "explainer": "nothing claimed",
+  "score": "–",
+  "replaces": "No claims"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "Celebrity",
+  "explainer": "famous face",
+  "score": "–",
+  "replaces": "Celebrity"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "Founder",
+  "explainer": "brand's founder",
+  "score": "–",
+  "replaces": "Founder"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "Creator",
+  "explainer": "known influencer",
+  "score": "–",
+  "replaces": "Creator / influencer"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "Dermat / expert",
+  "explainer": "credentials shown",
+  "score": "–",
+  "replaces": "Expert"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "Real customer",
+  "explainer": "actual user",
+  "score": "–",
+  "replaces": "Customer"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "Presenter",
+  "explainer": "scripted, to camera",
+  "score": "–",
+  "replaces": "Presenter / actor"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "Silent model",
+  "explainer": "on screen, no lines",
+  "score": "–",
+  "replaces": "Model"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "Mascot",
+  "explainer": "brand character",
+  "score": "–",
+  "replaces": "Mascot"
+ },
+ {
+  "gate": "3 · Trust",
+  "id": "TRU-04",
+  "parameter": "Messenger",
+  "type": "Choice",
+  "option": "No person",
+  "explainer": "product only",
+  "score": "–",
+  "replaces": "No person"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-01",
+  "parameter": "Brand cues",
+  "type": "Quality",
+  "option": "Logo",
+  "explainer": "mark on screen",
+  "score": "by rule",
+  "replaces": "Logo"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-01",
+  "parameter": "Brand cues",
+  "type": "Quality",
+  "option": "Brand colours",
+  "explainer": "own colours lead",
+  "score": "by rule",
+  "replaces": "Brand colours"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-01",
+  "parameter": "Brand cues",
+  "type": "Quality",
+  "option": "Pack",
+  "explainer": "product pack visible",
+  "score": "by rule",
+  "replaces": "Pack / product"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-01",
+  "parameter": "Brand cues",
+  "type": "Quality",
+  "option": "Spoken name",
+  "explainer": "brand said aloud",
+  "score": "by rule",
+  "replaces": "Spoken name"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-01",
+  "parameter": "Brand cues",
+  "type": "Quality",
+  "option": "Tagline",
+  "explainer": "brand line",
+  "score": "by rule",
+  "replaces": "Tagline"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-01",
+  "parameter": "Brand cues",
+  "type": "Quality",
+  "option": "Mascot",
+  "explainer": "brand character",
+  "score": "by rule",
+  "replaces": "Mascot"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-01",
+  "parameter": "Brand cues",
+  "type": "Quality",
+  "option": "Sonic logo",
+  "explainer": "audio signature",
+  "score": "by rule",
+  "replaces": "Sonic logo"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-02",
+  "parameter": "Brand reveal time",
+  "type": "Quality",
+  "option": "Under 1 s",
+  "explainer": "instant",
+  "score": "2",
+  "replaces": "Under 1 s"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-02",
+  "parameter": "Brand reveal time",
+  "type": "Quality",
+  "option": "1–2 s",
+  "explainer": "Meta-safe",
+  "score": "2",
+  "replaces": "1–2 s"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-02",
+  "parameter": "Brand reveal time",
+  "type": "Quality",
+  "option": "2–5 s",
+  "explainer": "YouTube-safe only",
+  "score": "1",
+  "replaces": "2–5 s"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-02",
+  "parameter": "Brand reveal time",
+  "type": "Quality",
+  "option": "5–10 s",
+  "explainer": "late",
+  "score": "",
+  "replaces": "5–10 s"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-02",
+  "parameter": "Brand reveal time",
+  "type": "Quality",
+  "option": "After 10 s",
+  "explainer": "very late",
+  "score": "",
+  "replaces": "Later"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-02",
+  "parameter": "Brand reveal time",
+  "type": "Quality",
+  "option": "End card only",
+  "explainer": "last 3 s",
+  "score": "",
+  "replaces": "End card only"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-02",
+  "parameter": "Brand reveal time",
+  "type": "Quality",
+  "option": "Never",
+  "explainer": "no brand",
+  "score": "",
+  "replaces": "Not shown"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-03",
+  "parameter": "Product reveal time",
+  "type": "Quality",
+  "option": "Under 2 s",
+  "explainer": "Meta-safe",
+  "score": "2",
+  "replaces": "Under 2 s"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-03",
+  "parameter": "Product reveal time",
+  "type": "Quality",
+  "option": "2–5 s",
+  "explainer": "YouTube-safe only",
+  "score": "1",
+  "replaces": "2–5 s"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-03",
+  "parameter": "Product reveal time",
+  "type": "Quality",
+  "option": "After 5 s",
+  "explainer": "late",
+  "score": "",
+  "replaces": "Later"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-03",
+  "parameter": "Product reveal time",
+  "type": "Quality",
+  "option": "Never",
+  "explainer": "no product",
+  "score": "",
+  "replaces": "Never"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-04",
+  "parameter": "Brand colour use",
+  "type": "Quality",
+  "option": "Leading",
+  "explainer": "brand colours dominate",
+  "score": "2",
+  "replaces": "Dominant"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-04",
+  "parameter": "Brand colour use",
+  "type": "Quality",
+  "option": "Accent",
+  "explainer": "small touches",
+  "score": "1",
+  "replaces": "Accent only"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-04",
+  "parameter": "Brand colour use",
+  "type": "Quality",
+  "option": "Absent",
+  "explainer": "no brand colour",
+  "score": "",
+  "replaces": "Absent"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-04",
+  "parameter": "Brand colour use",
+  "type": "Quality",
+  "option": "Off-brand",
+  "explainer": "clashing palette",
+  "score": "",
+  "replaces": "Off-brand"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-05",
+  "parameter": "Logo position",
+  "type": "Quality",
+  "option": "Top-left",
+  "explainer": "safe corner",
+  "score": "2",
+  "replaces": "Top-left"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-05",
+  "parameter": "Logo position",
+  "type": "Quality",
+  "option": "Top-centre",
+  "explainer": "safe, prominent",
+  "score": "2",
+  "replaces": "Top-centre"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-05",
+  "parameter": "Logo position",
+  "type": "Quality",
+  "option": "Top-right",
+  "explainer": "safe corner",
+  "score": "2",
+  "replaces": "Top-right"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-05",
+  "parameter": "Logo position",
+  "type": "Quality",
+  "option": "Centre",
+  "explainer": "in the middle",
+  "score": "2",
+  "replaces": "Centre"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-05",
+  "parameter": "Logo position",
+  "type": "Quality",
+  "option": "On pack",
+  "explainer": "only on product",
+  "score": "2",
+  "replaces": "On product"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-05",
+  "parameter": "Logo position",
+  "type": "Quality",
+  "option": "Watermark",
+  "explainer": "persistent corner mark",
+  "score": "2",
+  "replaces": "Persistent watermark"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-05",
+  "parameter": "Logo position",
+  "type": "Quality",
+  "option": "Bottom",
+  "explainer": "risk: under UI",
+  "score": "1",
+  "replaces": "Bottom"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-05",
+  "parameter": "Logo position",
+  "type": "Quality",
+  "option": "No logo",
+  "explainer": "not shown",
+  "score": "",
+  "replaces": "Absent"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-06",
+  "parameter": "Logo prominence",
+  "type": "Quality",
+  "option": "Dominant",
+  "explainer": "can't miss it",
+  "score": "2",
+  "replaces": "Dominant"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-06",
+  "parameter": "Logo prominence",
+  "type": "Quality",
+  "option": "Moderate",
+  "explainer": "clear, not loud",
+  "score": "2",
+  "replaces": "Moderate"
+ },
+ {
+  "gate": "4 · Remember",
+  "id": "REM-06",
+  "parameter": "Logo prominence",
+  "type": "Quality",
+  "option": "Subtle",
+  "explainer": "easy to miss",
+  "score": "1",
+  "replaces": "Subtle"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "% off",
+  "explainer": "percentage discount",
+  "score": "–",
+  "replaces": "Discount %"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "Flat price",
+  "explainer": "₹X or ₹X off",
+  "score": "–",
+  "replaces": "Flat price"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "Struck MRP",
+  "explainer": "old price crossed",
+  "score": "–",
+  "replaces": "Price anchoring (MRP struck)"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "From-price",
+  "explainer": "'starting at ₹X'",
+  "score": "–",
+  "replaces": "Starting at"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "EMI / pay later",
+  "explainer": "instalments",
+  "score": "–",
+  "replaces": "EMI / pay later"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "Bundle / BOGO",
+  "explainer": "buy X get Y, combos",
+  "score": "–",
+  "replaces": "BOGO / bundle"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "Free gift",
+  "explainer": "gift with purchase",
+  "score": "–",
+  "replaces": "Free gift"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "Free shipping",
+  "explainer": "no delivery fee",
+  "score": "–",
+  "replaces": "Free shipping"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "Free sample",
+  "explainer": "trial or mini",
+  "score": "–",
+  "replaces": "Free trial / demo"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-01",
+  "parameter": "Offer",
+  "type": "Choice",
+  "option": "No offer",
+  "explainer": "full price, no deal",
+  "score": "–",
+  "replaces": "No offer"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-02",
+  "parameter": "Urgency",
+  "type": "Choice",
+  "option": "Deadline",
+  "explainer": "ends on a date",
+  "score": "–",
+  "replaces": "Time-limited"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-02",
+  "parameter": "Urgency",
+  "type": "Choice",
+  "option": "Low stock",
+  "explainer": "few left",
+  "score": "–",
+  "replaces": "Limited stock"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-02",
+  "parameter": "Urgency",
+  "type": "Choice",
+  "option": "Countdown",
+  "explainer": "visible timer",
+  "score": "–",
+  "replaces": "Countdown"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-02",
+  "parameter": "Urgency",
+  "type": "Choice",
+  "option": "None",
+  "explainer": "no pressure",
+  "score": "–",
+  "replaces": "None"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-03",
+  "parameter": "Buy path",
+  "type": "Quality",
+  "option": "Brand site",
+  "explainer": "own website",
+  "score": "by rule",
+  "replaces": "Own website"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-03",
+  "parameter": "Buy path",
+  "type": "Quality",
+  "option": "Brand app",
+  "explainer": "own app",
+  "score": "by rule",
+  "replaces": "Own app"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-03",
+  "parameter": "Buy path",
+  "type": "Quality",
+  "option": "Marketplace",
+  "explainer": "Amazon, Nykaa, Flipkart",
+  "score": "by rule",
+  "replaces": "Marketplace logos"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-03",
+  "parameter": "Buy path",
+  "type": "Quality",
+  "option": "Quick commerce",
+  "explainer": "Blinkit, Zepto, Instamart",
+  "score": "by rule",
+  "replaces": "Quick commerce"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-03",
+  "parameter": "Buy path",
+  "type": "Quality",
+  "option": "Store",
+  "explainer": "offline retail",
+  "score": "by rule",
+  "replaces": "Offline store"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-03",
+  "parameter": "Buy path",
+  "type": "Quality",
+  "option": "Delivery promise",
+  "explainer": "'in 10 minutes'",
+  "score": "by rule",
+  "replaces": "Delivery promise"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-03",
+  "parameter": "Buy path",
+  "type": "Quality",
+  "option": "Not shown",
+  "explainer": "no place to buy",
+  "score": "by rule",
+  "replaces": "Not shown"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-04",
+  "parameter": "CTA wording",
+  "type": "Quality",
+  "option": "Direct action",
+  "explainer": "Shop now, Buy, Try",
+  "score": "2",
+  "replaces": "Specific verb (Shop now, Book demo)"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-04",
+  "parameter": "CTA wording",
+  "type": "Quality",
+  "option": "Generic",
+  "explainer": "Learn more",
+  "score": "1",
+  "replaces": "Generic (Learn more)"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-04",
+  "parameter": "CTA wording",
+  "type": "Quality",
+  "option": "Slogan only",
+  "explainer": "no way to act",
+  "score": "",
+  "replaces": "Soft / implied"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-04",
+  "parameter": "CTA wording",
+  "type": "Quality",
+  "option": "No CTA",
+  "explainer": "nothing asked",
+  "score": "",
+  "replaces": "None"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-05",
+  "parameter": "CTA format",
+  "type": "Choice",
+  "option": "On-image button",
+  "explainer": "drawn button",
+  "score": "–",
+  "replaces": "In-image button"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-05",
+  "parameter": "CTA format",
+  "type": "Choice",
+  "option": "Text line",
+  "explainer": "CTA in on-screen text",
+  "score": "–",
+  "replaces": "Text only"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-05",
+  "parameter": "CTA format",
+  "type": "Choice",
+  "option": "End card",
+  "explainer": "closing frame",
+  "score": "–",
+  "replaces": "End card"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-05",
+  "parameter": "CTA format",
+  "type": "Choice",
+  "option": "Spoken",
+  "explainer": "said aloud",
+  "score": "–",
+  "replaces": "Spoken"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-05",
+  "parameter": "CTA format",
+  "type": "Choice",
+  "option": "Platform button only",
+  "explainer": "no CTA in creative",
+  "score": "–",
+  "replaces": "Platform button only"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-06",
+  "parameter": "CTA timing",
+  "type": "Quality",
+  "option": "Throughout",
+  "explainer": "visible whole ad",
+  "score": "2",
+  "replaces": "Throughout"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-06",
+  "parameter": "CTA timing",
+  "type": "Quality",
+  "option": "Early",
+  "explainer": "first third",
+  "score": "2",
+  "replaces": "Early"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-06",
+  "parameter": "CTA timing",
+  "type": "Quality",
+  "option": "Middle",
+  "explainer": "mid-ad",
+  "score": "1",
+  "replaces": "Middle"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-06",
+  "parameter": "CTA timing",
+  "type": "Quality",
+  "option": "End only",
+  "explainer": "last frames",
+  "score": "1",
+  "replaces": "End card"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-07",
+  "parameter": "Copy tone",
+  "type": "Choice",
+  "option": "Casual",
+  "explainer": "friendly, chatty",
+  "score": "–",
+  "replaces": "Casual"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-07",
+  "parameter": "Copy tone",
+  "type": "Choice",
+  "option": "Formal",
+  "explainer": "clinical, polished",
+  "score": "–",
+  "replaces": "Formal"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-07",
+  "parameter": "Copy tone",
+  "type": "Choice",
+  "option": "Playful",
+  "explainer": "jokes, wit",
+  "score": "–",
+  "replaces": "Humorous"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-07",
+  "parameter": "Copy tone",
+  "type": "Choice",
+  "option": "Urgent",
+  "explainer": "act-now",
+  "score": "–",
+  "replaces": "Urgent"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-07",
+  "parameter": "Copy tone",
+  "type": "Choice",
+  "option": "Calm",
+  "explainer": "soft, reassuring",
+  "score": "–",
+  "replaces": "Calm"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-07",
+  "parameter": "Copy tone",
+  "type": "Choice",
+  "option": "High-energy",
+  "explainer": "loud, exciting",
+  "score": "–",
+  "replaces": "Energetic"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-08",
+  "parameter": "Copy fit",
+  "type": "Quality",
+  "option": "Fits",
+  "explainer": "key line not cut",
+  "score": "2",
+  "replaces": "Within limit"
+ },
+ {
+  "gate": "5 · Act",
+  "id": "ACT-08",
+  "parameter": "Copy fit",
+  "type": "Quality",
+  "option": "Truncated",
+  "explainer": "cut by '…more'",
+  "score": "",
+  "replaces": "Truncated"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-01",
+  "parameter": "Aspect ratio",
+  "type": "Choice",
+  "option": "1:1",
+  "explainer": "square feed",
+  "score": "–",
+  "replaces": "1:1"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-01",
+  "parameter": "Aspect ratio",
+  "type": "Choice",
+  "option": "4:5",
+  "explainer": "tall feed",
+  "score": "–",
+  "replaces": "4:5"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-01",
+  "parameter": "Aspect ratio",
+  "type": "Choice",
+  "option": "9:16",
+  "explainer": "full-screen vertical",
+  "score": "–",
+  "replaces": "9:16"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-01",
+  "parameter": "Aspect ratio",
+  "type": "Choice",
+  "option": "16:9",
+  "explainer": "landscape",
+  "score": "–",
+  "replaces": "16:9"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-01",
+  "parameter": "Aspect ratio",
+  "type": "Choice",
+  "option": "1.91:1",
+  "explainer": "link / display",
+  "score": "–",
+  "replaces": "1.91:1"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-02",
+  "parameter": "Placement fit",
+  "type": "Quality",
+  "option": "Native",
+  "explainer": "built for placement",
+  "score": "2",
+  "replaces": "Native"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-02",
+  "parameter": "Placement fit",
+  "type": "Quality",
+  "option": "Cropped",
+  "explainer": "letterboxed or cut",
+  "score": "",
+  "replaces": "Cropped / letterboxed"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-03",
+  "parameter": "Safe zones",
+  "type": "Quality",
+  "option": "Clear",
+  "explainer": "nothing under UI",
+  "score": "2",
+  "replaces": "Fully clear"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-03",
+  "parameter": "Safe zones",
+  "type": "Quality",
+  "option": "Minor overlap",
+  "explainer": "edges touched",
+  "score": "1",
+  "replaces": "Minor overlap"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-03",
+  "parameter": "Safe zones",
+  "type": "Quality",
+  "option": "Key element covered",
+  "explainer": "text / CTA hidden",
+  "score": "",
+  "replaces": "Key element covered"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-04",
+  "parameter": "Duration",
+  "type": "Choice",
+  "option": "Under 6 s",
+  "explainer": "bumper",
+  "score": "–",
+  "replaces": "Under 6 s"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-04",
+  "parameter": "Duration",
+  "type": "Choice",
+  "option": "6–15 s",
+  "explainer": "Reels sweet spot",
+  "score": "–",
+  "replaces": "6–15 s"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-04",
+  "parameter": "Duration",
+  "type": "Choice",
+  "option": "15–30 s",
+  "explainer": "feed standard",
+  "score": "–",
+  "replaces": "15–30 s"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-04",
+  "parameter": "Duration",
+  "type": "Choice",
+  "option": "30–60 s",
+  "explainer": "long-form",
+  "score": "–",
+  "replaces": "30–60 s"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-04",
+  "parameter": "Duration",
+  "type": "Choice",
+  "option": "Over 60 s",
+  "explainer": "YouTube story",
+  "score": "–",
+  "replaces": "Over 60 s"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-05",
+  "parameter": "Sound design",
+  "type": "Quality",
+  "option": "Voiceover",
+  "explainer": "off-screen voice",
+  "score": "by rule",
+  "replaces": "Voiceover"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-05",
+  "parameter": "Sound design",
+  "type": "Quality",
+  "option": "Creator voice",
+  "explainer": "on-screen talk",
+  "score": "by rule",
+  "replaces": "Creator voice"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-05",
+  "parameter": "Sound design",
+  "type": "Quality",
+  "option": "Dialogue",
+  "explainer": "people talking",
+  "score": "by rule",
+  "replaces": "Dialogue"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-05",
+  "parameter": "Sound design",
+  "type": "Quality",
+  "option": "Trending audio",
+  "explainer": "platform sound",
+  "score": "by rule",
+  "replaces": "Trending music"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-05",
+  "parameter": "Sound design",
+  "type": "Quality",
+  "option": "Music bed",
+  "explainer": "background track",
+  "score": "by rule",
+  "replaces": "Background music"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-05",
+  "parameter": "Sound design",
+  "type": "Quality",
+  "option": "Sound effects",
+  "explainer": "whooshes, pops",
+  "score": "by rule",
+  "replaces": "Sound effects"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-05",
+  "parameter": "Sound design",
+  "type": "Quality",
+  "option": "Silent",
+  "explainer": "no audio",
+  "score": "by rule",
+  "replaces": "No audio"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Minimal",
+  "explainer": "clean, sparse",
+  "score": "–",
+  "replaces": "Minimal / clean"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Bold graphic",
+  "explainer": "strong shapes, type",
+  "score": "–",
+  "replaces": "Bold graphic"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Polished photo",
+  "explainer": "glossy shoot",
+  "score": "–",
+  "replaces": "Polished photo"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Illustrated",
+  "explainer": "drawn",
+  "score": "–",
+  "replaces": "Illustrated"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "3D / CGI",
+  "explainer": "rendered",
+  "score": "–",
+  "replaces": "3D / CGI"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Lo-fi native",
+  "explainer": "phone-shot feel",
+  "score": "–",
+  "replaces": "UGC / lo-fi"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Editorial",
+  "explainer": "magazine style",
+  "score": "–",
+  "replaces": "Editorial"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Meme",
+  "explainer": "internet-native",
+  "score": "–",
+  "replaces": "Meme / native"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Collage",
+  "explainer": "cut-and-paste mix",
+  "score": "–",
+  "replaces": "Collage"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-06",
+  "parameter": "Look & feel",
+  "type": "Choice",
+  "option": "Infographic",
+  "explainer": "data-led layout",
+  "score": "–",
+  "replaces": "Infographic"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-07",
+  "parameter": "Product shot",
+  "type": "Choice",
+  "option": "Packshot",
+  "explainer": "pack on plain",
+  "score": "–",
+  "replaces": "Packshot on plain"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-07",
+  "parameter": "Product shot",
+  "type": "Choice",
+  "option": "3D render",
+  "explainer": "CGI pack",
+  "score": "–",
+  "replaces": "3D render"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-07",
+  "parameter": "Product shot",
+  "type": "Choice",
+  "option": "On skin",
+  "explainer": "applied / in use",
+  "score": "–",
+  "replaces": "Lifestyle in use"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-07",
+  "parameter": "Product shot",
+  "type": "Choice",
+  "option": "In hand",
+  "explainer": "held to camera",
+  "score": "–",
+  "replaces": "Hand-held"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-07",
+  "parameter": "Product shot",
+  "type": "Choice",
+  "option": "Texture / swatch",
+  "explainer": "formula close-up",
+  "score": "–",
+  "replaces": "Serving / usage suggestion"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-07",
+  "parameter": "Product shot",
+  "type": "Choice",
+  "option": "Range line-up",
+  "explainer": "variants together",
+  "score": "–",
+  "replaces": "Variant line-up"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-07",
+  "parameter": "Product shot",
+  "type": "Choice",
+  "option": "No product",
+  "explainer": "not pictured",
+  "score": "–",
+  "replaces": "Not shown"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-08",
+  "parameter": "Setting",
+  "type": "Choice",
+  "option": "Solid colour",
+  "explainer": "flat background",
+  "score": "–",
+  "replaces": "Plain / solid"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-08",
+  "parameter": "Setting",
+  "type": "Choice",
+  "option": "Gradient",
+  "explainer": "colour fade",
+  "score": "–",
+  "replaces": "Gradient"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-08",
+  "parameter": "Setting",
+  "type": "Choice",
+  "option": "Studio",
+  "explainer": "lit set",
+  "score": "–",
+  "replaces": "Studio"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-08",
+  "parameter": "Setting",
+  "type": "Choice",
+  "option": "Styled lifestyle",
+  "explainer": "designed home scene",
+  "score": "–",
+  "replaces": "Lifestyle scene"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-08",
+  "parameter": "Setting",
+  "type": "Choice",
+  "option": "Real home",
+  "explainer": "actual room, phone-shot",
+  "score": "–",
+  "replaces": "Real-world / UGC"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-08",
+  "parameter": "Setting",
+  "type": "Choice",
+  "option": "Abstract graphic",
+  "explainer": "shapes, patterns",
+  "score": "–",
+  "replaces": "Abstract / graphic"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-08",
+  "parameter": "Setting",
+  "type": "Choice",
+  "option": "Texture",
+  "explainer": "material close-up",
+  "score": "–",
+  "replaces": "Texture"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-09",
+  "parameter": "Palette mood",
+  "type": "Choice",
+  "option": "Bright",
+  "explainer": "saturated, punchy",
+  "score": "–",
+  "replaces": "Bright / saturated"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-09",
+  "parameter": "Palette mood",
+  "type": "Choice",
+  "option": "Pastel",
+  "explainer": "soft, muted",
+  "score": "–",
+  "replaces": "Pastel / muted"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-09",
+  "parameter": "Palette mood",
+  "type": "Choice",
+  "option": "Dark / moody",
+  "explainer": "low-key",
+  "score": "–",
+  "replaces": "Dark / moody"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-09",
+  "parameter": "Palette mood",
+  "type": "Choice",
+  "option": "Monochrome",
+  "explainer": "one hue",
+  "score": "–",
+  "replaces": "Monochrome"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-09",
+  "parameter": "Palette mood",
+  "type": "Choice",
+  "option": "High contrast",
+  "explainer": "light vs dark",
+  "score": "–",
+  "replaces": "High contrast"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-10",
+  "parameter": "Colour count",
+  "type": "Quality",
+  "option": "1–2 colours",
+  "explainer": "tight palette",
+  "score": "2",
+  "replaces": "1–2 colours"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-10",
+  "parameter": "Colour count",
+  "type": "Quality",
+  "option": "3–4 colours",
+  "explainer": "on benchmark",
+  "score": "2",
+  "replaces": "3–4 colours"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-10",
+  "parameter": "Colour count",
+  "type": "Quality",
+  "option": "5+ colours",
+  "explainer": "busy palette",
+  "score": "",
+  "replaces": "5+ colours"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-11",
+  "parameter": "Badges & stickers",
+  "type": "Choice",
+  "option": "NEW tag",
+  "explainer": "launch marker",
+  "score": "–",
+  "replaces": "NEW / launch tag"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-11",
+  "parameter": "Badges & stickers",
+  "type": "Choice",
+  "option": "Price sticker",
+  "explainer": "price burst",
+  "score": "–",
+  "replaces": "Price sticker"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-11",
+  "parameter": "Badges & stickers",
+  "type": "Choice",
+  "option": "Star badge",
+  "explainer": "rating graphic",
+  "score": "–",
+  "replaces": "Rating stars"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-11",
+  "parameter": "Badges & stickers",
+  "type": "Choice",
+  "option": "Award badge",
+  "explainer": "record / award",
+  "score": "–",
+  "replaces": "Record / award badge"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-11",
+  "parameter": "Badges & stickers",
+  "type": "Choice",
+  "option": "Icons",
+  "explainer": "benefit icons",
+  "score": "–",
+  "replaces": "Icons"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-11",
+  "parameter": "Badges & stickers",
+  "type": "Choice",
+  "option": "Emoji",
+  "explainer": "emoji overlays",
+  "score": "–",
+  "replaces": "Emoji"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-11",
+  "parameter": "Badges & stickers",
+  "type": "Choice",
+  "option": "None",
+  "explainer": "no add-ons",
+  "score": "–",
+  "replaces": "None"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-12",
+  "parameter": "Composition",
+  "type": "Choice",
+  "option": "Centred",
+  "explainer": "subject in middle",
+  "score": "–",
+  "replaces": "Centred"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-12",
+  "parameter": "Composition",
+  "type": "Choice",
+  "option": "Rule of thirds",
+  "explainer": "off-centre balance",
+  "score": "–",
+  "replaces": "Rule of thirds"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-12",
+  "parameter": "Composition",
+  "type": "Choice",
+  "option": "Z-pattern",
+  "explainer": "zig-zag read",
+  "score": "–",
+  "replaces": "Z-pattern"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-12",
+  "parameter": "Composition",
+  "type": "Choice",
+  "option": "F-pattern",
+  "explainer": "left-column read",
+  "score": "–",
+  "replaces": "F-pattern"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-12",
+  "parameter": "Composition",
+  "type": "Choice",
+  "option": "Split screen",
+  "explainer": "two panels",
+  "score": "–",
+  "replaces": "Split screen"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-12",
+  "parameter": "Composition",
+  "type": "Choice",
+  "option": "Close-up",
+  "explainer": "tight crop",
+  "score": "–",
+  "replaces": "Close-up"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-12",
+  "parameter": "Composition",
+  "type": "Choice",
+  "option": "Wide shot",
+  "explainer": "full scene",
+  "score": "–",
+  "replaces": "Wide"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-13",
+  "parameter": "Subject size",
+  "type": "Quality",
+  "option": "Fills frame",
+  "explainer": "60%+ of frame",
+  "score": "2",
+  "replaces": "60% or more"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-13",
+  "parameter": "Subject size",
+  "type": "Quality",
+  "option": "Large",
+  "explainer": "30–59%",
+  "score": "2",
+  "replaces": "30–59%"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-13",
+  "parameter": "Subject size",
+  "type": "Quality",
+  "option": "Medium",
+  "explainer": "10–29%",
+  "score": "1",
+  "replaces": "10–29%"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-13",
+  "parameter": "Subject size",
+  "type": "Quality",
+  "option": "Small",
+  "explainer": "under 10%",
+  "score": "",
+  "replaces": "Under 10%"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-14",
+  "parameter": "People on screen",
+  "type": "Choice",
+  "option": "No people",
+  "explainer": "product only",
+  "score": "–",
+  "replaces": "No people"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-14",
+  "parameter": "People on screen",
+  "type": "Choice",
+  "option": "Hands only",
+  "explainer": "hands, no face",
+  "score": "–",
+  "replaces": "Hands only"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-14",
+  "parameter": "People on screen",
+  "type": "Choice",
+  "option": "Face",
+  "explainer": "one person visible",
+  "score": "–",
+  "replaces": "Face visible"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-14",
+  "parameter": "People on screen",
+  "type": "Choice",
+  "option": "Group",
+  "explainer": "2+ people",
+  "score": "–",
+  "replaces": "Multiple people"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-15",
+  "parameter": "Eye contact",
+  "type": "Choice",
+  "option": "To camera",
+  "explainer": "looks at viewer",
+  "score": "–",
+  "replaces": "Gaze at camera"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-15",
+  "parameter": "Eye contact",
+  "type": "Choice",
+  "option": "To product",
+  "explainer": "looks at pack",
+  "score": "–",
+  "replaces": "Gaze at product"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-15",
+  "parameter": "Eye contact",
+  "type": "Choice",
+  "option": "No eye contact",
+  "explainer": "away, or no face",
+  "score": "–",
+  "replaces": "(new)"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-16",
+  "parameter": "Expression",
+  "type": "Choice",
+  "option": "Positive",
+  "explainer": "smiling, happy",
+  "score": "–",
+  "replaces": "Positive"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-16",
+  "parameter": "Expression",
+  "type": "Choice",
+  "option": "Neutral",
+  "explainer": "flat",
+  "score": "–",
+  "replaces": "Neutral"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-16",
+  "parameter": "Expression",
+  "type": "Choice",
+  "option": "Negative",
+  "explainer": "frustrated, worried",
+  "score": "–",
+  "replaces": "Negative"
+ },
+ {
+  "gate": "6 · Fit",
+  "id": "FIT-16",
+  "parameter": "Expression",
+  "type": "Choice",
+  "option": "No face",
+  "explainer": "not applicable",
+  "score": "–",
+  "replaces": "(new)"
+ }
 ]

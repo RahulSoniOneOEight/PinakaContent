@@ -453,10 +453,13 @@ def map_to_draft(proposal, include_research_only=False):
         has_research_only = any(isinstance(e, dict) and e.get("research_only")
                                 for e in (spec.get("proposed_options") or []))
         if spec.get("not_applicable") or not (lo <= len(unique) <= hi):
-            reason = spec.get("reason") or (
-                "insufficient observed options (research-only excluded)"
-                if has_research_only and not include_research_only
-                else "insufficient observed options")
+            if len(unique) > hi:
+                reason = "more options than the template Codebook can hold"
+            else:
+                reason = spec.get("reason") or (
+                    "insufficient observed options (research-only excluded)"
+                    if has_research_only and not include_research_only
+                    else "insufficient observed options")
             params[pid] = {"status": "not_applicable", "reason": reason}
             if spec.get("display_name"):
                 params[pid]["display_name"] = spec["display_name"]

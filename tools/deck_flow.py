@@ -850,6 +850,8 @@ FIRST_PERSON = re.compile(r"\b(our|ours|we|us)\b", re.I)
 
 def second_person(text):
     """Client-facing voice: our/ours -> your/yours, we/us -> you."""
+    # Parameter name "Why us" is not a pronoun; keep it readable instead of "Why you".
+    text = text.replace("Why us", "Why this brand")
     table = {"our": "your", "ours": "yours", "we": "you", "us": "you"}
     def repl(m):
         word = m.group(1)

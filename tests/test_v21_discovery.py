@@ -107,12 +107,18 @@ class DiscoveryTests(unittest.TestCase):
 
     def test_deviation_from_core_count_needs_rationale(self):
         draft = {"parameters": {"STR-04": {"status": "options",
-                                           "options": [{"option": f"o{i}"} for i in range(10)]}}}
+                                           "options": [{"option": f"o{i}"} for i in range(8)]}}}
         accepted, issues = validate(draft, {})
         self.assertTrue(any("count_rationale" in i for i in issues))
-        draft["parameters"]["STR-04"]["count_rationale"] = "new category needs 10"
+        draft["parameters"]["STR-04"]["count_rationale"] = "new category needs 8"
         accepted, issues = validate(draft, {})
         self.assertEqual(issues, [])
+
+    def test_more_options_than_template_capacity_is_rejected(self):
+        draft = {"parameters": {"STR-04": {"status": "options", "count_rationale": "x",
+                                           "options": [{"option": f"o{i}"} for i in range(10)]}}}
+        accepted, issues = validate(draft, {})
+        self.assertTrue(any("outside range" in i for i in issues))
 
     def test_client_str11_relaxed_to_range(self):
         import tempfile

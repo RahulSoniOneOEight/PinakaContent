@@ -38,8 +38,11 @@ VERTICALS = KNOW / "verticals"
 # core needs a written `count_rationale`; outside the range is rejected.
 CORE_COUNTS = {"STR-11": 8, "STR-14": 10, "TRU-01": 12, "TRU-04": 9,
                "STR-04": 9, "FIT-07": 7}
-BOUND = {"STR-11": (6, 10), "STR-14": (6, 12), "TRU-01": (8, 14),
-         "TRU-04": (6, 11), "STR-04": (6, 11), "FIT-07": (5, 9)}
+# Upper bound = the template Codebook's row capacity for that parameter; a pack
+# cannot carry more options than the template can display without a template
+# change. Fewer options are allowed (with a count_rationale when != core).
+BOUND = {pid: (lo, CORE_COUNTS[pid]) for pid, lo in
+         {"STR-11": 6, "STR-14": 6, "TRU-01": 8, "TRU-04": 6, "STR-04": 6, "FIT-07": 5}.items()}
 
 LOW_CONFIDENCE = {"low", "medium"}
 

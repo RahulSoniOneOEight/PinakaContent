@@ -126,15 +126,15 @@ class ReconcileTests(unittest.TestCase):
                          {"Dermat / expert": "Vet / nutrition expert"})
 
     def test_map_to_draft_excludes_research_only_by_default(self):
-        proposal = _proposal(str04=8, extra={"STR-04": 2})
+        proposal = _proposal(str04=7, extra={"STR-04": 2})
         draft, qc = disc.map_to_draft(proposal)
         opts = draft["parameters"]["STR-04"]["options"]
-        self.assertEqual(len(opts), 8)
+        self.assertEqual(len(opts), 7)
         self.assertFalse(any(o["option"].endswith("-r0") for o in opts))
         self.assertEqual(qc["STR-04"]["confidence"], "medium")
 
         draft2, qc2 = disc.map_to_draft(proposal, include_research_only=True)
-        self.assertEqual(len(draft2["parameters"]["STR-04"]["options"]), 10)
+        self.assertEqual(len(draft2["parameters"]["STR-04"]["options"]), 9)
         self.assertIn("human-approved research-only", qc2["STR-04"]["note"])
 
     def test_map_to_draft_drops_param_with_only_research_only_options(self):
@@ -187,7 +187,7 @@ class AutoAuthorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             run = self._run(folder)
             (run / "proposal.json").write_text(
-                json.dumps(_proposal(str04=8, extra={"STR-04": 2})), encoding="utf-8")
+                json.dumps(_proposal(str04=7, extra={"STR-04": 2})), encoding="utf-8")
             pack_out = Path(folder) / "widget-1.0.json"
             client_out = Path(folder) / "acme-cep-1.0.json"
             res = author.auto_author(run, human_approved=True,
@@ -195,7 +195,7 @@ class AutoAuthorTests(unittest.TestCase):
             self.assertEqual(res["status"], "written")
             self.assertTrue(res["research_only_included"])
             pack = json.loads(pack_out.read_text(encoding="utf-8"))
-            self.assertEqual(len(pack["parameters"]["STR-04"]["options"]), 10)
+            self.assertEqual(len(pack["parameters"]["STR-04"]["options"]), 9)
             self.assertTrue(pack["parameters"]["STR-04"].get("provisional"))
 
     def test_auto_author_approved_writes_client_codebook_with_research_only_cep(self):

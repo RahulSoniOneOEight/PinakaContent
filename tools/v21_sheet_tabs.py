@@ -242,6 +242,81 @@ def fix_framework_count(wb, matrix):
     return changed
 
 
+def fix_template_counts(wb, matrix):
+    """Replace template hard-coded ad counts and the mix read-line with live values."""
+    n = len(matrix["creatives"])
+    focal = [c["id"] for c in matrix["creatives"] if c["brand"] == matrix["brand"]]
+    labels = {p["id"]: p.get("labels", {}) for p in matrix["parameters"]}
+    bb = sum(1 for c in matrix["creatives"]
+             if labels.get("STR-03", {}).get(c["id"]) in ("Awareness", "Full funnel"))
+    fl = sum(1 for c in matrix["creatives"]
+             if labels.get("STR-05", {}).get(c["id"]) == "Feeling-led")
+    changed = 0
+    repl = {
+        "The 12 ads": f"The {n} ads",
+        "× 12 ads": f"× {n} ads",
+        "each of the 12 ads": f"each of the {n} ads",
+        "each brand's 3 ads": "each brand's ads",
+    }
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for cell in row:
+                value = cell.value
+                if not isinstance(value, str):
+                    continue
+                new = value
+                for a, b in repl.items():
+                    new = new.replace(a, b)
+                if ws.title == "Brand vs sales mix" and cell.coordinate == "A17":
+                    new = (f"Read: {bb} of {n} ads has a brand-building job, and {fl} "
+                           f"{'is' if fl == 1 else 'are'} feeling-led. Ad libraries can "
+                           "under-show brand campaigns, so confirm with spend before shifting budget.")
+                if new != value:
+                    cell.value = new
+                    changed += 1
+    return changed
+
+
+def score_consistency_issues(out1, matrix):
+    """Cross-check cached Scorecard brand gate scores against the rule engine."""
+    from openpyxl import load_workbook
+    from v21_rules import Engine, PARAMS
+    wb = load_workbook(out1, read_only=True, data_only=True)
+    if "Scorecard" not in wb.sheetnames:
+        wb.close()
+        return []
+    ws = wb["Scorecard"]
+    rows = list(ws.iter_rows(values_only=True))
+    wb.close()
+    header = None
+    for i, r in enumerate(rows):
+        if r and r[0] == "Gate" and any(isinstance(x, str) and x.startswith("C") for x in r[2:6]):
+            header = i
+            break
+    if header is None:
+        return []
+    h = rows[header]
+    brand_cols = {}
+    for j, name in enumerate(h):
+        if isinstance(name, str) and name in {c["brand"] for c in matrix["creatives"]}:
+            brand_cols[name] = j
+    engine = Engine(matrix)
+    issues = []
+    for r in rows[header + 1:]:
+        gate = r[0]
+        if not isinstance(gate, str) or gate not in {p["gate"] for p in PARAMS.values()}:
+            continue
+        for brand, j in brand_cols.items():
+            ads = [c["id"] for c in matrix["creatives"] if c["brand"] == brand]
+            expected = engine.gate_pct(gate, ads)
+            actual = r[j] if j < len(r) else None
+            if expected is None or actual is None:
+                continue
+            if abs(float(actual) - expected) > 1e-6:
+                issues.append(f"Scorecard {gate} / {brand}: workbook {actual:.3f} != engine {expected:.3f}")
+    return issues
+
+
 def fix_scores_na(wb):
     """Template Scores guards only 'n/a (image)'; treat every n/a variant as unscored."""
     if "Scores" not in wb:
@@ -479,6 +554,8 @@ def finish(out1, out2, matrix, provenance=None, pack=None, assets=None):
     fix_framework_count(wb2, matrix)
     fix_scores_na(wb1)
     fix_scores_na(wb2)
+    fix_template_counts(wb1, matrix)
+    fix_template_counts(wb2, matrix)
     from v21_strategy import apply_brand_assets, apply_cep, apply_job_fit, apply_persuasion
     apply_cep(wb2, matrix)
     apply_brand_assets(wb2, matrix, assets)

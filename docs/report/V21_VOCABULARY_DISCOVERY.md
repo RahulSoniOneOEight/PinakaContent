@@ -192,21 +192,23 @@ flagged → `not_applicable`; medium → `provisional`.
 Replace exact equality in `BOUND` with a range and a rationale field:
 
 ```python
-BOUND = {
-    "STR-11": (6, 10),   # was 8 exactly
-    "STR-14": (6, 12),   # was 10
-    "TRU-01": (8, 14),   # was 12
-    "TRU-04": (6, 11),   # was 9
-    "STR-04": (6, 11),   # was 9
-    "FIT-07": (5, 9),    # was 7
-}
+CORE_COUNTS = {"STR-11": 8, "STR-14": 10, "TRU-01": 12, "TRU-04": 9,
+               "STR-04": 9, "FIT-07": 7}
+# upper bound = the template Codebook's row capacity for that parameter
+BOUND = {pid: (lo, CORE_COUNTS[pid]) for pid, lo in
+         {"STR-11": 6, "STR-14": 6, "TRU-01": 8, "TRU-04": 6,
+          "STR-04": 6, "FIT-07": 5}.items()}
 ```
 
 `validate()` accepts a count in-range; a count outside the range, or a change to a
 count that differs from core, **requires** a non-empty `count_rationale` per
 parameter. `client_problems()` for `STR-11` relaxes "expected 8" to
-"expected 6–10, and a deviation from 8 needs a justification". This preserves the
-fail-closed property while removing the false "exactly 8" constraint.
+"expected 6–8, and a deviation from 8 needs a justification". The **upper** bound
+is the template Codebook's row capacity: a pack cannot carry more options than the
+template can display without a template change (inserting Codebook/Options rows
+and extending the `$…$370` formula ranges). Fewer options are allowed. This
+preserves the fail-closed property while removing the false "exactly 8"
+constraint and never promising an unfittable count.
 
 ### 5.3 `Other (specify)` escape hatch in the Matrix
 
