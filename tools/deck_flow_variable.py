@@ -368,17 +368,17 @@ def choices(data, picks):
     def bullets(c):
         kind = c["kind"]
         if kind == "park":
-            return ["0% of ads build the brand", "Keep the conversion ad running first"]
+            return ["Keep the conversion ad running", "Plan a brand ad next"]
         if kind == "focal_only":
-            return ["Only your ad uses this (1 of 1; rivals 0)", "Validate with more ads before claiming it"]
+            return ["1 of 1; rivals 0", "Validate before claiming"]
         if kind == "white_space":
-            return ["No ad in this sample uses it", "Treat as a hypothesis, not a proven gap"]
+            return ["Not seen in sample", "A hypothesis, not a gap"]
         if kind == "moment":
-            return ["Observed in the sample (size/fit not assessed)", "Validate before scaling"]
+            return ["Observed in sample", "Size/fit not assessed"]
         if kind == "asset_test":
-            return ["Seen in 1 of your ads, 0 of rivals'", "Recognition and uniqueness are untested"]
+            return ["1 ad, 0 rivals", "Recognition untested"]
         if kind == "lever_gap":
-            return ["Rivals show this proof", "Your ad shows none yet"]
+            return ["Rivals show it", "Your ad doesn't"]
         return ["", ""]
 
     kind_icon = {"park": "clock", "moment": "map-pin", "asset_test": "eye",
@@ -390,35 +390,38 @@ def choices(data, picks):
         kind = c["kind"]
         if kind == "park":
             title = "Keep the conversion ad running"
-            move = "Plan a brand-building ad as the next test"
+            main = "0% of ads build the brand"
+            move = "Plan a brand ad next"
         elif kind == "moment":
             title = f"Test {op}" if op else "Test a buying moment"
-            move = "Validate the moment before scaling"
+            main = f"Test the {op} moment" if op else "Test a buying moment"
+            move = "Validate before scaling"
         elif kind == "asset_test":
             title = f"Test recall of {op}" if op and len(op) < 28 else "Test an asset for recall"
-            move = "Check recognition before scaling"
+            main = f"Test recall of {op}" if op and len(op) < 28 else "Test recall of the asset"
+            move = "Check recognition first"
         elif kind == "lever_gap":
             principle = c["source"].split(" \u00b7 ")[-1]
             title = f"Add {principle}"
+            main = f"Add {principle} proof"
             move = "Add the missing proof"
         elif kind == "focal_only":
             title = f"Test {op}" if op and len(op) < 24 else "Test the difference"
-            move = "Validate in more ads first"
+            main = f"Only your ad uses {op}" if op and len(op) < 24 else "Only your ad uses this"
+            move = "Validate in more ads"
         else:
             title = f"Test {op}" if op and len(op) < 24 else "Test an unobserved idea"
-            if "Fast results" in c["fact"]:
-                move = "Make the fastest credible proof the headline"
-            else:
-                move = "Test it in the next creative sprint"
-        cards.append({"title": title, "why": c["fact"], "move": move, "source": c["source"],
+            main = f"No ad uses {op}" if op and len(op) < 24 else "No ad uses this"
+            move = "Test it next sprint"
+        bl = bullets(c)
+        cards.append({"title": title, "why": main, "move": move, "source": c["source"],
                       "park": kind == "park", "icon": kind_icon.get(kind, "bulb"),
-                      "bullets": bullets(c)})
+                      "b1": bl[0] if len(bl) > 0 else "", "b2": bl[1] if len(bl) > 1 else ""})
     cards = cards[:6]
     cards_html = "\n".join(
-        '<ChoiceCard icon="%s" title="%s" why="%s" :bullets="[%s]" move="%s" source="%s"%s />'
-        % (c["icon"], esc(c["title"]), esc(c["why"]),
-           ",".join("'%s'" % esc(b) for b in c["bullets"]), esc(c["move"]), esc(c["source"]),
-           " park" if c["park"] else "")
+        '<ChoiceCard icon="%s" title="%s" why="%s" b1="%s" b2="%s" move="%s" source="%s"%s />'
+        % (c["icon"], esc(c["title"]), esc(c["why"]), esc(c["b1"]), esc(c["b2"]),
+           esc(c["move"]), esc(c["source"]), " park" if c["park"] else "")
         for c in cards
     )
     fm = base.frontmatter(
@@ -574,6 +577,13 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     run, deck = Path(run), Path(deck_dir)
     deck.mkdir(parents=True, exist_ok=True)
     shutil.copytree(TEMPLATE, deck, dirs_exist_ok=True)
+    # Replace the template's focal brand mark with this run's own logo (or hide it).
+    logo = run / "media" / "logos" / "C0.png"
+    mark = deck / "public" / "brand" / "focal-mark.png"
+    if logo.is_file():
+        shutil.copy2(logo, mark)
+    else:
+        mark.unlink(missing_ok=True)
     (deck / "slides").mkdir(exist_ok=True)
     (deck / "out").mkdir(exist_ok=True)
 
@@ -685,7 +695,7 @@ def deck_guidelines_qc(deck):
         issues.append("guideline ad: 'What it means' band missing")
     if "sub=" not in ad:
         issues.append("guideline ad: notes missing secondary (sub) line")
-    for attr in ("icon=", ":bullets=", "move=", "source="):
+    for attr in ("icon=", "b1=", "b2=", "move=", "source="):
         if attr not in choices:
             issues.append(f"guideline choices: card attribute '{attr}' missing")
     if "(out of 2)" not in grid:

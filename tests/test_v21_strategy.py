@@ -209,7 +209,7 @@ def test_deck_guidelines_qc(tmp_path):
                    '<div class="hero"><p class="sub">x</p></div> Open the ad ↗\nIndicative (small sample)')
     write("glance", "So what: keep how the ads start; fix how they end.\n<StatCard sub=\"x\" />")
     write("ad", "What it means: keep the opening.\n<Note sub=\"x\">x</Note>")
-    write("choices", '<ChoiceCard icon="bulb" :bullets="[]" move="x" source="x" />')
+    write("choices", '<ChoiceCard icon="bulb" b1="a" b2="b" move="x" source="x" />')
     write("grid", "(out of 2)")
     write("a-scorecard", "Stage key: Attention grab")
     write("a-fogg", "Motivation = desire · Ability = ease · Prompt = trigger")

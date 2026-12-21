@@ -587,11 +587,34 @@ def scorecard(data: DeckData, picks):
     trail = [r["stage"] for r in rows if r["gap_class"] == "hi" and r["stage"] != "Overall"]
     title = f"{data.focal} trails at {' and '.join(trail)}" if trail else f"{data.focal} is on par with the category"
     header = "".join(f'<th class="c">{esc(short_brand(b))}</th>' for b in brands)
+    _explain = {"Stop": "grab attention", "Get": "message clarity", "Trust": "reason to believe",
+                "Remember": "brand recall", "Act": "buying step", "Fit": "placement fit",
+                "Overall": "whole ad"}
+
+    def _imply(focal, gap):
+        try:
+            p = int(str(focal).rstrip("%"))
+        except (TypeError, ValueError):
+            p = None
+        g = str(gap or "")
+        if p == 100:
+            return "full marks"
+        if p is not None and p >= 90:
+            return "near best"
+        if "−" in g or "-" in g:
+            return "trails rivals"
+        if "+" in g:
+            return "leads rivals"
+        return "at par"
+
     body_rows = []
     for r in rows:
         cells = "".join(f'<td class="c">{esc(r.get(b, "–"))}</td>' for b in brands)
+        expl = _explain.get(r["stage"], "")
+        imp = _imply(r.get(data.focal), r["gap"])
         body_rows.append(
-            f'<tr><td class="k">{esc(r["stage"])}</td><td class="c k">{esc(r.get(data.focal))}</td>'
+            f'<tr><td class="k">{esc(r["stage"])} <span class="sub">· {esc(expl)}</span></td>'
+            f'<td class="c k">{esc(r.get(data.focal))} <span class="m">· {esc(imp)}</span></td>'
             f'{cells}<td class="c">{esc(r["rivals"])}</td><td class="c {r["gap_class"]}">{esc(r["gap"])}</td></tr>'
         )
     groups = info["verdict_groups"]
@@ -906,6 +929,13 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     deck = Path(deck_dir)
     deck.mkdir(parents=True, exist_ok=True)
     shutil.copytree(TEMPLATE, deck, dirs_exist_ok=True)
+    # Replace the template's focal brand mark with this run's own logo (or hide it).
+    logo = Path(run) / "media" / "logos" / "C0.png"
+    mark = deck / "public" / "brand" / "focal-mark.png"
+    if logo.is_file():
+        shutil.copy2(logo, mark)
+    else:
+        mark.unlink(missing_ok=True)
     (deck / "slides").mkdir(exist_ok=True)
     (deck / "out").mkdir(exist_ok=True)
 

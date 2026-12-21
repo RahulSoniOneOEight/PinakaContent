@@ -116,6 +116,8 @@ table.t.compact th { font-size: 14px; padding: 6px 8px; }
 .watch ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .watch li { font-size: 15px; line-height: 1.35; }
 .watch .m { color: var(--muted); font-size: 14px; }
+table .k .sub { font-size: 14px; font-weight: 400; color: var(--muted); }
+table .c .m { font-size: 14px; font-weight: 400; color: var(--muted); }
 
 /* ---------- ad profile (annex 3+) ---------- */
 .prof { display: flex; gap: 24px; flex: 1; min-height: 0; }

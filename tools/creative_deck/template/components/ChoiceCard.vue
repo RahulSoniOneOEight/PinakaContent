@@ -1,13 +1,14 @@
 <script setup>
 // Strategic choice: plain-English choice, why (one fact), the move, and the source tab + framework.
 defineProps({ title: String, why: String, move: String, source: String, to: [String, Number], park: Boolean,
-  icon: { type: String, default: 'bulb' }, bullets: { type: Array, default: () => [] } })
+  icon: { type: String, default: 'bulb' }, b1: String, b2: String,
+  bullets: { type: Array, default: () => [] } })
 </script>
 <template>
   <div class="cc" :class="{ park }">
     <div class="head"><span class="ic"><i :class="`i-tabler-${icon}`" /></span><h3>{{ title }}</h3></div>
     <p class="why">{{ why }}</p>
-    <ul v-if="bullets.length" class="bullets"><li v-for="b in bullets" :key="b">{{ b }}</li></ul>
+    <ul v-if="bullets.length || b1 || b2" class="bullets"><li v-for="b in bullets" :key="b">{{ b }}</li><li v-if="b1">{{ b1 }}</li><li v-if="b2">{{ b2 }}</li></ul>
     <div class="mv"><p><b>Move:</b> {{ move }}</p></div>
     <p class="tg">Source: <b>{{ source }}</b><template v-if="to"> · <Link :to="String(to)">slide {{ to }}</Link></template></p>
   </div>

@@ -34,6 +34,9 @@ internal benchmark jargon and raw scores are demoted to a **secondary line**
   score wording (jargon) sits on the **secondary sub-line**.
 - Footer: `Scoring framework: 69 checks · core v2.1 · <category> + brand edition · details in Sheet 1`.
 - Hero ad image + ad code + `Open the ad ↗` link.
+- **Brand logo:** the cover always uses the run's own focal logo
+  (`runs/<run>/media/logos/C0.png`), never the template's shipped mark. If no
+  logo is staged, the image is hidden (no placeholder brand).
 - Source: `deck_flow_variable.cover` · guideline `DECK_SLIDE1_GUIDELINES.md`.
 
 ### Slide 2 — At a glance
@@ -75,7 +78,10 @@ internal benchmark jargon and raw scores are demoted to a **secondary line**
 - **Jargon and scores are allowed** but must be explained where unclear:
   - Slide 9 (Scorecard): keep the scoring footnote and add the
     **Stage key** line (Attention grab · Message clarity · Reason to believe ·
-    Brand recall · Buying step · Placement fit).
+    Brand recall · Buying step · Placement fit). Each stage row also carries a
+    plain **stage explanation** (e.g. “Stop · grab attention”) and the focal
+    value a 2–3 word **implication** (e.g. “100% · full marks”, “88% · trails
+    rivals”).
   - Slide 10 (Fogg): foot explains `Motivation = desire · Ability = ease · Prompt = trigger`;
     title reads “Buying is easy; desire to act is the lowest part” (no overclaim).
   - Slide 11 (Flags): if no flag fires, show a clear empty state

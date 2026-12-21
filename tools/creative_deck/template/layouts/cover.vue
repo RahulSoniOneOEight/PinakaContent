@@ -7,7 +7,7 @@ defineProps({ client: String, subtitle: String, foot: String, pg: String })
   <div class="slidev-layout cd cover">
     <div class="brandbar">
       <div class="side">
-        <img src="/brand/focal-mark.png" :alt="client + ' logo'" />
+        <img src="/brand/focal-mark.png" :alt="client + ' logo'" @error="($event.target.style.display='none')" />
         <div><p class="n">{{ client }}</p><p class="s">{{ subtitle }}</p></div>
       </div>
       <div class="side">
