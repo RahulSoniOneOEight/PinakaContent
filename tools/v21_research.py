@@ -82,6 +82,12 @@ def validate_research(data):
 
     for pid, spec in params.items():
         _check(pid, spec.get("candidate_options"))
+        relabel = spec.get("relabel")
+        if relabel is not None:
+            if not isinstance(relabel, dict) or any(
+                    not isinstance(k, str) or not k.strip() or not isinstance(v, str) or not v.strip()
+                    for k, v in relabel.items()):
+                issues.append(f"{pid}: relabel must map non-empty labels to non-empty labels")
     _check("client.STR-11", (((data.get("client") or {}).get("STR-11")) or {}).get("candidate_options"))
     return issues
 

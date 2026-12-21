@@ -138,13 +138,20 @@ def apply_job_fit(wb, pack):
     ws = wb["Framework"]
     stages = ("Awareness", "Consideration", "Conversion", "Full funnel")
     rules = pack.data.get("job_fit") if pack else None
+
+    def _text(value, default):
+        # Research may supply a list; Excel cells need a string.
+        if isinstance(value, (list, tuple)):
+            value = "; ".join(str(v).strip() for v in value if str(v).strip())
+        return value or default
+
     for row, stage in enumerate(stages, 27):
         rule = (rules or {}).get(stage) or {}
         ws.cell(row, 1, stage)
-        ws.cell(row, 2, rule.get("audience") or "Not specified for this pack")
-        ws.cell(row, 3, rule.get("readiness") or "Not specified for this pack")
-        ws.cell(row, 4, rule.get("must_haves") or "Not specified — author stage guardrails")
-        ws.cell(row, 5, rule.get("red_flags") or "Not specified — author stage guardrails")
+        ws.cell(row, 2, _text(rule.get("audience"), "Not specified for this pack"))
+        ws.cell(row, 3, _text(rule.get("readiness"), "Not specified for this pack"))
+        ws.cell(row, 4, _text(rule.get("must_haves"), "Not specified — author stage guardrails"))
+        ws.cell(row, 5, _text(rule.get("red_flags"), "Not specified — author stage guardrails"))
         for col in (4, 5):
             ws.cell(row, col).alignment = Alignment(wrap_text=True, vertical="top")
         ws.row_dimensions[row].height = 68

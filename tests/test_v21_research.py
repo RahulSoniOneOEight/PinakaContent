@@ -86,10 +86,15 @@ class ReconcileTests(unittest.TestCase):
         research_data = {
             "parameters": {"STR-04": {"candidate_options": [
                 {"option": "obs0", "explainer": "ea", "source": "https://x"},
-                {"option": "Research Only", "explainer": "eb", "source": "https://y"}]}},
+                {"option": "Research Only", "explainer": "eb", "source": "https://y"}],
+                "relabel": {"Dermat / expert": "Vet / nutrition expert"}}},
             "client": {"STR-11": {"candidate_options": [
                 {"option": "Morning first cup", "explainer": "wake up", "source": "https://z"}]}},
+            "STR-14_placeholder": None,
         }
+        research_data["parameters"]["STR-14"] = {
+            "candidate_options": [], "not_applicable": True,
+            "display_name": "Persona need", "reason": "no skin concern in pet food"}
         out = disc.reconcile(research_data, proposal)
         by = {e["option"]: e for e in out["vertical"]["parameters"]["STR-04"]["proposed_options"]}
         self.assertTrue(by["obs0"]["observed"])
@@ -108,7 +113,17 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(cep[0]["option"], "Morning first cup")
         self.assertTrue(cep[0]["research_only"])
         self.assertTrue(out["vertical"]["parameters"]["STR-14"]["not_applicable"])
+        self.assertEqual(out["vertical"]["parameters"]["STR-14"].get("display_name"), "Persona need")
+        self.assertEqual(out["vertical"]["parameters"]["STR-14"].get("reason"), "no skin concern in pet food")
         self.assertTrue(out["research_applied"])
+        self.assertEqual(out["vertical"]["parameters"]["STR-04"]["relabel"],
+                         {"Dermat / expert": "Vet / nutrition expert"})
+        full = _proposal()
+        full["vertical"]["parameters"]["STR-04"]["relabel"] = {
+            "Dermat / expert": "Vet / nutrition expert"}
+        draft, _ = disc.map_to_draft(full)
+        self.assertEqual(draft["parameters"]["STR-04"]["relabel"],
+                         {"Dermat / expert": "Vet / nutrition expert"})
 
     def test_map_to_draft_excludes_research_only_by_default(self):
         proposal = _proposal(str04=8, extra={"STR-04": 2})
@@ -198,6 +213,33 @@ class AutoAuthorTests(unittest.TestCase):
             self.assertEqual(len(client["parameters"]["STR-11"]["options"]), 8)
             self.assertTrue(client["parameters"]["STR-11"].get("provisional"))
             self.assertEqual(client_problems(Pack(client)), [])
+
+    def test_relabel_and_job_fit_survive_auto_author(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            run = self._run(folder)
+            proposal = _proposal()
+            proposal["vertical"]["parameters"]["TRU-01"]["relabel"] = {
+                "Dermat / expert": "Vet / nutrition expert", "Dermat": "Vet"}
+            proposal["vertical"]["job_fit"] = {
+                "Conversion": {"must_haves": ["Named buy route"], "red_flags": ["No buy route"]}}
+            (run / "proposal.json").write_text(json.dumps(proposal), encoding="utf-8")
+            pack_out = Path(folder) / "widget-1.0.json"
+            client_out = Path(folder) / "acme-cep-1.0.json"
+            res = author.auto_author(run, human_approved=True,
+                                     pack_out=pack_out, client_out=client_out)
+            self.assertEqual(res["status"], "written")
+            pack = json.loads(pack_out.read_text(encoding="utf-8"))
+            self.assertEqual(pack["parameters"]["TRU-01"]["relabel"],
+                             {"Dermat / expert": "Vet / nutrition expert", "Dermat": "Vet"})
+            self.assertEqual(pack["job_fit"]["Conversion"]["must_haves"], ["Named buy route"])
+
+    def test_validate_research_rejects_invalid_relabel(self):
+        data = research.scaffold({"product_type": "widget"}, {}, "acme")
+        data["parameters"]["TRU-01"] = {"candidate_options": [],
+                                        "relabel": {"": "Vet"}}
+        issues = research.validate_research(data)
+        self.assertTrue(any("relabel" in i for i in issues))
 
     def test_auto_author_requires_proposal(self):
         import tempfile

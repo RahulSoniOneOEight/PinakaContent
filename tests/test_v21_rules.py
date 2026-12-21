@@ -83,6 +83,17 @@ def test_one_brand_ad_cannot_establish_monoculture_or_white_space():
     assert not any("— white space" in i["insight"] for i in insights)
 
 
+def test_not_applicable_parameter_never_reports_white_space():
+    m = matrix()
+    m["_pack_na"] = {"STR-14"}
+    for p in m["parameters"]:
+        if p["id"] == "STR-14":
+            p["labels"] = {cid: "n/a (not in pack)" for cid in CREATIVES}
+    insights = Engine(m).generate()
+    assert not any(i["insight"].startswith("Persona need") for i in insights)
+    assert not any(i["insight"].startswith("Skin concern") for i in insights)
+
+
 def test_product_cue_action_requires_recognition_and_uniqueness_test():
     m = matrix()
     for p in m["parameters"]:

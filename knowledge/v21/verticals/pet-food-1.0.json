@@ -1,0 +1,351 @@
+{
+ "pack_id": "pet-food-1.0",
+ "version": "1.0",
+ "category": "pet food",
+ "fits": {
+  "product_types": [
+   "pet food"
+  ],
+  "keywords": [
+   "food"
+  ],
+  "excludes": []
+ },
+ "parameters": {
+  "STR-11": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Daily mealtime routine",
+     "explainer": "everyday feeding",
+     "score": "?"
+    },
+    {
+     "option": "Health & ingredient concern",
+     "explainer": "worried about ingredient or health need",
+     "score": "?"
+    },
+    {
+     "option": "Breed-specific need",
+     "explainer": "breed or life-stage nutrition",
+     "score": "?"
+    },
+    {
+     "option": "Puppy / kitten growth stage",
+     "explainer": "growth-stage feeding",
+     "score": "?"
+    },
+    {
+     "option": "Picky eater / palatability",
+     "explainer": "pet refuses or is fussy",
+     "score": "?"
+    },
+    {
+     "option": "Switching from ordinary kibble",
+     "explainer": "upgrade from regular packaged food",
+     "score": "?"
+    },
+    {
+     "option": "Stock-up / refill",
+     "explainer": "reorder cycle or subscription",
+     "score": "?"
+    },
+    {
+     "option": "Not clear",
+     "explainer": "no buying moment legible",
+     "score": "?"
+    }
+   ],
+   "provisional": true
+  },
+  "STR-04": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Complete & balanced nutrition",
+     "explainer": "complete everyday meal",
+     "score": "?"
+    },
+    {
+     "option": "Health & wellness",
+     "explainer": "specific health need (eyes, heart, gut, coat)",
+     "score": "?"
+    },
+    {
+     "option": "Breed-specific care",
+     "explainer": "tailored to breed needs",
+     "score": "?"
+    },
+    {
+     "option": "Natural / clean ingredients",
+     "explainer": "no fillers, preservatives or artificial colours",
+     "score": "?"
+    },
+    {
+     "option": "Premium quality",
+     "explainer": "better made, premium nutrition",
+     "score": "?"
+    },
+    {
+     "option": "Tasty / palatable",
+     "explainer": "pet actually enjoys the food",
+     "score": "?"
+    },
+    {
+     "option": "Value / deal",
+     "explainer": "affordable daily nutrition, price-led",
+     "score": "?"
+    },
+    {
+     "option": "Easy routine",
+     "explainer": "simple daily feeding and reorder",
+     "score": "?"
+    },
+    {
+     "option": "Status",
+     "explainer": "premium lifestyle signal",
+     "score": "?"
+    }
+   ],
+   "provisional": true
+  },
+  "TRU-01": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Star rating",
+     "explainer": "★ score shown",
+     "score": "?"
+    },
+    {
+     "option": "Review count",
+     "explainer": "number of reviews",
+     "score": "?"
+    },
+    {
+     "option": "Customer quote",
+     "explainer": "user's own words",
+     "score": "?"
+    },
+    {
+     "option": "User count",
+     "explainer": "'10 lakh+ customers'",
+     "score": "?"
+    },
+    {
+     "option": "Vet / nutrition expert",
+     "explainer": "",
+     "score": "?"
+    },
+    {
+     "option": "Celebrity",
+     "explainer": "famous face",
+     "score": "?"
+    },
+    {
+     "option": "Creator as user",
+     "explainer": "creator vouches",
+     "score": "?"
+    },
+    {
+     "option": "Award / ranking",
+     "explainer": "#1, award badge",
+     "score": "?"
+    },
+    {
+     "option": "Press / TV",
+     "explainer": "as seen on",
+     "score": "?"
+    },
+    {
+     "option": "Guarantee",
+     "explainer": "money-back promise",
+     "score": "?"
+    },
+    {
+     "option": "None",
+     "explainer": "no validation",
+     "score": "?"
+    },
+    {
+     "option": "Tested / certified",
+     "explainer": "derm-tested, seals",
+     "score": "?"
+    }
+   ],
+   "relabel": {
+    "Dermat / expert": "Vet / nutrition expert",
+    "Dermat": "Vet"
+   },
+   "provisional": true
+  },
+  "TRU-04": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Celebrity",
+     "explainer": "famous face",
+     "score": "?"
+    },
+    {
+     "option": "Founder",
+     "explainer": "brand's founder",
+     "score": "?"
+    },
+    {
+     "option": "Creator",
+     "explainer": "known influencer",
+     "score": "?"
+    },
+    {
+     "option": "Vet / nutrition expert",
+     "explainer": "",
+     "score": "?"
+    },
+    {
+     "option": "Real customer",
+     "explainer": "actual user",
+     "score": "?"
+    },
+    {
+     "option": "Presenter",
+     "explainer": "scripted, to camera",
+     "score": "?"
+    },
+    {
+     "option": "Silent model",
+     "explainer": "on screen, no lines",
+     "score": "?"
+    },
+    {
+     "option": "Mascot",
+     "explainer": "brand character",
+     "score": "?"
+    },
+    {
+     "option": "No person",
+     "explainer": "product only",
+     "score": "?"
+    }
+   ],
+   "relabel": {
+    "Dermat / expert": "Vet / nutrition expert",
+    "Dermat": "Vet"
+   },
+   "provisional": true
+  },
+  "FIT-07": {
+   "status": "options",
+   "options": [
+    {
+     "option": "3D render",
+     "explainer": "CGI pack",
+     "score": "?"
+    },
+    {
+     "option": "With pet / in use",
+     "explainer": "",
+     "score": "?"
+    },
+    {
+     "option": "In hand",
+     "explainer": "held to camera",
+     "score": "?"
+    },
+    {
+     "option": "Kibble / texture close-up",
+     "explainer": "",
+     "score": "?"
+    },
+    {
+     "option": "Range line-up",
+     "explainer": "variants together",
+     "score": "?"
+    },
+    {
+     "option": "No product",
+     "explainer": "not pictured",
+     "score": "?"
+    },
+    {
+     "option": "Packshot",
+     "explainer": "pack on plain",
+     "score": "?"
+    }
+   ],
+   "provisional": true
+  },
+  "STR-14": {
+   "status": "not_applicable",
+   "reason": "Pet food has no skin-concern equivalent; persona context is coded in STR-01/STR-13.",
+   "display_name": "Persona need"
+  }
+ },
+ "authored_by": "research+observed",
+ "qc_by": "human-approved (no independent model)",
+ "job_fit": {
+  "Awareness": {
+   "must_haves": [
+    "Show the pet and food in a real feeding context",
+    "One clear reason to care about the nutrition"
+   ],
+   "red_flags": [
+    "Plain packshot with no need",
+    "Unsupported health claim"
+   ],
+   "evidence": [],
+   "audience": "New pet parents and first-time buyers",
+   "readiness": "Unaware / problem-aware",
+   "source": "https://pulseairesearch.com/pulse-shift/blogs/1264/what_indian_pet_parents_really_expect_from_pet_food_brands"
+  },
+  "Consideration": {
+   "must_haves": [
+    "Name the nutrition need (ingredient, breed or life stage)",
+    "Give a checkable reason or proof"
+   ],
+   "red_flags": [
+    "Vague healthy claim",
+    "No ingredient or feeding detail"
+   ],
+   "evidence": [
+    "C1-1",
+    "C2-1"
+   ],
+   "audience": "Comparing food for a specific need",
+   "readiness": "Solution- / product-aware",
+   "source": "https://www.business-standard.com/industry/news/pet-parents-have-food-brands-on-a-short-leash-with-focus-on-transparency-126072101328_1.html"
+  },
+  "Conversion": {
+   "must_haves": [
+    "Show the exact pack or size",
+    "Direct ask and a named buy route",
+    "State offer terms if an offer appears"
+   ],
+   "red_flags": [
+    "No route to buy",
+    "Unreadable offer conditions"
+   ],
+   "evidence": [
+    "C0-12"
+   ],
+   "audience": "Ready to buy or reorder",
+   "readiness": "Product-aware / ready to buy",
+   "source": "https://headsupfortails.com/pages/nutrimeow"
+  },
+  "Full funnel": {
+   "must_haves": [
+    "Start with a feeding need",
+    "Prove the nutrition",
+    "Close with a named buy route"
+   ],
+   "red_flags": [
+    "Brand story without a next step",
+    "Offer before product proof"
+   ],
+   "evidence": [],
+   "audience": "Mixed familiarity",
+   "readiness": "From discovery to decision",
+   "source": "https://www.business-standard.com/industry/news/pet-parents-have-food-brands-on-a-short-leash-with-focus-on-transparency-126072101328_1.html"
+  }
+ }
+}

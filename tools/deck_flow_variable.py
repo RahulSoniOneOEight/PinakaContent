@@ -33,7 +33,8 @@ def _month(value):
 
 
 TAIL_WORDS = {"the", "a", "an", "at", "to", "of", "and", "or", "for", "with",
-              "on", "in", "by", "as", "that", "this", "then", "from", "every"}
+              "on", "in", "by", "as", "that", "this", "then", "from", "every",
+              "naming"}
 
 
 def _tidy(text):
@@ -102,14 +103,24 @@ def cover(data, picks):
     d = _slide_data(data, "cover")
     stages = [s for s in data.stage_rows if s["name"] != "Overall" and s["gap"] is not None]
     best = max(stages, key=lambda s: s["gap"])
-    # The weakest stage is the lowest score, not the widest gap: a stage can be
-    # far behind rivals and still be the strongest thing the brand does.
-    weakest = min(stages, key=lambda s: (s.get("per_brand") or {}).get(data.focal, 1.0))
+    # A stage can be the lowest absolute score yet still lead rivals; the cover
+    # should name the stage that actually trails rivals when there is one.
+    weakest_abs = min(stages, key=lambda s: (s.get("per_brand") or {}).get(data.focal, 1.0))
+    weakest_gap = min(stages, key=lambda s: s["gap"])
     n = d["n_focal"]
     noun = "ad" if n == 1 else "ads"
-    h1 = f"Your {noun} {'opens' if n == 1 else 'open'} strong, then loses {weakest['name'].lower()}"
-    if len(h1) > 55:
-        h1 = f"Strong {best['name']}, weak {weakest['name']}"
+    if (weakest_gap.get("gap") or 0) < 0:
+        weakest = weakest_gap
+        h1 = (f"Your {noun} {'opens' if n == 1 else 'open'} strong, "
+              f"but {weakest['name']} trails rivals")
+        if len(h1) > 55:
+            h1 = f"Strong {best['name']}, {weakest['name']} trails rivals"
+    else:
+        weakest = weakest_abs
+        h1 = (f"Your {noun} {'opens' if n == 1 else 'open'} strong, "
+              f"then loses {weakest['name'].lower()}")
+        if len(h1) > 55:
+            h1 = f"Strong {best['name']}, weak {weakest['name']}"
     lede = (f"Fix {weakest['name'].lower()} first with edits to live ads. "
             "Then test the next idea, once claims clear.")
     trio = d["trio"]
@@ -146,6 +157,13 @@ def glance(data, picks):
         "No place to buy shown": "No place to buy named",
         "No hard trust signal": "No hard proof",
         "CTA is not a direct action": "The ask is soft",
+        "Opener is generic": "The opener is generic",
+        "Promise needs sound on": "Put the promise on screen",
+        "Low text legibility": "Text is hard to read",
+        "Key element under platform UI": "Key content sits under UI",
+        "Brand appears after 2 s": "Brand shows up late",
+        "Conversion ad with no incentive": "Conversion ask with no reason",
+        "Ready-to-buy pitch with no offer": "Ready-to-buy ask, no offer",
     }
     rendered = []
     for c in cards:
@@ -209,8 +227,7 @@ def ad_slide(data, picks):
     fm = base.frontmatter(
         "main", eyebrow=f"One ad, the whole pattern · {cid}",
         title=(f"{strength['param'] if strength else 'Opening'} works; "
-               f"{info['gaps'][0]['param'] if info['gaps'] else 'close'} "
-               f"{'does' if len(info['gaps']) == 1 else 'do'} not"),
+               f"{info['gaps'][0]['param'] if info['gaps'] else 'close'} does not"),
         foot=f"<b>Deep dive ↗</b> Sheet 1 › Evidence, Fix list ({cid}) · <a href='{esc(c.get('link',''))}' target='_blank'>Open the ad ↗</a>",
     )
     body = f"""<div class="row grow" style="gap: 32px; align-items: flex-start">
@@ -377,7 +394,8 @@ def roadmap(data, picks):
         label = _short(a["action"])
         start = 2 if a["bucket"] == "Core 70%" else 5 if a["bucket"] == "Iterate 20%" else 9
         end = min(start + 2, 4) if start == 2 else min(start + 2, 8) if start == 5 else 12
-        rows.append((label, start, end, a["tone"], (a["kpi"] or "").split(",")[0][:12]))
+        kpi = re.split(r"[,;]", a["kpi"] or "")[0].strip()
+        rows.append((label, start, end, a["tone"], _clip(kpi, 16)))
     rows = rows[:9]
     js_rows = ",".join(
         f"{{label:'{js(label)}',from:{a},to:{b},tone:'{tone}',text:'{js(text)}'}}"

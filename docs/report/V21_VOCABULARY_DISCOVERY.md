@@ -6,6 +6,11 @@ from already-fetched competitors and creatives, while preserving the governed,
 comparable codebook spine.
 **Lane (per change-delivery SOP):** C — new inputs + schema/dependency (local tooling; no deployment).
 
+> **First new-category run (2026-12-21):** Heads Up For Tails (pet food) against
+> Royal Canin and Supertails, 3 creatives — research → reconcile → human-approved
+> auto-author → v2.1 workbooks + 16-slide deck passed QC. See
+> `docs/report/QC_HEADS_UP_FOR_TAILS_2026-12-21.md`.
+>
 > **As-built summary (2026-12-20).** Search + short LLM research (Pass 1) is
 > supplied as `category_research.json`; the deterministic tooling validates it and
 > reconciles it with observed labels + measures (Pass 2 -> `proposal.json`).

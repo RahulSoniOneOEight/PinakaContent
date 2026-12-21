@@ -568,7 +568,7 @@ def facts(data: DeckData, picks):
     f = frontmatter(
         "annex", eyebrow="Annex 1 · Facts about our ads",
         title=f"How your {len(data.fids)} ads are built",
-        foot="% of benchmark met per stage (shaded = under 60%). Source: Sheet 1 ? Scorecard A, Fix list. Tables in Annex 1: scorecard (slide 9) ? Fogg (slide 10) ? red flags (slide 11).",
+        foot="% of benchmark met per stage (shaded = under 60%). Source: Sheet 1 › Scorecard A, Fix list. Tables in Annex 1: scorecard (slide 9) › Fogg (slide 10) › red flags (slide 11).",
     )
     body = f"""<div class="row grow">
 {chr(10).join(cards_html)}

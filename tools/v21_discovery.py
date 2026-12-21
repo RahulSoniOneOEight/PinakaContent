@@ -275,6 +275,17 @@ def reconcile(research, proposal):
                 merged_assets.append(a)
         out["assets"] = merged_assets
 
+    # relabel / display_name / reason travel with the pack from research.
+    rparams = (research or {}).get("parameters") or {}
+    for pid, spec in (out.get("vertical") or {}).get("parameters", {}).items():
+        rp = rparams.get(pid) or {}
+        if rp.get("relabel"):
+            spec["relabel"] = dict(rp["relabel"])
+        if rp.get("display_name"):
+            spec["display_name"] = rp["display_name"]
+        if rp.get("reason"):
+            spec["reason"] = rp["reason"]
+
     out["proposed_new_core_options"] = new_core
     out["research_applied"] = True
     return out
@@ -426,12 +437,18 @@ def map_to_draft(proposal, include_research_only=False):
     vertical = proposal.get("vertical", {})
     client_cep = proposal.get("client", {}).get("STR-11", {})
     established = (proposal.get("sample") or {}).get("confidence") == "Established"
+    core_explainers = {}
+    for o in json.loads((KNOW / "options.json").read_text(encoding="utf-8")):
+        core_explainers.setdefault((o["id"], o["option"]), o.get("explainer", ""))
     params = {}
     qc = {}
     for pid in BOUND:
         spec = client_cep if pid == "STR-11" else vertical.get("parameters", {}).get(pid, {})
         entries, _ = _panel(spec, include_research_only)
         unique = _dedup_options(entries)
+        for row in unique:
+            if not row.get("explainer"):
+                row["explainer"] = core_explainers.get((pid, row["option"]), "")
         lo, hi = RANGES[pid]
         has_research_only = any(isinstance(e, dict) and e.get("research_only")
                                 for e in (spec.get("proposed_options") or []))
@@ -441,12 +458,16 @@ def map_to_draft(proposal, include_research_only=False):
                 if has_research_only and not include_research_only
                 else "insufficient observed options")
             params[pid] = {"status": "not_applicable", "reason": reason}
+            if spec.get("display_name"):
+                params[pid]["display_name"] = spec["display_name"]
             qc[pid] = {"confidence": "low", "equivalent": False, "flag": True,
                        "note": reason}
             continue
         entry = {"status": "options", "options": unique}
         if len(unique) != CORE_COUNTS[pid]:
             entry["count_rationale"] = "observed in this sample; distinct count preserved"
+        if spec.get("relabel"):
+            entry["relabel"] = dict(spec["relabel"])
         if has_research_only and include_research_only:
             confidence, note = "medium", "human-approved research-only options included"
         elif established:

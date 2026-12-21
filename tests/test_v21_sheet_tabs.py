@@ -30,6 +30,15 @@ for pid, p in PARAMS.items():
     })
 
 
+def test_framework_focal_count_follows_matrix():
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Framework"
+    ws["A32"] = "Brand ads (3)"
+    assert tabs.fix_framework_count(wb, MATRIX) == 1
+    assert ws["A32"].value == "Brand ads (1)"
+
+
 def test_sample_confidence_has_two_levels():
     assert sample_confidence(3, 2) == "Directional"
     assert sample_confidence(12, 9) == "Established"

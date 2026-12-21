@@ -125,6 +125,19 @@ def test_coffee_job_fit_is_not_beauty_template_copy():
     assert ws["A30"].value == "Full funnel"
 
 
+def test_job_fit_list_values_are_written_as_text():
+    from v21_pack import Pack
+    pack = Pack({"pack_id": "x-1.0", "job_fit": {
+        "Awareness": {"must_haves": ["Show the pet", "One reason to care"],
+                      "red_flags": ["Unsupported claim"]}}})
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Framework"
+    apply_job_fit(wb, pack)
+    assert ws["D27"].value == "Show the pet; One reason to care"
+    assert ws["E27"].value == "Unsupported claim"
+
+
 def test_commitment_is_not_guessed_from_unrelated_moments():
     wb = Workbook()
     ws = wb.active
@@ -153,6 +166,25 @@ def test_directional_deck_cards_say_test_not_own(monkeypatch):
     assert 'title="Test Conversion"' in body
     assert 'title="Test Morning first cup"' in body
     assert "Defend" not in body and "Own " not in body
+
+
+def test_cover_names_the_stage_that_trails_rivals(monkeypatch):
+    class Fake:
+        focal = "Acme"
+        m = {"date_seen": "2026-12-21", "brands": ["Acme"]}
+        d = {"codebook": {"label": "test-1.0"}}
+        stage_rows = [
+            {"name": "Stop", "gap": 0.75, "per_brand": {"Acme": 1.0}},
+            {"name": "Trust", "gap": 0.38, "per_brand": {"Acme": 0.88}},
+            {"name": "Remember", "gap": -0.12, "per_brand": {"Acme": 0.75}},
+        ]
+    monkeypatch.setattr(deck_flow_variable, "_slide_data",
+                        lambda data, kind: {"n_focal": 1, "n_rival": 2,
+                                            "confidence": "Directional", "trio": []})
+    fm, body = deck_flow_variable.cover(Fake(), {"hero": "C0-1"})
+    assert "Your ad opens strong, but Remember trails rivals" in body
+    assert "Fix remember first" in body
+    assert "loses trust" not in body
 
 
 def test_candidate_asset_action_is_not_truncated_into_an_approval():

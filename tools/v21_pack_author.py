@@ -59,6 +59,8 @@ def validate(draft, qc_verdicts):
         opts = spec.get("options") or []
         if spec.get("status") == "not_applicable":
             accepted[pid] = {"status": "not_applicable", "reason": spec.get("reason", "")}
+            if spec.get("display_name"):
+                accepted[pid]["display_name"] = spec["display_name"]
             continue
         lo, hi = BOUND[pid]
         if not (lo <= len(opts) <= hi):
@@ -81,6 +83,8 @@ def validate(draft, qc_verdicts):
             accepted[pid]["count_rationale"] = spec["count_rationale"]
         if spec.get("provisional"):
             accepted[pid]["provisional"] = True
+        if spec.get("relabel"):
+            accepted[pid]["relabel"] = dict(spec["relabel"])
     return accepted, issues
 
 
@@ -119,7 +123,7 @@ def fail_closed(accepted, qc_verdicts):
 
 
 def build_pack(pack_id, category, fits, final, draft):
-    return {
+    pack = {
         "pack_id": pack_id,
         "version": "1.0",
         "category": category,
@@ -128,6 +132,9 @@ def build_pack(pack_id, category, fits, final, draft):
         "authored_by": draft.get("model", "unknown"),
         "qc_by": draft.get("qc_model", "unknown"),
     }
+    if draft.get("job_fit"):
+        pack["job_fit"] = draft["job_fit"]
+    return pack
 
 
 def preflight(brief, run):

@@ -225,6 +225,23 @@ def hide_unused_creatives(wb, matrix):
     return hidden
 
 
+def fix_framework_count(wb, matrix):
+    """Template hard-codes the focal ad count in Framework; keep it live."""
+    if "Framework" not in wb:
+        return 0
+    ws = wb["Framework"]
+    focal = sum(1 for c in matrix["creatives"] if c["brand"] == matrix["brand"])
+    changed = 0
+    for row in range(1, 80):
+        cell = ws.cell(row, 1)
+        if isinstance(cell.value, str) and re.search(r"ads \(\d+\)\s*$", cell.value):
+            new = re.sub(r"ads \(\d+\)\s*$", f"ads ({focal})", cell.value)
+            if new != cell.value:
+                cell.value = new
+                changed += 1
+    return changed
+
+
 def hedge_landscape(wb):
     """Zero occurrences in a sample are not evidence of market white space."""
     if "Landscape" in wb:
@@ -441,13 +458,15 @@ def finish(out1, out2, matrix, provenance=None, pack=None, assets=None):
     notes = neutralise_template_notes(wb2, matrix)
     hidden = hide_unused_creatives(wb2, matrix)
     hedge_landscape(wb2)
+    fix_framework_count(wb2, matrix)
     from v21_strategy import apply_brand_assets, apply_cep, apply_job_fit, apply_persuasion
     apply_cep(wb2, matrix)
     apply_brand_assets(wb2, matrix, assets)
     apply_job_fit(wb2, pack)
     apply_persuasion(wb2, pack)
-    links = link_creatives(wb1, matrix) + link_creatives(wb2, matrix)
     takes = write_takeaways(wb2, matrix, assets)
+    # Takeaways can quote a creative code; link after writing them so it is clickable.
+    links = link_creatives(wb1, matrix) + link_creatives(wb2, matrix)
     readme = fix_readme(wb1, matrix, provenance) + fix_readme(wb2, matrix, provenance)
     for wb in (wb1, wb2):
         wb.calculation.calcMode = "auto"

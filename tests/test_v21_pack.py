@@ -72,6 +72,50 @@ def test_fail_closed_and_provisional():
     assert outcomes["STR-04"] == "accepted_provisional"
 
 
+def test_non_beauty_pack_neutralises_parameters_and_explainer_text():
+    from openpyxl import Workbook
+    wb = Workbook()
+    p = wb.active
+    p.title = "Parameters"
+    p["A4"], p["B4"], p["C4"], p["D4"], p["H4"], p["I4"] = (
+        "0 · Strategy", "STR-14", "Skin concern", "Which skin problems?", "Options", "shown on skin")
+    p["A5"], p["B5"], p["C5"] = "0 · Strategy", "STR-04", "Core promise"
+    opt = wb.create_sheet("Options")
+    opt["A4"], opt["B4"], opt["C4"], opt["D4"], opt["E4"], opt["F4"] = (
+        "Gate", "ID", "Parameter", "Type", "Option", "Explainer")
+    opt["A5"], opt["B5"], opt["C5"], opt["D5"], opt["E5"], opt["F5"] = (
+        "0 · Strategy", "STR-13", "Age band", "Choice", "35+", "mature skin, parents")
+    code = wb.create_sheet("Codebook")
+    code["A4"], code["B4"], code["C4"], code["D4"], code["E4"], code["F4"], code["G4"] = (
+        "Key", "ID", "Gate", "Parameter", "Type", "Option", "Explainer")
+    code["A5"], code["B5"], code["C5"], code["D5"], code["E5"], code["F5"], code["G5"] = (
+        "STR-13|35+", "STR-13", "0 · Strategy", "Age band", "Choice", "35+", "mature skin, parents")
+    pack = v21_pack.Pack({"pack_id": "pet-food-1.0", "parameters": {
+        "STR-14": {"status": "not_applicable", "display_name": "Persona need", "reason": "x"}}})
+    v21_pack.apply_to_workbook(wb, pack)
+    assert p["C4"].value == "Persona need"
+    assert "excluded from coding" in p["D4"].value
+    assert "skin" not in p["D4"].value.lower()
+    assert "n/a (not in pack)" in p["H4"].value and "?" not in p["H4"].value
+    assert opt["F5"].value == "mature adults, parents"
+    assert code["G5"].value == "mature adults, parents"
+
+
+def test_landscape_na_rows_cleared_after_rename():
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Landscape"
+    ws["A4"], ws["B4"], ws["C4"], ws["D4"] = "Gate", "Parameter", "Option", "Explainer"
+    ws["A5"], ws["B5"], ws["C5"], ws["D5"] = "0 · Strategy", "Persona need", "Acne / breakouts", "x"
+    ws["A6"], ws["B6"], ws["C6"], ws["D6"] = "0 · Strategy", "Persona need", "Blackheads", "x"
+    pack = v21_pack.Pack({"pack_id": "pet-food-1.0", "parameters": {
+        "STR-14": {"status": "not_applicable", "display_name": "Persona need"}}})
+    v21_pack.apply_to_lookup_tabs(wb, pack)
+    assert ws["C5"].value is None and ws["C6"].value is None
+    assert ws.row_dimensions[5].hidden and ws.row_dimensions[6].hidden
+
+
 def test_explicit_relabels_are_independent_of_option_order():
     from openpyxl import Workbook
     wb = Workbook()

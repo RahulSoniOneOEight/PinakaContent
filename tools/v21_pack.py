@@ -214,10 +214,26 @@ def apply_to_workbook(wb, pack):
         "on skin within the first 2 s": "in use within the first 2 s",
         "weekly self-care / daily routine": "daily routine",
         "a dermat or celebrity messenger": "a category expert or celebrity messenger",
+        "close-up of tan line / blackheads": "close-up of the named problem",
     }
+    if pack.id != DEFAULT_PACK:
+        # Universal explainers carried beauty examples in the frozen template;
+        # neutralise the wording for other categories without touching labels.
+        neutral.update({
+            "mature skin, parents": "mature adults, parents",
+            "names the skin problem": "names the problem or pain",
+            "'for oily skin…'": "'for the target user…'",
+            "applied on skin": "shown in use",
+            "shown on skin": "shown in use",
+            "skin looks better": "visible benefit",
+            "skin acting up": "the problem acting up",
+            "%, hours, SPF": "%, hours, a measured claim",
+            "skin concern": "need",
+        })
+    neutral_sheets = ("Parameters", "Options", "How to assess", "Codebook", "Scorecard",
+                      "Fix list", "Persuasion levers", "Framework", "Landscape")
     for sheet in wb.worksheets:
-        if sheet.title not in ("Parameters", "Scorecard", "Fix list",
-                               "Persuasion levers", "Framework"):
+        if sheet.title not in neutral_sheets:
             continue
         for row in sheet.iter_rows():
             for cell in row:
@@ -250,11 +266,16 @@ def apply_to_workbook(wb, pack):
             if pid in pack.not_applicable:
                 display = (pack.data.get("parameters", {}).get(pid, {}) or {}).get("display_name") or "Not applicable in this pack"
                 ws.cell(row, 3).value = display
-                ws.cell(row, 8).value = "n/a (not in pack) ? excluded from scores for this category."
+                ws.cell(row, 4).value = "Not applicable in this pack — excluded from coding and scores."
+                ws.cell(row, 8).value = "n/a (not in pack) — excluded from scores for this category."
+                ws.cell(row, 9).value = "Skip: this parameter is excluded for this category."
+                ws.cell(row, 10).value = "–"
+                ws.cell(row, 11).value = "–"
                 changed += 1
             elif pid in pack.options:
                 ws.cell(row, 8).value = "\n".join(
-                    f"{o['option']} ? {o.get('explainer', '')}" for o in pack.options[pid])
+                    f"{o['option']} — {o['explainer']}" if o.get("explainer") else o["option"]
+                    for o in pack.options[pid])
                 changed += 1
     return changed
 
@@ -342,7 +363,9 @@ def apply_to_lookup_tabs(wb, pack):
             changed += 1
         for pid in pack.not_applicable:
             name = PARAMS.get(pid, {}).get("name")
-            for row in rows_by_name.get(name or "", []):
+            display = (pack.data.get("parameters", {}).get(pid, {}) or {}).get("display_name")
+            # The earlier rename may already have replaced the old name in this tab.
+            for row in rows_by_name.get(name or "", []) + rows_by_name.get(display or "", []):
                 # Clear the whole row: a blank option makes COUNTIF count blanks.
                 for col in range(1, ws.max_column + 1):
                     ws.cell(row, col).value = None
