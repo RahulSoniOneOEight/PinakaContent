@@ -440,6 +440,39 @@ def test_profile_titles_are_not_reused_from_the_foxtale_example(monkeypatch):
     assert "Keep the opening" not in body
 
 
+def test_single_ad_facts_slide_uses_the_annex_3_profile_layout(monkeypatch):
+    import deck_flow
+    info = {"creative": "C0-12", "brand": "Supertails", "focal": True,
+            "format": "Image", "placement": "Facebook + Instagram Feed", "match": "Same product type",
+            "duration": "n/a (image)", "audience": "All", "link": "https://example.com/ad",
+            "image": "/ads/C0-12.jpg", "overall": "76%", "flags": [], "only_in_set": [],
+            "scores": {"Stop": 0.0, "Get": 0.86},
+            "rows": [
+                {"k": "Hook", "label": "Sharp", "score_label": "Sharp", "score": 2.0, "tone": "g", "s": "Strong"},
+                {"k": "Promise", "label": "Health & wellness", "score_label": "Clear & early", "score": 2.0, "tone": "g", "s": "Strong"},
+                {"k": "Proof", "label": "Tested / certified", "score_label": "Tested / certified", "score": 2.0, "tone": "g", "s": "Strong"},
+                {"k": "Ask", "label": "Direct action", "score_label": "Direct action", "score": 2.0, "tone": "g", "s": "Strong"},
+                {"k": "Buy route", "label": "Brand site", "score_label": "Brand site", "score": 2.0, "tone": "g", "s": "Strong"},
+                {"k": "Pack", "label": "Hero", "score_label": "n/a (image)", "score": None, "tone": "m", "s": "n/a"},
+                {"k": "Sound-off", "label": "n/a (image)", "score_label": "n/a (image)", "score": None, "tone": "m", "s": "n/a"},
+                {"k": "Brand", "label": "n/a (image)", "score_label": "n/a (image)", "score": None, "tone": "m", "s": "n/a"},
+            ]}
+    monkeypatch.setattr(deck_flow, "slide_data", lambda path, name, *extra: info)
+    class Fake:
+        focal = "Supertails"
+        path = "x"
+        d = {"product": "Pet Food"}
+        def card(self, cid):
+            return {"placement": "Facebook + Instagram Feed", "format": "Image", "match": "Same product type"}
+    fm, body = deck_flow.profile(Fake(), {}, "facts", "C0-12", 1, kind="Facts about your ads")
+    assert fm["eyebrow"].startswith("Annex 1 · Facts about your ads · Supertails C0-12")
+    assert 'class="prof"' in body
+    for token in ("<ProfileRow", "<StageStrip", "<Trio"):
+        assert token in body
+    assert "all 5 scored checks meet" in body
+    assert "all 8 profile checks meet" not in body
+
+
 def test_variable_builder_rejects_brand_slot_mismatch():
     import v21_variable
     bad = {"brand": "Supertails", "creatives": [

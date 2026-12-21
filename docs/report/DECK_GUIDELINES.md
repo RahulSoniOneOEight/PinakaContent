@@ -165,12 +165,15 @@ sample. Every headline, band sentence and list must follow this run's numbers:
     food`); cards show the full creative frame (`object-fit: contain`); chips
     read plainly (`starts with a specific hook · you 0 of 1`, `Goal: get a
     purchase`, `Main promise: Health & wellness`).
-  - Slides 13/14 (Profiles): row labels plain (Opening · Main promise · Proof ·
-    Product shown · Call to action · Where to buy · Works without sound · Brand
-    shown); neutral status chips “Meets / Partly meets / Missing / Not scored”;
-    `n/a (image)` reads “Not scored — still image”; Hero reads “Product shown
-    big (hero shot)”; a partial row carries a short fix hint; the Lesson box is
-    a fresh takeaway (`Copy this build — all 8 profile checks meet.`).
+  - Slides 13/14 (Profiles, and Annex 1 on single-ad runs — same layout): row
+    labels plain (Opening · Main promise · Proof · Product shown · Call to
+    action · Where to buy · Works without sound · Brand shown); neutral status
+    chips “Meets / Partly meets / Missing / Not scored”; `n/a (image)` reads
+    “Not scored — still image”; Hero reads “Product shown big (hero shot)”; a
+    partial row carries a short fix hint; when every row is scored with no gap
+    the Lesson box reads `Copy this build — all 8 profile checks meet.`, and
+    when still-image rows are not scored it reads `Copy this build — all N
+    scored checks meet.` (N = scored rows).
   - Slide 15 (Set comparison): title `All 3 ads side by side`; plain stage
     names in the header; cells under 60% shaded; an Overall column and a
     one-line takeaway; the Stage key line stays.
@@ -276,11 +279,28 @@ Added after the CXO review of the Supertails deck; coverage audit in
   QR ≥ ~1.2 in; add email or site beside WhatsApp.
 
 ### Slide 8 — Annex 1 · Facts
-- Stage key on this slide as well (plain stage names; no “Rem”).
-- Keep / Fix written as sentences (“Keep — clear message: brand, variant and
-  life stage on the pack. Fix — no opening hook.”).
-- Full-creative frame (crop/enlarge the pack); legend next to the shaded
-  score; shorter source line so the footer stays two lines.
+- **Single-focal-ad runs (3-ad pilot): Annex 1 is the focal ad's own profile in
+  the same full-width layout as Annex 3** (`<div class="prof">`):
+  - left: full creative frame + `Open the original ad ↗` link;
+  - right: the 8 plain rows (Opening · Main promise · Proof · Product shown ·
+    Call to action · Where to buy · Works without sound · Brand shown) with
+    status pills (Meets / Partly meets / Missing / Not scored), then the stage
+    strip (shaded under 60%) and the Works / Fix or gap / Lesson trio.
+  - Eyebrow: `Annex 1 · Facts about your ads · <Brand> <code> · <placement>`;
+    title from the profile rows (`Hook, promise, proof all land`, `Promise
+    lands; hook misses`); foot `Labels and scores from Sheet 1 › Matrix, Fix
+    list, Evidence (<code>).`
+  - Still-image ads have not-scored rows, so the trio says
+    `None — all N scored checks meet` / `Copy this build — all N scored checks
+    meet.` (never “all 8” when only 5 are scored).
+  - The old half-width single card (letterboxed pack, blank right half, Stage
+    key line) is retired.
+- **Multi-focal runs (e.g. 12-ad):** one ad card per focal ad (up to 3) across
+  the full width, with the Stage key line under the cards and Keep / Fix as
+  plain sentences — a profile per ad does not fit on one slide. Title `How your
+  N ads are built` (`N of M` when more than 3).
+- Source: `deck_flow.profile(..., kind="Facts about your ads")` (single focal)
+  · `deck_flow.facts` (multi focal).
 
 ### Slide 9 — Annex 1A · Scorecard
 - Explain Gap: “Gap = your score − rivals' average”; header “Rivals (avg of 2)”.

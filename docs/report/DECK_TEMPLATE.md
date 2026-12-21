@@ -21,7 +21,7 @@ sequence and focus do not.
 | 5 | What we do | main | Double down / Fix / Test / Stop, 3 each | Actionables, ERRC, flags, Scorecard B |
 | 6 | 12-week roadmap | main | Prove W1–4, Scale W5–8, Compound W9–12 | Actionables 70/20/10 + KPI |
 | 7 | What you get | main | Pack contents, call, contact | Fixed copy + counts |
-| 8 | Annex 1 · Facts | annex | One card per focal ad, up to 3 | Creatives, Scorecard A, Fix list |
+| 8 | Annex 1 · Facts | annex | Focal ad profile in the Annex 3 layout (single focal ad); one card per focal ad, up to 3 (multi-focal runs) | Creatives, Matrix, Scorecard A, Fix list |
 | 9 | Annex 1a · Scorecard | annex | Stage scores by brand, gap, behind/ahead | Scorecard A, B |
 | 10 | Annex 1b · Fogg | annex | Motivation, Ability, Prompt, fix-first | Fogg tab |
 | 11 | Annex 1c · Red flags | annex | Flags per focal ad + rival counts | Scorecard C |

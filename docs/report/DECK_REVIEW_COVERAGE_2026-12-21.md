@@ -8,29 +8,29 @@ data-driven copy, anti-jargon checklist), `DECK_SLIDE1_GUIDELINES.md`,
 **Legend:** ✅ covered · ◐ partly covered · ❌ not covered (gap → now added to
 `DECK_GUIDELINES.md` § *Review-derived rules (21 Dec 2026)*).
 
-## Fix pass ? implemented 21 Dec 2026
+## Fix pass — implemented 21 Dec 2026
 
-Approved map changes applied in the generator and guidelines: **Attention grab ? First 3 seconds**, **Indicative (small sample) ? Small sample (N rival ads)**, **Fogg Motivation ? Desire to buy**.
+Approved map changes applied in the generator and guidelines: **Attention grab → First 3 seconds**, **Indicative (small sample) → Small sample (N rival ads)**, **Fogg Motivation → Desire to buy**.
 
-Implemented in the deck generator (all three runs rebuilt: Supertails, Heads Up For Tails, 12-ad fresh ? 0 deck issues, 411 tests pass):
+Implemented in the deck generator (all three runs rebuilt: Supertails, Heads Up For Tails, 12-ad fresh — 0 deck issues, 412 tests pass):
 
-- Slide 1: semicolon headline (`Brand recall leads; First 3 seconds trails rivals`), plain trio (`First 3 seconds: 0% vs 75% rivals`, `Desire to buy is the weakest driver`), `Small sample (2 rival ads)`, caption `Supertails ad for Drools adult dog dry food ? Ad C0-12`.
+- Slide 1: semicolon headline (`Brand recall leads; First 3 seconds trails rivals`), plain trio (`First 3 seconds: 0% vs 75% rivals`, `Desire to buy is the weakest driver`), `Small sample (2 rival ads)`, caption `Supertails ad for Drools adult dog dry food · Ad C0-12`.
 - Slide 2: `Desire to buy is the weakest driver`; biggest-gap fact + per-stage facts from the focal fixlist (no repeated boilerplate); trails count in the So what band; stage icons vary; plain stage names in sub-lines.
 - Slide 3: `plain_note()` sentences; Strong / Needs fixing / Partly meets chip; pins on the creative content and image box matches the ad aspect.
-- Slide 4: plain glosses; `Not now ? keep running, plan a brand ad next`; one-line titles; asset why-line from the fact; "next round".
-- Slide 5: sub-labels Always / Next 30 days / Weeks 5?12 / Starting now; row dots removed; Fix topped up from focal fixlist with evidence (`First 3 seconds 0%`, `Trust 0%`).
+- Slide 4: plain glosses; `Not now — keep running, plan a brand ad next`; one-line titles; asset why-line from the fact; "next round".
+- Slide 5: sub-labels Always / Next 30 days / Weeks 5–12 / Starting now; row dots removed; Fix topped up from focal fixlist with evidence (`First 3 seconds 0%`, `Trust 0%`).
 - Slide 6: measures expanded (`Clicks (CTR)`, `Purchases (CVR)`, `Scroll-stops`), `Set-up` first bar, `approve the test budget by W1`.
 - Slide 7: "How each model works", "supporting insights", QR 104 px.
-- Slide 8: Stage key line; Keep/Fix plain sentences; shorter footer; single card max-width 560.
+- Slide 8: **single-ad runs now use the Annex 3 layout for the focal ad** — full-width two-column profile (creative frame + `Open the original ad ↗` left; the 8 plain rows, stage strip and Works / Fix or gap / Lesson right), eyebrow `Annex 1 · Facts about your ads · <Brand> <code> · <placement>`, profile-derived title (`Hook, promise, proof all land`, `Promise lands; hook misses`); trio counts scored checks on still images (`all 5 scored checks meet`). Multi-focal runs (12-ad) keep one card per focal ad across the width with the Stage key line.
 - Slide 9: title ranks biggest gaps (`trails by 75 pts at Stop and Trust`), `Rivals avg (N)`, gap definition in footer, gap shading by size, empty groups omitted.
 - Slide 10: Buying-behaviour model; Driver / Fed by headers; only focal lowest cell shaded; Fix first focal only.
-- Slide 11: `Your ad (C0-12): generic openers, weak proof`; `Supertails ? C0-12`; read by row count; sort footnote dropped; watch table (Item / What's wrong / Fix); fix never cut mid-sentence.
+- Slide 11: `Your ad (C0-12): generic openers, weak proof`; `Supertails · C0-12`; read by row count; sort footnote dropped; watch table (Item / What's wrong / Fix); fix never cut mid-sentence.
 - Slide 12: sub-brand captions; full creative frame; plain card lines and chips.
 - Slides 13/14: plain row labels; Meets / Partly meets / Missing / Not scored; neutral chip; partial fix hint; fresh Lesson.
 - Slide 15: `All 3 ads side by side`; plain headers; under-60% shading; Overall; takeaway.
 - Slide 16: compact table; Can say / Cannot say; `exact counts, no rounding`.
 
-Still open / partial: source tags on slide 4 (`Landscape ? ?`), roadmap owner/budget columns (no owner data in actions), pack image letterboxed on slide 8, copy example on slide 3, link label "Stage table" still repeats across cards.
+Still open / partial: source tags on slide 4 (`Landscape · …`), roadmap owner/budget columns (no owner data in actions), copy example on slide 3, link label "Stage table" still repeats across cards. (Fixed since the first pass: the letterboxed single card on slide 8.)
 
 ## Summary by slide
 

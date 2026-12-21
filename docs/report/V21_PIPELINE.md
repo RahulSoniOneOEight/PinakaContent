@@ -342,6 +342,10 @@ example and are never called for a run.
   and runs `deck_guidelines_qc` on the slide markdown.
 - Shared annex writers stay in `deck_flow.py` (`facts`, `scorecard`, `fogg`,
   `flags`, `rivals`, `profile`, `offer`) and are data-driven:
+  - Annex 1 (`facts`): a run with one focal ad renders the focal ad through
+    `profile(..., kind="Facts about your ads")` — the Annex 3 layout (image
+    left; 8 rows, stage strip, Works / Fix or gap / Lesson right); a run with
+    several focal ads renders one card per ad, up to 3, across the width;
   - flags uses a compact table when > 4 flag rows and shortens the watch list as
     rows grow (never overflows the footer);
   - notes on slide 3 clip long evidence to one line (`_clip_note`);

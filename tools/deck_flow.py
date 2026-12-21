@@ -1047,7 +1047,7 @@ The category does these things and we don’t. Present it as a pattern, not a ru
     return f, body
 
 
-def profile(data: DeckData, picks, sid, cid, number):
+def profile(data: DeckData, picks, sid, cid, number, kind="Ad-level"):
     info = slide_data(data.path, "ad-profile", "--creative", cid)
     c = data.card(cid)
     placement = (c.get("placement") or c.get("format") or "").split("(")[0].strip()
@@ -1057,7 +1057,7 @@ def profile(data: DeckData, picks, sid, cid, number):
         extras.append(audience.lower())
     if (c.get("match") or "").lower() == "exact product":
         extras.append(f"exact {data.d.get('product', 'product')}")
-    eyebrow = f"Annex {number} · Ad-level · {info['brand']} {cid} · {placement}"
+    eyebrow = f"Annex {number} · {kind} · {info['brand']} {cid} · {placement}"
     duration = str(info.get("duration") or "").strip()
     if duration and not duration.lower().startswith("n/a"):
         eyebrow += f", {duration}"
@@ -1135,6 +1135,8 @@ def profile(data: DeckData, picks, sid, cid, number):
     strong_rows = [r for r in info["rows"] if r["s"] == "Strong"]
     gap_rows = [r for r in info["rows"] if r["s"] == "Gap"]
     part_rows = [r for r in info["rows"] if r["s"] == "Partial"]
+    scored_n = sum(1 for r in info["rows"] if r["s"] != "n/a")
+    all_scored = scored_n == len(info["rows"])
     works = "; ".join(pk(r) for r in strong_rows) or "Clear product"
     if gap_rows:
         fix = "; ".join(pk(r) for r in gap_rows)
@@ -1145,14 +1147,16 @@ def profile(data: DeckData, picks, sid, cid, number):
         if hint(part_rows[0]):
             fix = f"{pk(part_rows[0])} — {hint(part_rows[0])}"
     else:
-        fix = "None — all 8 profile checks meet"
+        fix = ("None — all 8 profile checks meet" if all_scored
+               else f"None — all {scored_n} scored checks meet")
     first = f"the {pk(strong_rows[0]).lower()}" if strong_rows else "the build"
     if gap_rows:
         lesson = f"Keep {first}; fix the {pk(gap_rows[0]).lower()}."
     elif part_rows:
         lesson = f"Keep {first}; sharpen the {pk(part_rows[0]).lower()}."
     else:
-        lesson = "Copy this build — all 8 profile checks meet."
+        lesson = ("Copy this build — all 8 profile checks meet." if all_scored
+                  else f"Copy this build — all {scored_n} scored checks meet.")
     f = frontmatter(
         "annex", eyebrow=eyebrow, title=title,
         foot=f"Labels and scores from Sheet 1 › Matrix, Fix list, Evidence ({cid}).",

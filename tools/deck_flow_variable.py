@@ -975,14 +975,18 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
         if sid.startswith("ad-"):
             n = int(sid.split("-")[1]) + 2
             fm, body = base.profile(data, picks, sid, spec["creative"], n)
+        elif sid == "facts" and len(data.fids) == 1:
+            # Single-ad runs: Annex 1 is the focal ad's own profile, in the same
+            # full-width layout as Annex 3 (image left; rows, strip, trio right).
+            fm, body = base.profile(data, picks, sid, data.fids[0], 1, kind="Facts about your ads")
         else:
             fm, body = writers[sid](data, picks)
-        if sid == "facts":
-            nf = len(data.fids)
-            shown = min(nf, 3)
-            fm["title"] = (f"How your one ad is built" if nf == 1
-                           else f"How your {shown} of {nf} ads are built" if nf > 3
-                           else f"How your {nf} ads are built")
+            if sid == "facts":
+                # Several focal ads: one card per ad (up to 3) across the width.
+                nf = len(data.fids)
+                shown = min(nf, 3)
+                fm["title"] = (f"How your {shown} of {nf} ads are built" if nf > 3
+                               else f"How your {nf} ads are built")
         base.write_slide(deck, sid, fm, body)
 
     out = base.assemble(deck)
@@ -1004,6 +1008,15 @@ def deck_guidelines_qc(deck):
     scorecard = read("a-scorecard"); fogg = read("a-fogg")
     flags = read("a-flags"); compare = read("compare"); method = read("method")
 
+    facts = read("facts")
+    if facts.strip():
+        if 'class="prof"' in facts:
+            # Single-ad runs: Annex 1 is the focal ad profile (same layout as Annex 3).
+            for token in ("<ProfileRow", "<StageStrip", "<Trio"):
+                if token not in facts:
+                    issues.append(f"guideline facts: focal profile is missing {token}")
+        elif "<AdCard" not in facts:
+            issues.append("guideline facts: neither the Annex 3 profile layout nor an ad card")
     if "Scoring framework: 69 checks" not in cover:
         issues.append("guideline cover: framework footer missing")
     if "Open the ad" not in cover:
