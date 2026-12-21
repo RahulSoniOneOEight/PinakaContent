@@ -666,6 +666,17 @@ def flags(data: DeckData, picks):
     info = slide_data(data.path, "flags")
     cols = info["columns"]
     rows = info["rows"]
+    _param_plain = {"Text legibility": "Text readability", "Why us": "Differentiation",
+                    "Brand colour use": "Brand colour", "CTA wording": "Call to action"}
+    watch_html = ""
+    if info.get("watch"):
+        lis = "".join(
+            f'<li><b>{esc(_param_plain.get(w["param"], w["param"]))}</b>'
+            f' <span class="m">({esc(w["param"])} · {esc(w["label"])})</span> — {esc((w["fix"] or "")[:120])}</li>'
+            for w in info["watch"]
+        )
+        watch_html = ('<div class="watch"><h4>Watch items — below benchmark, not yet red flags</h4>'
+                      f'<ul>{lis}</ul></div>')
     header = "".join(f'<th class="c">{esc(c)}</th>' for c in cols)
     body_rows = []
     for r in rows:
@@ -681,8 +692,10 @@ def flags(data: DeckData, picks):
                 "The remaining fixes sit in the ad profiles.")
         body = f"""<div class="band good"><p><b>No warning signs triggered.</b> Your ad passes every red-flag check — a strong hook, proof, a clear ask and a buy route. The fixes sit in the ad profiles.</p></div>
 
+{watch_html}
+
 <!--
-No focus flag fired on this ad; that is good news, so show an explicit empty state rather than a table.
+No focus flag fired on this ad; that is good news, so show an explicit empty state rather than a table, plus the below-benchmark watch items.
 -->"""
     else:
         title = f"Two flags hit every {data.focal} ad: no route, no proof" if len(all_hit) >= 2 else "The flags that hit every ad"
@@ -698,6 +711,8 @@ No focus flag fired on this ad; that is good news, so show an explicit empty sta
 </tbody></table>
 
 <div class="band"><p><b>Read:</b> {esc(read)}</p></div>
+
+{watch_html}
 
 <!--
 The top rows are the whole story. Rows further down are ad-specific fixes.

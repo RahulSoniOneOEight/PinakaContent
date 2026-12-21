@@ -234,8 +234,14 @@ class Deck:
 
     def flags(self):
         fl = sorted([f for f in self.D["flags"] if f["focal_n"] > 0], key=lambda f: (-f["focal_n"], f["rival_n"]))
+        watch = []
+        for fix in self.D.get("fixlist", []):
+            if fix.get("creative") in self.fids and fix.get("status") == "Improve":
+                watch.append({"param": fix.get("param"), "label": fix.get("label"),
+                              "fix": (fix.get("fix") or "")})
         return {"columns": self.fids, "rows": [{"flag": f["flag"], **{c: ("Yes" if f["per_creative"].get(c) else "–") for c in self.fids}, "rivals": of(f["rival_n"], f["n_rival"])} for f in fl],
-                "dropped": [f["flag"] for f in self.D["flags"] if f["focal_n"] == 0]}
+                "dropped": [f["flag"] for f in self.D["flags"] if f["focal_n"] == 0],
+                "watch": watch}
 
     def rivals(self):
         chips = []
