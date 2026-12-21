@@ -99,53 +99,95 @@ def _slide_data(data, name, *extra):
     return base.slide_data(data.path, name, *extra)
 
 
+_PLAIN = {"Stop": "attention grab", "Get": "message clarity", "Trust": "trust",
+          "Remember": "brand recall", "Act": "buying step", "Fit": "placement fit"}
+_FOGG_PLAIN = {"Motivation": "motivation", "Ability": "ease", "Prompt": "trigger"}
+
+
+def _framework(label):
+    """'pet-food-1.0+acme-cep-1.0' -> '69 checks · core v2.1 · pet-food + brand edition'."""
+    if not label or label == "No pack pinned":
+        return "69 checks · core v2.1"
+    pack = label.split("+")[0].strip()
+    pack = re.sub(r"-\d+(\.\d+)?$", "", pack)
+    return f"69 checks · core v2.1 · {pack} + brand edition"
+
+
 def cover(data, picks):
     d = _slide_data(data, "cover")
     stages = [s for s in data.stage_rows if s["name"] != "Overall" and s["gap"] is not None]
-    best = max(stages, key=lambda s: s["gap"])
-    # A stage can be the lowest absolute score yet still lead rivals; the cover
-    # should name the stage that actually trails rivals when there is one.
-    weakest_abs = min(stages, key=lambda s: (s.get("per_brand") or {}).get(data.focal, 1.0))
-    weakest_gap = min(stages, key=lambda s: s["gap"])
+
+    def focal_of(s):
+        return (s.get("per_brand") or {}).get(data.focal)
+
+    best = max(stages, key=lambda s: (s["gap"], focal_of(s) or 0))
+    weakest = min(stages, key=lambda s: s["gap"])
+    if (weakest.get("gap") or 0) >= 0:
+        weakest = min(stages, key=lambda s: focal_of(s) or 1.0)
     n = d["n_focal"]
     noun = "ad" if n == 1 else "ads"
-    if (weakest_gap.get("gap") or 0) < 0:
-        weakest = weakest_gap
-        h1 = (f"Your {noun} {'opens' if n == 1 else 'open'} strong, "
-              f"but {weakest['name']} trails rivals")
+    open_ = "opens" if n == 1 else "open"
+    lose_ = "loses" if n == 1 else "lose"
+    p_best = _PLAIN.get(best["name"], best["name"].lower())
+    p_weak = _PLAIN.get(weakest["name"], weakest["name"].lower())
+    if (min((s["gap"] for s in stages), default=0) or 0) < 0:
+        h1 = f"Your {noun} {open_} strong, but {p_weak} trails rivals"
         if len(h1) > 55:
-            h1 = f"Strong {best['name']}, {weakest['name']} trails rivals"
+            h1 = f"Strong {p_best}, {p_weak} trails rivals"
     else:
-        weakest = weakest_abs
-        h1 = (f"Your {noun} {'opens' if n == 1 else 'open'} strong, "
-              f"then loses {weakest['name'].lower()}")
+        h1 = f"Your {noun} {open_} strong, then {lose_} {p_weak}"
         if len(h1) > 55:
-            h1 = f"Strong {best['name']}, weak {weakest['name']}"
-    lede = (f"Fix {weakest['name'].lower()} first with edits to live ads. "
-            "Then test the next idea, once claims clear.")
-    trio = d["trio"]
+            h1 = f"Strong {p_best}, weak {p_weak}"
+    lede = (f"Fix {p_weak} first with edits to live ads. "
+            "Then test the next idea once claims and rights are cleared.")
+
+    # Three plain-English takeaways; the exact score wording is the secondary line.
+    tiles = [
+        {"big": pts(best["gap"]), "plain": f"Your {p_best} beats rivals",
+         "fact": f"{best['name']} stage: {pct(focal_of(best))} vs {pct(best.get('rivals'))} for rivals"},
+        {"big": pct(focal_of(weakest)), "plain": f"Your {p_weak} is the gap to close",
+         "fact": f"{weakest['name']} stage: {pct(focal_of(weakest))} vs {pct(weakest.get('rivals'))} for rivals"},
+    ]
+    parts = (data.fogg or {}).get("parts") or {}
+    if parts:
+        fvals = {k: (v.get("per_brand") or {}).get(data.focal) for k, v in parts.items()}
+        fvals = {k: v for k, v in fvals.items() if v is not None}
+        if fvals:
+            low = min(fvals, key=fvals.get)
+            tiles.append({
+                "big": pct(fvals[low]),
+                "plain": f"{_FOGG_PLAIN.get(low, low.lower()).capitalize()} is your weakest buying driver",
+                "fact": (f"Buying-motivation model: Motivation {pct(fvals.get('Motivation'))}, "
+                         f"Ease {pct(fvals.get('Ability'))}, Trigger {pct(fvals.get('Prompt'))}"),
+            })
     trio_html = "\n".join(
-        f'<div><p class="n">{esc(t["big"])}</p><p class="l">{esc(t["fact"])}</p></div>' for t in trio[:3]
+        f'<div><p class="n">{esc(t["big"])}</p><p class="l">{esc(t["plain"])}</p>'
+        f'<p class="sub">{esc(t["fact"])}</p></div>' for t in tiles[:3]
     )
+    conf = "Indicative (small sample)" if d["confidence"] == "Directional" else d["confidence"]
+    hero = data.creatives.get(picks["hero"]) or {}
+    url = hero.get("url") or hero.get("link") or ""
+    adlink = f'<a href="{esc(url)}" target="_blank">Open the ad &#8599;</a>' if url else ""
     fm = base.frontmatter(
         "cover", client=data.focal,
         subtitle="Creative benchmark · " + _month(data.m.get("date_seen")),
-        foot=f"Codebook: core-2.1 · {esc(data.d['codebook']['label'])} · Details: Sheet 1 Read me",
+        foot=f"Scoring framework: {esc(_framework(data.d['codebook']['label']))} · details in Sheet 1",
     )
     body = f"""<div class="hero">
 <div class="txt">
 <h1>{esc(h1)}</h1>
 <p class="lede">{esc(lede)}</p>
-<p class="chip">Confidence: {esc(d['confidence'])} · {d['n_rival']} rival ads</p>
+<p class="chip">Confidence: {esc(conf)} · {d['n_rival']} rival ads</p>
 <div class="trio">
 {trio_html}
 </div>
 </div>
-<div class="shot"><img src="/ads/{picks['hero']}.jpg" alt="Frame from {esc(data.focal)} ad {picks['hero']}" /><p>{picks['hero']}</p></div>
+<div class="shot"><img src="/ads/{picks['hero']}.jpg" alt="Frame from {esc(data.focal)} ad {picks['hero']}" /><p>{picks['hero']}</p>{adlink}</div>
 </div>
 
 <!--
-Open with the answer and the ask. This is a smaller sample, so state the confidence level up front.
+Open with the answer and the ask in plain English; the exact scoring wording sits on the
+secondary line and the framework is in the footer. State confidence up front.
 -->"""
     return fm, body
 

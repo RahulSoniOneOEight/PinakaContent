@@ -172,19 +172,30 @@ def test_cover_names_the_stage_that_trails_rivals(monkeypatch):
     class Fake:
         focal = "Acme"
         m = {"date_seen": "2026-12-21", "brands": ["Acme"]}
-        d = {"codebook": {"label": "test-1.0"}}
+        d = {"codebook": {"label": "pet-food-1.0+acme-cep-1.0"}}
+        fogg = {"parts": {
+            "Motivation": {"per_brand": {"Acme": 0.88}},
+            "Ability": {"per_brand": {"Acme": 1.0}},
+            "Prompt": {"per_brand": {"Acme": 0.88}}}}
+        creatives = {"C0-1": {"url": "https://example.com/ad"}}
         stage_rows = [
-            {"name": "Stop", "gap": 0.75, "per_brand": {"Acme": 1.0}},
-            {"name": "Trust", "gap": 0.38, "per_brand": {"Acme": 0.88}},
-            {"name": "Remember", "gap": -0.12, "per_brand": {"Acme": 0.75}},
+            {"name": "Stop", "gap": 0.75, "per_brand": {"Acme": 1.0}, "rivals": 0.25},
+            {"name": "Trust", "gap": 0.38, "per_brand": {"Acme": 0.88}, "rivals": 0.5},
+            {"name": "Remember", "gap": -0.12, "per_brand": {"Acme": 0.75}, "rivals": 1.0},
         ]
     monkeypatch.setattr(deck_flow_variable, "_slide_data",
                         lambda data, kind: {"n_focal": 1, "n_rival": 2,
                                             "confidence": "Directional", "trio": []})
     fm, body = deck_flow_variable.cover(Fake(), {"hero": "C0-1"})
-    assert "Your ad opens strong, but Remember trails rivals" in body
-    assert "Fix remember first" in body
+    assert "Your ad opens strong, but brand recall trails rivals" in body
+    assert "Fix brand recall first" in body
     assert "loses trust" not in body
+    assert "Indicative (small sample)" in body
+    assert "Your attention grab beats rivals" in body
+    assert "Buying-motivation model" in body
+    assert "Motivation is your weakest buying driver" in body
+    assert "Scoring framework: 69 checks · core v2.1 · pet-food + brand edition" in fm["foot"]
+    assert "Open the ad" in body
 
 
 def test_candidate_asset_action_is_not_truncated_into_an_approval():
