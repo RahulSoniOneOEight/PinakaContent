@@ -198,6 +198,34 @@ def test_cover_names_the_stage_that_trails_rivals(monkeypatch):
     assert "Open the ad" in body
 
 
+def test_deck_guidelines_qc(tmp_path):
+    sdir = tmp_path / "slides"
+    sdir.mkdir()
+
+    def write(name, text):
+        (sdir / f"{name}.md").write_text(text, encoding="utf-8")
+
+    write("cover", "foot Scoring framework: 69 checks · core v2.1 · pet-food + brand edition\n"
+                   '<div class="hero"><p class="sub">x</p></div> Open the ad ↗\nIndicative (small sample)')
+    write("glance", "So what: keep how the ads start; fix how they end.\n<StatCard sub=\"x\" />")
+    write("ad", "What it means: keep the opening.\n<Note sub=\"x\">x</Note>")
+    write("choices", '<ChoiceCard icon="bulb" :bullets="[]" move="x" source="x" />')
+    write("grid", "(out of 2)")
+    write("a-scorecard", "Stage key: Attention grab")
+    write("a-fogg", "Motivation = desire · Ability = ease · Prompt = trigger")
+    write("a-flags", "No warning signs triggered\nwatch")
+    write("compare", "Stage key: Attention grab")
+    write("method", "Indicative (small sample)")
+    assert deck_flow_variable.deck_guidelines_qc(tmp_path) == []
+
+    write("cover", "Your ad opens strong\nDirectional · 2 rival ads")
+    write("a-flags", "")
+    issues = deck_flow_variable.deck_guidelines_qc(tmp_path)
+    assert any("cover" in i for i in issues)
+    assert any("Directional" in i for i in issues)
+    assert any("flags" in i for i in issues)
+
+
 def test_candidate_asset_action_is_not_truncated_into_an_approval():
     action = ("Test recognition and uniqueness of a product-cue candidate; "
               "use it consistently only if validated.")

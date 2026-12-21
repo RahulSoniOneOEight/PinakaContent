@@ -236,9 +236,10 @@ class Deck:
         fl = sorted([f for f in self.D["flags"] if f["focal_n"] > 0], key=lambda f: (-f["focal_n"], f["rival_n"]))
         watch = []
         for fix in self.D.get("fixlist", []):
-            if fix.get("creative") in self.fids and fix.get("status") == "Improve":
+            if fix.get("creative") in self.fids and fix.get("status") in ("Improve", "Fix"):
                 watch.append({"param": fix.get("param"), "label": fix.get("label"),
                               "fix": (fix.get("fix") or "")})
+        watch = watch[:4]
         return {"columns": self.fids, "rows": [{"flag": f["flag"], **{c: ("Yes" if f["per_creative"].get(c) else "–") for c in self.fids}, "rivals": of(f["rival_n"], f["n_rival"])} for f in fl],
                 "dropped": [f["flag"] for f in self.D["flags"] if f["focal_n"] == 0],
                 "watch": watch}

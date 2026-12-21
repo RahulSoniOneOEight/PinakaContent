@@ -544,7 +544,8 @@ This is the whole sample in one table; use it to compare the profiles.
 
 def method(data, picks):
     brands = ", ".join(data.m["brands"])
-    codebook = f"core-2.1 · {data.d['codebook']['label']}"
+    conf = sample_confidence(len(data.creatives), len(data.rids))
+    conf = "Indicative (small sample)" if conf == "Directional" else conf
     fm = base.frontmatter(
         "annex", eyebrow="Annex · Method and sample",
         title="What this sample can and cannot say",
@@ -556,12 +557,12 @@ def method(data, picks):
 <tr><td class="k">Brands</td><td>{esc(brands)}</td></tr>
 <tr><td class="k">Focal ads</td><td>{len(data.fids)}</td></tr>
 <tr><td class="k">Rival ads</td><td>{len(data.rids)}</td></tr>
-<tr><td class="k">Codebook</td><td>69 parameters · {esc(codebook)}</td></tr>
+<tr><td class="k">Codebook</td><td>{esc(_framework(data.d['codebook']['label']))}</td></tr>
 <tr><td class="k">Evidence</td><td>Frame and link per ad; workbook notes per parameter</td></tr>
-<tr><td class="k">Confidence</td><td>{esc(sample_confidence(len(data.creatives), len(data.rids)))} — {len(data.rids)} rival ads ({len(data.creatives)} ads in all)</td></tr>
+<tr><td class="k">Confidence</td><td>{esc(conf)} — {len(data.rids)} rival ads ({len(data.creatives)} ads in all)</td></tr>
 </tbody></table>
 
-<div class="band"><p><b>Read:</b> directional sample, not a market rule; confirm with more ads per brand.</p></div>
+<div class="band"><p><b>Read:</b> indicative sample, not a market rule; confirm with more ads per brand.</p></div>
 
 <!--
 Say the sample size and the confidence before any recommendation. Do not let a small run read as a category law.
@@ -654,6 +655,57 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
             "profiles": profiles, "ads": ads, "assemble": out.strip()}
 
 
+def deck_guidelines_qc(deck):
+    """Assert the plain-English deck guidelines hold for any run. Returns issues."""
+    sdir = Path(deck) / "slides"
+
+    def read(name):
+        p = sdir / f"{name}.md"
+        return p.read_text(encoding="utf-8") if p.is_file() else ""
+
+    issues = []
+    cover = read("cover"); glance = read("glance"); ad = read("ad")
+    choices = read("choices"); grid = read("grid")
+    scorecard = read("a-scorecard"); fogg = read("a-fogg")
+    flags = read("a-flags"); compare = read("compare"); method = read("method")
+
+    if "Scoring framework: 69 checks" not in cover:
+        issues.append("guideline cover: framework footer missing")
+    if "Open the ad" not in cover:
+        issues.append("guideline cover: ad link missing")
+    if 'class="sub"' not in cover:
+        issues.append("guideline cover: secondary takeaway line missing")
+    if "Directional" in cover:
+        issues.append("guideline cover: 'Directional' jargon (use 'Indicative (small sample)')")
+    if "So what:" not in glance:
+        issues.append("guideline glance: 'So what' band missing")
+    if "sub=" not in glance:
+        issues.append("guideline glance: cards missing secondary (sub) line")
+    if "What it means:" not in ad:
+        issues.append("guideline ad: 'What it means' band missing")
+    if "sub=" not in ad:
+        issues.append("guideline ad: notes missing secondary (sub) line")
+    for attr in ("icon=", ":bullets=", "move=", "source="):
+        if attr not in choices:
+            issues.append(f"guideline choices: card attribute '{attr}' missing")
+    if "(out of 2)" not in grid:
+        issues.append("guideline grid: score scale '(out of 2)' missing")
+    if "Stage key:" not in scorecard:
+        issues.append("guideline scorecard: Stage key missing")
+    if "Motivation = desire" not in fogg:
+        issues.append("guideline fogg: part key missing")
+    if "Stage key:" not in compare:
+        issues.append("guideline compare: Stage key missing")
+    if not flags.strip():
+        issues.append("guideline flags: slide is blank")
+    elif ("No warning signs triggered" not in flags and "watch" not in flags
+          and '<td class="k">' not in flags):
+        issues.append("guideline flags: no content (table or empty-state)")
+    if "Directional" in method:
+        issues.append("guideline method: 'Directional' jargon (use 'Indicative (small sample)')")
+    return issues
+
+
 def qc(deck_dir, data_path=None, *, rendered=False):
     import re
     deck = Path(deck_dir)
@@ -739,5 +791,6 @@ def qc(deck_dir, data_path=None, *, rendered=False):
             warns = len(re.findall(r"\bWARN\b", check_text))
             if warns:
                 warnings.append(f"{warns} layout warnings (expected whitespace bands)")
+    issues += deck_guidelines_qc(deck)
     return {"issues": issues, "warnings": warnings, "slides": len(slides),
             "png": len(pngs), "pdf": pdf.is_file()}
