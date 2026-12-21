@@ -7,10 +7,14 @@ line and the framework line to the footer.
 
 ## Rules
 
-1. **Headline — plain English, no stage names.**
-   - `Your ad opens strong, but <plain gap> trails rivals` (when a stage trails)
-   - `Your ad opens strong, then loses <plain weakest>` (when nothing trails)
-   - `Strong <plain best>, <plain gap> trails rivals` if > 55 chars.
+1. **Headline — plain English, no stage names, data-driven.**
+   - `Your ad opens strong, but <plain gap> trails rivals` — only when the
+     opening stage (Stop) leads the gaps.
+   - Otherwise: `Your <plain best> beats rivals, but <plain gap> trails rivals`
+     → shortened to `<Plain best> beats rivals, but <plain gap> trails rivals`,
+     then to `Strong <plain best>, <plain gap> trails rivals` when over 55 chars.
+   - When nothing trails: `Your ad opens strong, then loses <plain weakest>`
+     (Stop leads) or `<Plain best> leads, then loses <plain weakest>`.
    - Use the plain stage map, never `Stop / Get / Trust / Remember / Act / Fit`.
 
 2. **Lede — plain instruction.**
@@ -36,6 +40,15 @@ line and the framework line to the footer.
 6. **Ad — image + code + link.**
    Hero image with the ad code and an `Open the ad ↗` link (uses the creative's
    `url`/`link`), styled at ≥14px with sufficient contrast.
+
+7. **Logo — the run's own focal brand, never the template's.**
+   The cover copies `runs/<run>/media/logos/C0.png` over the template mark
+   (`public/brand/focal-mark.png`) and hides the image if none is staged.
+   `C0` is the **focal brand slot** (brand index 0), not a creative ID — the
+   same slot convention as the workbook: `C0-*` creatives belong to the focal
+   brand, `C1-*` to the next brand, and so on. `tools/fetch_logo.py` saves by
+   brand slot (`C0` for the client). Do not leave the template's Foxtale mark
+   on a non-Foxtale run.
 
 ## Plain-language maps (used by the generator)
 

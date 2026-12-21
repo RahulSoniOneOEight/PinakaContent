@@ -241,3 +241,219 @@ def test_deck_codebook_reads_workbook_disclosure(tmp_path):
     result = workbook_codebook(path)
     assert result["label"] == "coffee-1.0+blue-tokai-cep-1.0"
     assert "client blue-tokai" in result["full"]
+
+def test_cover_headline_does_not_say_opens_strong_when_recall_leads(monkeypatch):
+    class Fake:
+        focal = "Acme"
+        m = {"date_seen": "2026-12-21", "brands": ["Acme"]}
+        d = {"codebook": {"label": "pet-food-1.0+acme-cep-1.0"}}
+        fogg = {"parts": {"Motivation": {"per_brand": {"Acme": 0.12}},
+                          "Ability": {"per_brand": {"Acme": 0.67}},
+                          "Prompt": {"per_brand": {"Acme": 0.88}}}}
+        creatives = {"C0-1": {"url": "https://example.com/ad"}}
+        stage_rows = [
+            {"name": "Stop", "gap": -0.75, "per_brand": {"Acme": 0.0}, "rivals": 0.75},
+            {"name": "Remember", "gap": 0.06, "per_brand": {"Acme": 1.0}, "rivals": 0.94},
+            {"name": "Trust", "gap": -0.75, "per_brand": {"Acme": 0.0}, "rivals": 0.75},
+        ]
+    monkeypatch.setattr(deck_flow_variable, "_slide_data",
+                        lambda data, kind: {"n_focal": 1, "n_rival": 2, "confidence": "Directional"})
+    _, body = deck_flow_variable.cover(Fake(), {"hero": "C0-1"})
+    assert "opens strong" not in body
+    assert "Strong brand recall, attention grab trails rivals" in body
+    assert "Fix attention grab first" in body
+
+
+def test_glance_always_five_cards_and_data_driven_band():
+    class Fake:
+        focal = "Supertails"
+        m = {"n_rival": 2, "brands": ["Supertails", "Heads Up For Tails", "Royal Canin"]}
+        fids = ["C0-12"]
+        fogg = {"parts": {"Motivation": {"per_brand": {"Supertails": 0.12}},
+                          "Ability": {"per_brand": {"Supertails": 0.67}},
+                          "Prompt": {"per_brand": {"Supertails": 0.88}}}}
+        stage_rows = [
+            {"name": "Stop", "gap": -0.75, "per_brand": {"Supertails": 0.0}, "rivals": 0.75},
+            {"name": "Get", "gap": -0.06, "per_brand": {"Supertails": 0.86}, "rivals": 0.92},
+            {"name": "Trust", "gap": -0.75, "per_brand": {"Supertails": 0.0}, "rivals": 0.75},
+            {"name": "Remember", "gap": 0.06, "per_brand": {"Supertails": 1.0}, "rivals": 0.94},
+            {"name": "Act", "gap": -0.33, "per_brand": {"Supertails": 0.67}, "rivals": 1.0},
+            {"name": "Fit", "gap": 0.0, "per_brand": {"Supertails": 1.0}, "rivals": 1.0},
+            {"name": "Overall", "gap": -0.16, "per_brand": {"Supertails": 0.76}, "rivals": 0.92},
+        ]
+    fm, body = deck_flow_variable.glance(Fake(), {})
+    assert body.count("<StatCard") == 5
+    assert "opens strong" not in fm["title"]
+    assert "Brand recall works; Attention grab trails rivals" == fm["title"]
+    assert "keep your brand recall; fix your attention grab." in body
+    # the long fogg card stays in the wide bottom row (last of five)
+    assert body.rfind("Fogg model") > body.rfind("Trails rivals in 4 of 6 stages")
+
+
+def test_glance_pads_a_short_run_to_five_cards():
+    class Fake:
+        focal = "Acme"
+        m = {"n_rival": 2, "brands": ["Acme"]}
+        fids = ["C0-1"]
+        fogg = {"parts": {}}
+        stage_rows = [
+            {"name": "Stop", "gap": 0.1, "per_brand": {"Acme": 1.0}, "rivals": 0.9},
+            {"name": "Get", "gap": 0.2, "per_brand": {"Acme": 1.0}, "rivals": 0.8},
+            {"name": "Trust", "gap": 0.3, "per_brand": {"Acme": 1.0}, "rivals": 0.7},
+            {"name": "Remember", "gap": 0.4, "per_brand": {"Acme": 1.0}, "rivals": 0.6},
+            {"name": "Act", "gap": 0.5, "per_brand": {"Acme": 1.0}, "rivals": 0.5},
+            {"name": "Fit", "gap": 0.0, "per_brand": {"Acme": 1.0}, "rivals": 1.0},
+        ]
+    _, body = deck_flow_variable.glance(Fake(), {})
+    assert body.count("<StatCard") == 5
+
+
+def test_ad_slide_band_and_spacing_are_data_driven(monkeypatch):
+    info = {
+        "creative": "C0-12",
+        "gaps": [
+            {"param": "Hook sharpness", "label": "No hook", "evidence": "", "status": "Fix", "impact": "High"},
+            {"param": "Trust signals", "label": "None", "evidence": "None: no validation shown.", "status": "Fix", "impact": "High"},
+            {"param": "Why us", "label": "Generic", "evidence": "Generic claim.", "status": "Fix", "impact": "High"},
+            {"param": "Copy fit", "label": "Truncated", "evidence": "Formal copy.", "status": "Fix", "impact": "Low"},
+        ],
+        "strengths": [{"param": "Message clarity", "label": "Clear & early", "evidence": "Clear & early."}],
+    }
+    monkeypatch.setattr(deck_flow_variable, "_slide_data", lambda data, kind, *extra: info)
+
+    class Fake:
+        focal = "Supertails"
+        def card(self, cid):
+            return {"link": "https://example.com/ad"}
+    fm, body = deck_flow_variable.ad_slide(Fake(), {"slide3": "C0-12"})
+    assert 'class="grow" style="display:flex; flex-direction:column; gap:6px"' in body
+    assert "What it means:</b> keep the clear message; fix the opening hook and add proof." in body
+    assert body.count("<Note") == 5
+    assert fm["title"] == "Message clarity works; Opening hook does not"
+
+
+def test_grid_title_follows_the_quadrants(monkeypatch):
+    monkeypatch.setattr(deck_flow_variable, "_slide_data", lambda data, kind: {
+        "double_down": [{"action": "Keep what works: one clear message in the first 3 s.", "applies": "All Supertails"}],
+        "fix": [{"action": "Add one hard trust signal per ad: rating or test result.", "applies": "C0-12"}],
+        "test": [{"action": "Add a conversion layer for retargeting only.", "applies": "Retargeting cut"}],
+        "stop": [],
+        "strengths_ahead": [],
+    })
+    fm, body = deck_flow_variable.grid(object(), {})
+    assert fm["title"] == "Keep what works, add hard proof, test the next bet"
+    assert "Keep the opening" not in body
+
+
+def test_scorecard_title_joins_stages(monkeypatch):
+    import deck_flow
+    info = {"brands": ["Supertails", "Heads Up For Tails", "Royal Canin"],
+            "rows": [
+                {"stage": "Stop", "Supertails": "0%", "Heads Up For Tails": "100%", "Royal Canin": "50%",
+                 "rivals": "75%", "gap": "?75 pts", "gap_class": "hi"},
+                {"stage": "Get", "Supertails": "86%", "Heads Up For Tails": "95%", "Royal Canin": "86%",
+                 "rivals": "92%", "gap": "?6 pts", "gap_class": "hi"},
+                {"stage": "Trust", "Supertails": "0%", "Heads Up For Tails": "75%", "Royal Canin": "75%",
+                 "rivals": "75%", "gap": "?75 pts", "gap_class": "hi"},
+                {"stage": "Act", "Supertails": "67%", "Heads Up For Tails": "100%", "Royal Canin": "100%",
+                 "rivals": "100%", "gap": "?33 pts", "gap_class": "hi"},
+            ],
+            "verdict_groups": {}}
+    monkeypatch.setattr(deck_flow, "slide_data", lambda path, name: info)
+    class Fake:
+        focal = "Supertails"
+        path = "x"
+        m = {"n_rival": 2}
+    fm, body = deck_flow.scorecard(Fake(), {})
+    assert fm["title"] == "Supertails trails at Stop, Get, Trust and Act"
+    assert "Stop <span class=\"sub\">\u00b7 grab attention</span>" in body
+
+
+def test_flags_title_names_the_real_flags(monkeypatch):
+    import deck_flow
+    info = {"columns": ["C0-12"],
+            "rows": [
+                {"flag": "Opener is generic", "C0-12": "Yes", "rivals": "0 of 2"},
+                {"flag": "No hard trust signal", "C0-12": "Yes", "rivals": "0 of 2"},
+            ],
+            "watch": []}
+    monkeypatch.setattr(deck_flow, "slide_data", lambda path, name: info)
+    class Fake:
+        focal = "Supertails"
+        path = "x"
+    fm, body = deck_flow.flags(Fake(), {})
+    assert "no route" not in fm["title"]
+    assert "generic openers" in fm["title"]
+    assert "weak proof" in fm["title"]
+    assert len(fm["title"]) <= 55
+    assert "the Supertails ad and most rivals avoid them" in body
+
+
+def test_rivals_title_follows_the_chips(monkeypatch):
+    import deck_flow
+    info = {"chips": [
+                {"n": "2 of 2", "text": "avoid: opener is generic", "us": "0 of 1"},
+                {"n": "2 of 2", "text": "avoid: no hard trust signal", "us": "0 of 1"}],
+            "nobody_does": [], "rival_cards": [],
+            "confidence_note": "0 of 2 rival ads are exact product matches"}
+    monkeypatch.setattr(deck_flow, "slide_data", lambda path, name: info)
+    class Fake:
+        focal = "Supertails"
+        path = "x"
+    fm, body = deck_flow.rivals(Fake(), {})
+    assert fm["title"] == "Rivals avoid generic openers and weak proof; you don't"
+    assert "write a specific opener" in body
+
+
+def test_profile_titles_are_not_reused_from_the_foxtale_example(monkeypatch):
+    import deck_flow
+    info = {"creative": "C1-1", "brand": "Heads Up For Tails", "focal": False,
+            "format": "Image", "placement": "Facebook + Instagram Feed", "match": "Same product type",
+            "duration": "n/a (image)", "audience": "All", "link": "https://example.com/ad",
+            "image": "/ads/C1-1.jpg", "overall": "94%", "flags": [], "only_in_set": [],
+            "scores": {"Stop": 1.0, "Get": 0.95},
+            "rows": [
+                {"k": "Hook", "label": "Sharp", "score_label": "Sharp", "score": 2.0, "tone": "g", "s": "Strong"},
+                {"k": "Promise", "label": "Health & wellness", "score_label": "Clear & early", "score": 2.0, "tone": "g", "s": "Strong"},
+                {"k": "Proof", "label": "Tested / certified", "score_label": "Tested / certified", "score": 2.0, "tone": "g", "s": "Strong"},
+            ]}
+    monkeypatch.setattr(deck_flow, "slide_data", lambda path, name, *extra: info)
+    class Fake:
+        focal = "Supertails"
+        path = "x"
+        d = {"product": "Pet Food"}
+        def card(self, cid):
+            return {"placement": "Facebook + Instagram Feed", "format": "Image", "match": "Same product type"}
+    fm, body = deck_flow.profile(Fake(), {}, "ad-1", "C1-1", 3)
+    assert fm["title"] == "Hook, promise, proof all land"
+    assert "No gap in the eight checks" in body
+    assert "Late close" not in body
+    assert "Keep the opening" not in body
+
+
+def test_variable_builder_rejects_brand_slot_mismatch():
+    import v21_variable
+    bad = {"brand": "Supertails", "creatives": [
+        {"id": "C0-12", "brand": "Heads Up For Tails"},
+        {"id": "C1-1", "brand": "Royal Canin"},
+        {"id": "C2-1", "brand": "Supertails"}]}
+    with pytest.raises(ValueError, match="slot order does not match"):
+        v21_variable._check_brand_slots(bad)
+    good = {"brand": "Supertails", "creatives": [
+        {"id": "C0-12", "brand": "Supertails"},
+        {"id": "C1-1", "brand": "Heads Up For Tails"},
+        {"id": "C2-1", "brand": "Royal Canin"}]}
+    v21_variable._check_brand_slots(good)
+
+
+def test_deck_extract_passes_the_matrix_focal(monkeypatch):
+    import deck_flow
+    seen = {}
+    def fake_run(args):
+        seen["args"] = [str(a) for a in args]
+        return ""
+    monkeypatch.setattr(deck_flow, "run_script", fake_run)
+    deck_flow.extract("a.xlsx", "b.xlsx", "data.json", focal="Supertails")
+    assert "--focal" in seen["args"]
+    assert seen["args"][seen["args"].index("--focal") + 1] == "Supertails"
+

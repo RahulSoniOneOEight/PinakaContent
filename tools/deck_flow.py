@@ -179,8 +179,11 @@ def run_script(args, cwd=None, timeout=300):
     return proc.stdout
 
 
-def extract(sheet1, sheet2, out):
-    return run_script([SCRIPTS / "extract.py", sheet1, sheet2, "--out", out])
+def extract(sheet1, sheet2, out, focal=None):
+    args = [SCRIPTS / "extract.py", sheet1, sheet2, "--out", out]
+    if focal:
+        args += ["--focal", focal]
+    return run_script(args)
 
 
 def slide_data(data_path, name, *extra):
@@ -585,7 +588,13 @@ def scorecard(data: DeckData, picks):
     rows = info["rows"]
     brands = [b for b in info["brands"] if b != data.focal]
     trail = [r["stage"] for r in rows if r["gap_class"] == "hi" and r["stage"] != "Overall"]
-    title = f"{data.focal} trails at {' and '.join(trail)}" if trail else f"{data.focal} is on par with the category"
+    if trail:
+        joined = ", ".join(trail[:-1]) + (" and " if len(trail) > 1 else "") + trail[-1]
+        title = f"{data.focal} trails at {joined}"
+        if len(title) > 55:
+            title = f"{data.focal} trails on {len(trail)} stages"
+    else:
+        title = f"{data.focal} is on par with the category"
     header = "".join(f'<th class="c">{esc(short_brand(b))}</th>' for b in brands)
     _explain = {"Stop": "grab attention", "Get": "message clarity", "Trust": "reason to believe",
                 "Remember": "brand recall", "Act": "buying step", "Fit": "placement fit",
@@ -685,12 +694,33 @@ Use this if someone asks why we lead with this part of the model.
     return f, body
 
 
+FLAG_PHRASE = {
+    "opener is generic": "generic openers",
+    "no hard trust signal": "weak proof",
+    "promise needs sound on": "sound-dependent promises",
+    "low text legibility": "hard-to-read text",
+    "key element under platform ui": "hidden key elements",
+    "brand appears after 2 s": "late branding",
+    "no place to buy shown": "missing buy routes",
+    "cta is not a direct action": "soft CTAs",
+    "conversion ad with no incentive": "no-incentive conversions",
+    "ready-to-buy pitch with no offer": "offers missing",
+}
+
+
+def _flag_phrase(name):
+    return FLAG_PHRASE.get(str(name).lower(), str(name).lower())
+
+
 def flags(data: DeckData, picks):
     info = slide_data(data.path, "flags")
     cols = info["columns"]
     rows = info["rows"]
     _param_plain = {"Text legibility": "Text readability", "Why us": "Differentiation",
-                    "Brand colour use": "Brand colour", "CTA wording": "Call to action"}
+                    "Why this brand": "Differentiation", "Brand colour use": "Brand colour",
+                    "CTA wording": "Call to action", "Hook sharpness": "Opening hook",
+                    "Trust signals": "Proof", "Problem → fix link": "Problem link",
+                    "Text load": "Text volume", "Copy fit": "Copy length"}
     watch_html = ""
     if info.get("watch"):
         lis = "".join(
@@ -721,10 +751,27 @@ def flags(data: DeckData, picks):
 No focus flag fired on this ad; that is good news, so show an explicit empty state rather than a table, plus the below-benchmark watch items.
 -->"""
     else:
-        title = f"Two flags hit every {data.focal} ad: no route, no proof" if len(all_hit) >= 2 else "The flags that hit every ad"
+        if len(all_hit) >= 2:
+            a, b = _flag_phrase(all_hit[0]), _flag_phrase(all_hit[1])
+            title = f"Two flags hit every {data.focal} ad: {a}, {b}"
+            if not title_ok(title):
+                title = f"Every {data.focal} ad: {a}, {b}"
+            if not title_ok(title):
+                title = "The flags that hit every ad"
+        elif all_hit:
+            title = f"Every {data.focal} ad trips one flag"
+            if not title_ok(title):
+                title = "The flags that hit every ad"
+        else:
+            title = "The flags that hit every ad"
         if len(rows) == 1:
-            read = (f"one flag fires on all {len(cols)} {data.focal} ads; "
+            who = (f"the {data.focal} ad" if len(cols) == 1
+                   else f"all {len(cols)} {data.focal} ads")
+            read = (f"one flag fires on {who}; "
                     f"rivals avoid it in {rows[0]['rivals']} of their ads.")
+        elif len(cols) == 1:
+            read = (f"the top rows hit the {data.focal} ad and most rivals avoid them; "
+                    "lower rows are single-ad fixes.")
         else:
             read = (f"the top two rows hit all {len(cols)} {data.focal} ads and most rivals avoid them; "
                     "lower rows are single-ad fixes.")
@@ -753,6 +800,17 @@ def rivals(data: DeckData, picks):
     cards = info["rival_cards"][:4]
     chips = info["chips"][:4]
     nobody = info["nobody_does"]
+    avoid = [c for c in info["chips"] if str(c.get("text", "")).startswith("avoid: ")]
+    if avoid:
+        ph = [_flag_phrase(c["text"][7:]) for c in avoid[:2]]
+        title = (f"Rivals avoid {ph[0]}; you don't" if len(ph) == 1
+                 else f"Rivals avoid {ph[0]} and {ph[1]}; you don't")
+        if not title_ok(title):
+            title = f"Rivals avoid {ph[0]}; you don't"
+        if not title_ok(title):
+            title = "What rivals do that you do not"
+    else:
+        title = "What rivals do that you do not"
     hook_map = {"Product in action": "Product-in-action", "No clear hook": "Pack-first",
                 "Deal first": "Deal-first", "Scroll-breaker": "Scroll-breaker"}
     trust_map = {"Tested / certified": "tested", "Award / ranking": "award", "None": ""}
@@ -785,7 +843,14 @@ def rivals(data: DeckData, picks):
             label = text[7:]
             label = {"no hard trust signal": "show hard proof",
                      "no place to buy shown": "name a buy route",
-                     "cta is not a direct action": "use a direct CTA"}.get(label, f"avoid {label}")
+                     "cta is not a direct action": "use a direct CTA",
+                     "opener is generic": "write a specific opener",
+                     "promise needs sound on": "make it work without sound",
+                     "low text legibility": "use readable text",
+                     "key element under platform ui": "keep key elements clear of UI",
+                     "brand appears after 2 s": "show the brand early",
+                     "conversion ad with no incentive": "add an incentive",
+                     "ready-to-buy pitch with no offer": "add an offer"}.get(label, f"avoid {label}")
             text = f"{label} (your ads {ch.get('us', '0')})"
         elif text.startswith("use "):
             text = f"use an expert or test (your ads {ch.get('us', '0')})"
@@ -797,7 +862,7 @@ def rivals(data: DeckData, picks):
     chip_html = chip_html[:4]
     f = frontmatter(
         "annex", eyebrow="Annex 2 · Patterns vs rivals",
-        title="Rivals show a route to buy; we do not",
+        title=title,
         foot=f"Sample: {info['confidence_note']}. Source: Sheet 1 › Scorecard C; Sheet 2 › Landscape, Persuasion levers, Brand vs sales mix.",
     )
     body = f"""<div class="row grow">
@@ -831,6 +896,8 @@ def profile(data: DeckData, picks, sid, cid, number):
     if extras:
         eyebrow += ", " + ", ".join(extras)
 
+    # Hand-written titles belong to the original Foxtale worked example only:
+    # the creative IDs repeat in new runs and would label the wrong ads.
     titles = {
         "C0-14": "Sharp hook, no route to buy",
         "C0-13": "A strong testimony that only works with sound on",
@@ -838,12 +905,22 @@ def profile(data: DeckData, picks, sid, cid, number):
         "C3-2": "One of three exact-mask rivals: strong pack, weak hook",
         "C1-1": "Our kind of hook, with proof and a route",
     }
-    title = titles.get(cid)
+    title = titles.get(cid) if (data.focal or "") == "Foxtale" else None
     if not title:
-        strong = [r for r in info["rows"] if r["s"] == "Strong"]
-        gap = [r for r in info["rows"] if r["s"] == "Gap"]
-        title = f"{strong[0]['k'] if strong else 'Clear pack'}, {gap[0]['k'].lower() if gap else 'late close'}"
-        title = title[:55]
+        strong = [r["k"] for r in info["rows"] if r["s"] == "Strong"]
+        gap = [r["k"] for r in info["rows"] if r["s"] == "Gap"]
+        part = [r["k"] for r in info["rows"] if r["s"] == "Partial"]
+        if gap:
+            title = f"{strong[0] if strong else 'Build'} lands; {gap[0].lower()} misses"
+        elif part:
+            title = (f"Strong {' and '.join(x.lower() for x in strong[:2]) or 'build'}; "
+                     f"{part[0].lower()} is partial")
+        elif strong:
+            title = f"{', '.join(x.lower() for x in strong[:3])} all land".capitalize()
+        else:
+            title = "No gap in these eight checks"
+        if len(title) > 55:
+            title = "Strong build, one gap to close" if gap else "All eight checks pass"
 
     label_map = {
         "In use": "In use from frame 0",
@@ -868,9 +945,23 @@ def profile(data: DeckData, picks, sid, cid, number):
         rows.append(f'<ProfileRow k="{esc(r["k"])}" s="{esc(r["s"])}" tone="{esc(r["tone"])}">{esc(value)}</ProfileRow>')
     score_js = ",".join(f"{k}:{round(v, 2)}" for k, v in info["scores"].items() if v is not None)
 
-    works = "; ".join(r["k"] for r in info["rows"] if r["s"] == "Strong") or "Clear product"
-    fix = "; ".join(r["k"] for r in info["rows"] if r["s"] == "Gap") or "Late close"
-    lesson = "Keep the opening; rebuild the close."
+    strong_k = [r["k"] for r in info["rows"] if r["s"] == "Strong"]
+    gap_k = [r["k"] for r in info["rows"] if r["s"] == "Gap"]
+    part_k = [r["k"] for r in info["rows"] if r["s"] == "Partial"]
+    works = "; ".join(strong_k) or "Clear product"
+    if gap_k:
+        fix = "; ".join(gap_k)
+    elif part_k:
+        fix = "; ".join(f"{k} (partly meets)" for k in part_k)
+    else:
+        fix = "No gap in the eight checks"
+    first = f"the {strong_k[0].lower()}" if strong_k else "the build"
+    if gap_k:
+        lesson = f"Keep {first}; fix the {gap_k[0].lower()}."
+    elif part_k:
+        lesson = f"Keep {first}; sharpen the {part_k[0].lower()}."
+    else:
+        lesson = f"Keep {first}; no gap in the eight checks."
     f = frontmatter(
         "annex", eyebrow=eyebrow, title=title,
         foot=f"Labels and scores from Sheet 1 › Matrix, Fix list, Evidence ({cid}).",
@@ -952,7 +1043,7 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     calc_report = [calculate_copy(sheet1, calc1), calculate_copy(sheet2, calc2)]
 
     data_path = deck / "deck-data.json"
-    extract(calc1, calc2, data_path)
+    extract(calc1, calc2, data_path, focal=matrix.get("brand"))
     data = DeckData(read_json(data_path))
     data.path = str(data_path)
     data.d["product"] = matrix.get("product", "")

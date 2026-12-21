@@ -77,7 +77,6 @@ def _short(action):
         "Run 4?6 distinct": "Run 4?6 concepts",
         "Add a conversion layer": "Add a retargeting offer",
         "Make the purple clay": "Make one cue the signature",
-        "Keep what works": "Keep the opening",
         "Test recognition and uniqueness of a product-cue": "Test candidate-cue recall and uniqueness",
         "Show where to buy": "Name where to buy",
         "Add one hard trust": "Add hard proof",
@@ -106,7 +105,51 @@ _NOTE_PLAIN = {"Hook sharpness": "Opening hook", "Text legibility": "Text readab
                "Why this brand": "Differentiation", "Why us": "Differentiation",
                "Brand colour use": "Brand colour", "CTA wording": "Call to action",
                "Trust signals": "Trust / proof", "Subject size": "Subject size",
-               "Safe zones": "Safe zones"}
+               "Safe zones": "Safe zones", "Copy fit": "Copy length"}
+
+_MEAN_KEEP = {
+    "Hook sharpness": "keep the opening hook",
+    "Message clarity": "keep the clear message",
+    "Trust signals": "keep the proof",
+    "Buy path": "keep the route to buy",
+    "CTA wording": "keep the direct call to action",
+    "Safe zones": "keep the clear safe layout",
+    "Brand colour use": "keep the brand colour cue",
+    "Subject size": "keep the large subject",
+    "Problem → fix link": "keep the problem-to-product link",
+    "Text legibility": "keep the readable text",
+}
+_MEAN_FIX = {
+    "Hook sharpness": "fix the opening hook",
+    "Trust signals": "add proof",
+    "Why us": "say what makes it different",
+    "Copy fit": "shorten the primary text",
+    "Text legibility": "fix text readability",
+    "Brand colour use": "use the brand colour more boldly",
+    "Problem → fix link": "connect the problem to the product",
+    "Text load": "cut the image text",
+    "CTA wording": "use a direct call to action",
+    "Buy path": "name where to buy",
+    "Subject size": "enlarge the subject",
+}
+
+
+def _what_it_means(strength, gaps):
+    """One plain-English takeaway built from the ad's own strength and top gaps."""
+    if strength:
+        keep = _MEAN_KEEP.get(
+            strength["param"],
+            f"keep {_NOTE_PLAIN.get(strength['param'], strength['param']).lower()}")
+    else:
+        keep = "keep the core message"
+    fixes = [_MEAN_FIX.get(g["param"],
+                           f"fix {_NOTE_PLAIN.get(g['param'], g['param']).lower()}")
+             for g in gaps[:2]]
+    if len(fixes) == 2:
+        return f"{keep}; {fixes[0]} and {fixes[1]}."
+    if fixes:
+        return f"{keep}; {fixes[0]}."
+    return f"{keep}."
 
 
 def _framework(label):
@@ -136,11 +179,20 @@ def cover(data, picks):
     p_best = _PLAIN.get(best["name"], best["name"].lower())
     p_weak = _PLAIN.get(weakest["name"], weakest["name"].lower())
     if (min((s["gap"] for s in stages), default=0) or 0) < 0:
-        h1 = f"Your {noun} {open_} strong, but {p_weak} trails rivals"
+        # "opens strong" is only true when the opening stage leads.
+        if best["name"] == "Stop":
+            h1 = f"Your {noun} {open_} strong, but {p_weak} trails rivals"
+        else:
+            h1 = f"Your {p_best} beats rivals, but {p_weak} trails rivals"
+        if len(h1) > 55:
+            h1 = f"{p_best.capitalize()} beats rivals, but {p_weak} trails rivals"
         if len(h1) > 55:
             h1 = f"Strong {p_best}, {p_weak} trails rivals"
     else:
-        h1 = f"Your {noun} {open_} strong, then {lose_} {p_weak}"
+        if best["name"] == "Stop":
+            h1 = f"Your {noun} {open_} strong, then {lose_} {p_weak}"
+        else:
+            h1 = f"{p_best.capitalize()} leads, then {lose_} {p_weak}"
         if len(h1) > 55:
             h1 = f"Strong {p_best}, weak {p_weak}"
     lede = (f"Fix {p_weak} first with edits to live ads. "
@@ -211,26 +263,38 @@ def glance(data, picks):
                       "icon": "chart-bar", "title": f"{p} is a strength",
                       "text": "Your ad beats rivals here.",
                       "sub": f"{s['name']} stage: {pct(f(s))} vs {pct(s.get('rivals'))} for rivals"})
-    neg = [s for s in stages if (s["gap"] or 0) < 0]
+    neg = sorted([s for s in stages if (s["gap"] or 0) < 0], key=lambda s: s["gap"])
+    gap_text = ("The one place the ad falls short of the category." if len(neg) == 1
+                else f"Trails rivals in {len(neg)} of {len(stages)} stages.")
     if neg:
-        s = min(neg, key=lambda x: x["gap"])
+        s = neg[0]
         p = _PLAIN.get(s["name"], s["name"].lower()).capitalize()
         cards.append({"big": pct(f(s)), "tone": "bad", "link": "a-scorecard", "label": "Scorecard",
                       "icon": "chart-bar", "title": f"{p} trails rivals",
-                      "text": "The one place the ad falls short of the category.",
+                      "text": gap_text,
                       "sub": f"{s['name']} stage: {pct(f(s))} vs {pct(s.get('rivals'))} for rivals"})
     parts = (data.fogg or {}).get("parts") or {}
     fvals = {k: (v.get("per_brand") or {}).get(data.focal) for k, v in parts.items()}
     fvals = {k: v for k, v in fvals.items() if v is not None}
+    fogg_card = None
     if fvals:
         low = min(fvals, key=fvals.get)
         plain = _FOGG_PLAIN.get(low, low.lower()).capitalize()
-        cards.append({"big": pct(fvals[low]), "tone": "bad", "link": "a-fogg", "label": "Fogg model",
-                      "icon": "message-2", "title": f"{plain} is the lowest part",
-                      "text": "Desire to act is the soft spot in the buying-behaviour model.",
-                      "sub": (f"Buying-motivation model: Motivation {pct(fvals.get('Motivation'))}, "
-                              f"Ease {pct(fvals.get('Ability'))}, Trigger {pct(fvals.get('Prompt'))}")})
-    # Always ship five cards; pad with the next strengths when the strict rules are short.
+        fogg_card = {"big": pct(fvals[low]), "tone": "bad", "link": "a-fogg", "label": "Fogg model",
+                     "icon": "message-2", "title": f"{plain} is the lowest part",
+                     "text": "Desire to act is the soft spot in the buying-behaviour model.",
+                     "sub": (f"Buying-motivation model: Motivation {pct(fvals.get('Motivation'))}, "
+                             f"Ease {pct(fvals.get('Ability'))}, Trigger {pct(fvals.get('Prompt'))}")}
+        cards.append(fogg_card)
+    # Always ship five cards; pad with the next gaps, then the next strengths.
+    for s in neg[1:]:
+        if len(cards) >= 5:
+            break
+        p = _PLAIN.get(s["name"], s["name"].lower()).capitalize()
+        cards.append({"big": pct(f(s)), "tone": "bad", "link": "a-scorecard", "label": "Scorecard",
+                      "icon": "chart-bar", "title": f"{p} trails rivals",
+                      "text": "Another gap to close.",
+                      "sub": f"{s['name']} stage: {pct(f(s))} vs {pct(s.get('rivals'))} for rivals"})
     for s in pos[3:]:
         if len(cards) >= 5:
             break
@@ -240,6 +304,10 @@ def glance(data, picks):
                       "text": "Your ad beats rivals here.",
                       "sub": f"{s['name']} stage: {pct(f(s))} vs {pct(s.get('rivals'))} for rivals"})
     cards = cards[:5]
+    # The fogg card has the longest sub-line: keep it in the wide bottom row.
+    if fogg_card in cards and 0 <= cards.index(fogg_card) < 3 and len(cards) > 3:
+        cards.remove(fogg_card)
+        cards.append(fogg_card)
     cards_html = "\n".join(
         '<StatCard icon="%s" big="%s" title="%s" text="%s" sub="%s" to="{{slide:%s}}" label="%s"%s />'
         % (c["icon"], esc(c["big"]), esc(c["title"]), esc(c["text"]), esc(c["sub"]), c["link"],
@@ -247,8 +315,16 @@ def glance(data, picks):
         for c in cards
     )
     if neg:
-        p = _PLAIN.get(min(neg, key=lambda x: x["gap"])["name"], "").capitalize()
-        title = f"The ad opens strong; {p} is the gap to close"
+        p = _PLAIN.get(neg[0]["name"], "").capitalize()
+        if pos and pos[0]["name"] == "Stop":
+            title = f"The ad opens strong; {p} is the gap to close"
+        elif pos:
+            best_plain = _PLAIN.get(pos[0]["name"], pos[0]["name"].lower()).capitalize()
+            title = f"{best_plain} works; {p} trails rivals"
+        else:
+            title = f"{p} is the gap to close"
+        if len(title) > 55:
+            title = f"{p} trails rivals"
     else:
         title = "Your ads lead across the funnel"
     fm = base.frontmatter(
@@ -256,11 +332,19 @@ def glance(data, picks):
         title=title,
         foot=f"Based on {len(data.fids)} {data.focal} {'ad' if len(data.fids) == 1 else 'ads'} and {data.m['n_rival']} rival ads. Tables in the annexes.",
     )
+    if pos and neg:
+        best_plain = _PLAIN.get(pos[0]["name"], pos[0]["name"].lower())
+        worst_plain = _PLAIN.get(neg[0]["name"], neg[0]["name"].lower())
+        so_what = f"keep your {best_plain}; fix your {worst_plain}."
+    elif neg:
+        so_what = f"fix your {_PLAIN.get(neg[0]['name'], neg[0]['name'].lower())}."
+    else:
+        so_what = f"keep your {_PLAIN.get(pos[0]['name'], pos[0]['name'].lower()) if pos else 'strongest stage'}."
     body = f"""<div class="stat-grid">
 {cards_html}
 </div>
 
-<div class="band"><p><b>So what:</b> keep how the ads start; fix how they end.</p></div>
+<div class="band"><p><b>So what:</b> {esc(so_what)}</p></div>
 
 <!--
 Walk the cards; the plain title and sentence are the point, the exact score is the secondary line.
@@ -289,17 +373,24 @@ def ad_slide(data, picks):
         for i, (t, v, s) in enumerate(notes, 1)
     )
     pins = "[{n:1,x:18,y:18},{n:2,x:82,y:18},{n:3,x:28,y:52},{n:4,x:72,y:64},{n:5,x:50,y:90}]"
+    if strength:
+        head = (f"{_NOTE_PLAIN.get(strength['param'], strength['param'])} works; "
+                f"{_NOTE_PLAIN.get(info['gaps'][0]['param'], info['gaps'][0]['param']) if info['gaps'] else 'the close'} does not")
+    elif info["gaps"]:
+        head = f"{_NOTE_PLAIN.get(info['gaps'][0]['param'], info['gaps'][0]['param'])} is the gap to close"
+    else:
+        head = "The ad is built"
+    whats = _what_it_means(strength, info["gaps"])
     fm = base.frontmatter(
         "main", eyebrow=f"One ad, the whole pattern · {cid}",
-        title=(f"{_NOTE_PLAIN.get(strength['param'], strength['param']) if strength else 'The opening'} works; "
-               f"{_NOTE_PLAIN.get(info['gaps'][0]['param'], info['gaps'][0]['param']) if info['gaps'] else 'the close'} does not"),
+        title=head,
         foot=f"<b>Deep dive ↗</b> Sheet 1 › Evidence, Fix list ({cid}) · <a href='{esc(c.get('link',''))}' target='_blank'>Open the ad ↗</a>",
     )
     body = f"""<div class="row grow" style="gap: 32px; align-items: flex-start">
 <AnnotatedAd src="/ads/{cid}.jpg" alt="Frame from {esc(data.focal)} ad {cid}" :w="250" :h="500" :pins="{pins}" />
-<div class="grow" style="display:flex; flex-direction:column; gap:14px">
+<div class="grow" style="display:flex; flex-direction:column; gap:6px">
 {notes_html}
-<div class="band"><p><b>What it means:</b> keep the opening; rebuild the close with proof and a named route.</p></div>
+<div class="band"><p><b>What it means:</b> {esc(whats)}</p></div>
 </div>
 </div>
 
@@ -368,7 +459,11 @@ def choices(data, picks):
     def bullets(c):
         kind = c["kind"]
         if kind == "park":
-            return ["Keep the conversion ad running", "Plan a brand ad next"]
+            mv = re.search(r"verdict:\s*(.*?)\s*\(whole set", c["fact"])
+            verdict = mv.group(1).strip() if mv else ""
+            first = ("Current mix: all activation" if "activation" in verdict.lower()
+                     else verdict or "Current mix")
+            return [first, "Plan a brand ad next"]
         if kind == "focal_only":
             return ["1 of 1; rivals 0", "Validate before claiming"]
         if kind == "white_space":
@@ -389,9 +484,10 @@ def choices(data, picks):
         op = option(c)
         kind = c["kind"]
         if kind == "park":
-            title = "Keep the conversion ad running"
-            main = "0% of ads build the brand"
-            move = "Plan a brand ad next"
+            share = (re.search(r"Brand-building share:\s*([^ ]+)", c["fact"]) or [None, "0%"])[1]
+            title = "Keep the current ad running"
+            main = f"{share} of ads build the brand"
+            move = "Plan a brand-building test next"
         elif kind == "moment":
             title = f"Test {op}" if op else "Test a buying moment"
             main = f"Test the {op} moment" if op else "Test a buying moment"
@@ -406,12 +502,12 @@ def choices(data, picks):
             main = f"Add {principle} proof"
             move = "Add the missing proof"
         elif kind == "focal_only":
-            title = f"Test {op}" if op and len(op) < 24 else "Test the difference"
-            main = f"Only your ad uses {op}" if op and len(op) < 24 else "Only your ad uses this"
+            title = f"Test {op}" if op and len(op) < 32 else "Test the difference"
+            main = f"Only your ad uses {op}" if op and len(op) < 32 else "Only your ad uses this"
             move = "Validate in more ads"
         else:
-            title = f"Test {op}" if op and len(op) < 24 else "Test an unobserved idea"
-            main = f"No ad uses {op}" if op and len(op) < 24 else "No ad uses this"
+            title = f"Test {op}" if op and len(op) < 32 else "Test an unobserved idea"
+            main = f"No ad uses {op}" if op and len(op) < 32 else "No ad uses this"
             move = "Test it next sprint"
         bl = bullets(c)
         cards.append({"title": title, "why": main, "move": move, "source": c["source"],
@@ -473,9 +569,21 @@ def grid(data, picks):
         arr = ",".join(f"{{w:'{js(w)}',e:'{js(e)}'}}" for w, e in items)
         lockattr = f' lock="{esc(lock)}"' if not items else ""
         quads.append(f'<Quad tone="{tone}" title="{esc(title)}" sub="{esc(sub)}" :items="[{arr}]"{lockattr} />')
+    bits = []
+    if dd:
+        bits.append("Keep what works")
+    if fx:
+        first_fix = fx[0][0]
+        bits.append(first_fix[:1].lower() + first_fix[1:])
+    if ts:
+        bits.append("test the next bet")
+    title = ", ".join(bits) if bits else "Decide the next move"
+    title = title[:1].upper() + title[1:]
+    if len(title) > 55:
+        title = "Keep what works, fix the gaps, test the next bet"
     fm = base.frontmatter(
         "main", eyebrow="What to do next",
-        title="Keep the opening, fix the close, test the next bet",
+        title=title,
         foot="From Sheet 2 › Actionables and Scorecard B.",
     )
     body = f"""<div class="grow" style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px">
@@ -600,7 +708,7 @@ def build(run, sheet1, sheet2, deck_dir, creatives=None, matrix=None):
     calculate_copy(sheet1, calc1)
     calculate_copy(sheet2, calc2)
     data_path = deck / "deck-data.json"
-    base.extract(calc1, calc2, data_path)
+    base.extract(calc1, calc2, data_path, focal=matrix.get("brand"))
     data = DeckData(json.loads(data_path.read_text(encoding="utf-8")))
     data.path = str(data_path)
     data.d["product"] = matrix.get("product", "")

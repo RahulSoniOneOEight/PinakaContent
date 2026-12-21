@@ -1,0 +1,55 @@
+{
+ "pack_id": "supertails-cep-1.0",
+ "version": "1.0",
+ "derived_from": "runs/supertails-2026-12-21/brief.json",
+ "parameters": {
+  "STR-11": {
+   "status": "options",
+   "options": [
+    {
+     "option": "Daily mealtime routine",
+     "explainer": "everyday feeding",
+     "score": "?"
+    },
+    {
+     "option": "Health & ingredient concern",
+     "explainer": "worried about ingredient or health need",
+     "score": "?"
+    },
+    {
+     "option": "Breed-specific need",
+     "explainer": "breed or life-stage nutrition",
+     "score": "?"
+    },
+    {
+     "option": "Puppy / kitten growth stage",
+     "explainer": "growth-stage feeding",
+     "score": "?"
+    },
+    {
+     "option": "Picky eater / palatability",
+     "explainer": "pet refuses or is fussy",
+     "score": "?"
+    },
+    {
+     "option": "Switching from ordinary kibble",
+     "explainer": "upgrade from regular packaged food",
+     "score": "?"
+    },
+    {
+     "option": "Stock-up / refill",
+     "explainer": "reorder cycle or subscription",
+     "score": "?"
+    },
+    {
+     "option": "Not clear",
+     "explainer": "no buying moment legible",
+     "score": "?"
+    }
+   ],
+   "provisional": true,
+   "justification": "human-approved research-only options included"
+  }
+ },
+ "brief_hash": "70392df2e87b3f34"
+}

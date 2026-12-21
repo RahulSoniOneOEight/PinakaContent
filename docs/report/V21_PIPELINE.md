@@ -51,6 +51,12 @@ per parameter**. Two builders cover the range:
 
 - The selected creatives stay in their original workbook slots; unselected slots
   are cleared, not filled with fake ads.
+- **Brand/slot rule (3–12 builder):** the template's Scorecard brand columns
+  read fixed column groups, so brand #1 (the focal `matrix["brand"]`) must sit
+  in the `C0-*` slots, brand #2 in `C1-*`, brand #3 in `C2-*` and so on. The
+  build fails closed with a message naming the offending creative when the
+  order does not match (`v21_variable._check_brand_slots`) instead of writing
+  another brand's numbers under the wrong label.
 - Scorecard gate scores are recomputed for the selected ads.
 - Flag denominators are recomputed (`of 1`, `of 2`, …), not left at `of 3` /
   `of 9`.
@@ -60,10 +66,52 @@ per parameter**. Two builders cover the range:
   up to four ad profiles; when fewer than four are available it fills the
   remaining annex slots with a set comparison and a method slide, so every run
   stays at 16 slides.
+- The deck extractor is told the focal brand (`--focal matrix["brand"]`), so the
+  deck follows the matrix brand even if worksheet order changes.
 
 For 13–20, the dynamic builder supports four brands and recomputes the
 Landscape, CEP, assets, Fogg, persuasion, mix, ERRC and stage-score tabs. It does
 not invent creative rows: every row comes from the input Matrix.
+
+### Re-using a run's data with another client as the focal brand
+
+To show the same sample with a rival as the client (e.g. the 2026-12-21
+pet-food run re-used with **Supertails** as client, in
+`runs/supertails-2026-12-21/`):
+
+1. Copy the run folder and rotate creative IDs so the new focal brand occupies
+   the `C0-*` slot, the next rival `C1-*`, the next `C2-*` (single-pass remap
+   across `v21_matrix.json`, `creatives.json`, `v21_evidence.json`,
+   `brand_assets.json`, `v21_localize.json`; copy each `media/<id>/ad.jpg` to
+   its new slot).
+2. Set `matrix["brand"]` to the new focal brand and list the creative whose
+   `brand` matches it in the `C0-*` slot (the slot guard above enforces this).
+3. Write the new run's launch inputs from that client's own ad:
+   - `brief.json` (brand, links, competitor list) and a client codebook
+     `knowledge/v21/clients/<brand>-cep-1.0.json` whose `brief_hash` is the
+     sha256 (first 16 hex) of that brief — a non-default pack requires it;
+   - `v21_localize.json` with `brand_map` in slot order (`Foxtale`→focal,
+     `Dot & Key`→rival 1, `The Derma Co`→rival 2) and `overrides` rewritten
+     for the new focal ad (read-me counts, Creatives caveat, ERRC, Framework
+     next-brief rows);
+   - `brand_assets.json` candidates observed in the new focal ad;
+   - the focal logo at `media/logos/C0.png` (`C0` = focal brand slot).
+4. Set `out1` / `out2` / `client_pack` in `v21_config.json`, then run
+   `python tools/pipeline.py runs/<run> research` (reconcile),
+   `v21_pack_author.py ... --preflight` and `python tools/pipeline.py runs/<run> v21`.
+5. Expect the deck to stay at 16 slides with 0 QC issues. When the new focal ad
+   has more gaps than the old one, slide 3 still shows 5 notes (the notes
+   column uses a 6px gap) and slide 2 always pads to five cards.
+
+## Deck copy is data-driven
+
+The deck never repeats a claim that only held for the Foxtale worked example:
+cover/glance titles use `opens strong` only when the opening stage leads; the
+“So what” and “What it means” sentences come from the run's own stages and gaps;
+slide 5's title comes from the quadrants; annex titles come from the actual
+flags, rival chips and stage list; ad-profile titles and lessons come from the
+row data. See `DECK_GUIDELINES.md` for the per-slide rules and the
+`deck_guidelines_qc` gate.
 
 ## Localising the template for a new client
 
@@ -449,6 +497,26 @@ Relative paths are resolved against the run folder. If `matrix` is missing, it i
 - all 12 ad frames exist;
 - with `render_deck`: 16 PNGs, 16 PDF pages, and `check.py` reports 0
   layout/contrast/image errors.
+
+For **variable runs (3–12 creatives)** `tools/v21_variable.qc` checks the same
+tab lists, the actual creative count and per-creative Matrix labels, the
+Scorecard brand gate scores against the rule engine
+(`v21_sheet_tabs.score_consistency_issues`), formula presence, cached values and
+the `#REF!` family. `pipeline.py v21` runs it and reports
+`v2.1 sheets: {'creatives': N, 'formula_cells': N, 'insights': N, 'actions': N} · 0 issues`.
+
+`tools/deck_flow_variable.qc` additionally runs `deck_guidelines_qc` on the
+generated slide markdown for any run:
+
+- cover: framework footer, ad link, secondary `sub` line, no `Directional`;
+- glance: “So what” band and card `sub` lines;
+- ad: “What it means” band and note `sub` lines;
+- choices: cards carry `icon`, `b1`, `b2`, `move`, `source`;
+- grid: score scale `(out of 2)`;
+- scorecard / sample: Stage key line;
+- Fogg: `Motivation = desire · Ability = ease · Prompt = trigger`;
+- flags: never blank (warning table, empty state + watch items);
+- method: `Indicative (small sample)`, framework line, no `Directional`.
 
 The pitch stage checks:
 

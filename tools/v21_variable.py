@@ -11,6 +11,7 @@ selected IDs must already exist in the template.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -62,6 +63,31 @@ def _brands(matrix):
         if c["brand"] != focal and c["brand"] not in out:
             out.append(c["brand"])
     return out
+
+
+def _check_brand_slots(matrix):
+    """The Scorecard brand columns are bound to template slot groups (C0, C1, ...).
+
+    Brand #1 (the focal brand) must sit in the C0-* slots, brand #2 in C1-* and so
+    on. If it does not, the brand labels would sit over another brand's score
+    formulas, so fail closed and name the slot remap instead of writing a wrong file.
+    """
+    brands = _brands(matrix)
+    bad = []
+    for c in matrix["creatives"]:
+        m = re.match(r"^C(\d+)-\d+$", str(c.get("id", "")))
+        if not m or c.get("brand") not in brands:
+            continue
+        group = int(m.group(1))
+        want = brands.index(c["brand"])
+        if group != want:
+            bad.append(f"{c['id']} ({c['brand']}) sits in slot group C{group}, "
+                       f"but brand #{want + 1} ({c['brand']}) needs a C{want}-* slot")
+    if bad:
+        raise ValueError(
+            "brand/creative slot order does not match the template Scorecard: "
+            + "; ".join(bad)
+            + ". Put the focal brand in the C0-* slots, the next rival in C1-* and so on.")
 
 
 def _slot_map(matrix, template_ws):
@@ -281,6 +307,7 @@ def _readme(path, matrix, sheet=1):
 
 def build(sheet1_template, sheet2_template, matrix, out1, out2):
     out1, out2 = Path(out1), Path(out2)
+    _check_brand_slots(matrix)
     shutil.copy2(sheet1_template, out1)
     shutil.copy2(sheet2_template, out2)
     template = load_workbook(sheet1_template)
