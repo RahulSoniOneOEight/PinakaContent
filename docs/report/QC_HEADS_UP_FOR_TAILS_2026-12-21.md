@@ -9,9 +9,9 @@ and **Supertails**, one creative each (3 total), in
 `category_research.json`) + schema/dependency fixes; local tooling only.
 
 **Outcome:** flow completed end-to-end and produced Sheet 1, Sheet 2 and a 16-slide
-deck (PDF + 16 PNGs) with **0 workbook issues, 0 deck issues**. 18 gaps/defects
-were found across the new-category path (build, workbook text, rules, deck) and
-fixed; remaining limitations are listed below.
+deck (PDF + 16 PNGs) with **0 workbook issues, 0 deck issues**. 20 gaps/defects
+were found across the new-category path (build, workbook text, scoring, rules,
+deck) and fixed; remaining limitations are listed below.
 
 ---
 
@@ -59,9 +59,9 @@ Run folder `runs/heads-up-for-tails-2026-12-21/` (Git-ignored):
 
 | File | Size |
 |---|---|
-| `Heads Up For Tails - Sheet 1.xlsx` | 239,148 bytes |
-| `Heads Up For Tails - Sheet 2.xlsx` | 120,611 bytes |
-| `deck_v21/out/deck.pdf` (16 pages) | 476,317 bytes |
+| `Heads Up For Tails - Sheet 1.xlsx` | 239,188 bytes |
+| `Heads Up For Tails - Sheet 2.xlsx` | 120,639 bytes |
+| `deck_v21/out/deck.pdf` (16 pages) | 476,323 bytes |
 | `deck_v21/out/slide-*.png` (16) | — |
 | `category_research.json`, `proposal.json`, `auto_author_audit.json`, `v21_qc.json`, `deck_qc.json` | — |
 
@@ -77,7 +77,7 @@ human-approved from research + observed evidence).
 
 | Check | Result |
 |---|---|
-| Full test suite | **386 passed** |
+| Full test suite | **388 passed** |
 | Workbook QC (`v21_qc.json`) | 0 issues, 0 warnings; 3 creatives, 3,513 formula cells, 24 insights, 4 actions |
 | Deck QC (`deck_qc.json`) | 0 issues, 16 slides, 16 PNGs, 16-page PDF, 4 known whitespace warnings |
 | Cached Excel errors | 0 |
@@ -121,9 +121,18 @@ recall and uniqueness.
 | 16 | Cover said "loses trust" while slide 2 showed "Trust is the strength" | cover picked lowest absolute stage even when it led rivals | `tools/deck_flow_variable.cover`: when a stage trails rivals, name it ("but Remember trails rivals"); test |
 | 17 | Coding convention: static image had `Sound-off ready = Key supers`, firing "Promise needs sound on" | static images should be `n/a (image)` for GET-06 | run data fix (`v21_matrix.json`); recoded |
 | 18 | Foxtale-specific hand-typed cells in Parameters/Framework/ERRC | template text needs per-run overrides (as in Blue Tokai) | `runs/heads-up-for-tails-2026-12-21/v21_localize.json`: overrides for Parameters I5/K27/K40/K46/I11, ERRC B8–B15, Framework D17/D18/D22/D50/B81–B91 |
+| 19 | Scorecard per-ad Trust (Royal Canin 25%) disagreed with brand column (75%) and Stage scores; deck said rivals 38% while Stage scores said 12.5% | Engine `TRU-01` used a hard-coded AUTHORITY set that lacked the pack's category authority ("Vet / nutrition expert"), while the workbook Scores formula scores any hard signal 2 | `tools/v21_rules.py`: TRU-01 mirrors the Scores rule (0 None / 1 lone Creator-as-user / 2 any hard signal); `Engine.authority` extended with the pack relabel target of "Dermat / expert" (+ "Guarantee"); `pipeline.py` passes `_pack_relabel`. Now per-ad = brand = Stage scores = deck (Royal Canin Trust 75%, rivals 37.5%); tests |
+| 20 | Scores tab showed `?` for `n/a (no ad text)` cells (GET-07/09/10/11 on packshots) | template Scores guard only treats `n/a (image)` as unscored | `tools/v21_sheet_tabs.fix_scores_na`: rewrite the guard to `LEFT(cell,3)="n/a"` so every n/a variant is blank; test |
 
 ## 6. Remaining limitations (not fixed)
 
+- **Template count leftovers:** Sheet 1 `Read me!B12/B13/B21` and `Creatives!A2`
+  still say "12 ads"; `Concept diversity!B19` says "each brand's 3 ads";
+  `Brand vs sales mix!A17` says "no ad in the 12 … only one is feeling-led".
+  `fix_readme`/`neutralise_template_notes` only replace some count phrases.
+  Suggested fix: generalise the count rewrite to "The 12 ads", "× 12 ads",
+  "each of the 12 ads", "each brand's 3 ads" and the mix read-line, or add
+  per-run overrides.
 - **Core explainer wording:** universal (non-bound) parameter explainers in
   `knowledge/v21/options.json` still carry some skincare examples (e.g., STR-13
   "mature skin, parents", STP-03 "names the skin problem", GET-04 "applied on

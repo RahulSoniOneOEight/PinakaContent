@@ -242,6 +242,24 @@ def fix_framework_count(wb, matrix):
     return changed
 
 
+def fix_scores_na(wb):
+    """Template Scores guards only 'n/a (image)'; treat every n/a variant as unscored."""
+    if "Scores" not in wb:
+        return 0
+    ws = wb["Scores"]
+    changed = 0
+    for row in ws.iter_rows():
+        for cell in row:
+            value = cell.value
+            if isinstance(value, str) and value.startswith("=") and '="n/a (image)"' in value:
+                new = re.sub(r'(Matrix!\$?[A-Z]+\$?\d+)="n/a \(image\)"',
+                             r'LEFT(\1,3)="n/a"', value)
+                if new != value:
+                    cell.value = new
+                    changed += 1
+    return changed
+
+
 def hedge_landscape(wb):
     """Zero occurrences in a sample are not evidence of market white space."""
     if "Landscape" in wb:
@@ -459,6 +477,8 @@ def finish(out1, out2, matrix, provenance=None, pack=None, assets=None):
     hidden = hide_unused_creatives(wb2, matrix)
     hedge_landscape(wb2)
     fix_framework_count(wb2, matrix)
+    fix_scores_na(wb1)
+    fix_scores_na(wb2)
     from v21_strategy import apply_brand_assets, apply_cep, apply_job_fit, apply_persuasion
     apply_cep(wb2, matrix)
     apply_brand_assets(wb2, matrix, assets)

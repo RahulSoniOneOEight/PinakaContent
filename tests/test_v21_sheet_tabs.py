@@ -30,6 +30,16 @@ for pid, p in PARAMS.items():
     })
 
 
+def test_scores_na_guard_covers_all_na_variants():
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Scores"
+    ws["F41"] = '=IF(OR(Matrix!F41="",Matrix!F41="Not visible",Matrix!F41="n/a (image)"),"",1)'
+    assert tabs.fix_scores_na(wb) == 1
+    assert 'LEFT(Matrix!F41,3)="n/a"' in ws["F41"].value
+    assert '="n/a (image)"' not in ws["F41"].value
+
+
 def test_framework_focal_count_follows_matrix():
     wb = Workbook()
     ws = wb.active

@@ -565,6 +565,7 @@ def v21(run):
         from v21_rules import OPTIONS as CORE_OPTIONS
         matrix["_pack_options"] = pack.engine_options(CORE_OPTIONS)
         matrix["_pack_na"] = pack.not_applicable
+        matrix["_pack_relabel"] = pack.relabel
     from v21_strategy import load_assets
     assets_path = config.get("brand_assets")
     if assets_path:

@@ -37,7 +37,8 @@ Q_INSIGHTS = [
     ("FIT-13", "Subject size"),
 ]
 AUTHORITY = {"Dermat / expert", "Roaster / coffee expert", "Celebrity", "Award / ranking", "Press / TV",
-             "Tested / certified", "Star rating", "Review count", "Customer quote", "User count"}
+             "Tested / certified", "Star rating", "Review count", "Customer quote", "User count",
+             "Guarantee"}
 
 
 def sample_confidence(n_creatives, n_rivals):
@@ -75,6 +76,13 @@ class Engine:
         self.labels = {p["id"]: p["labels"] for p in matrix["parameters"]}
         self.focal = [cid for cid in self.ids if self.creatives[cid]["brand"] == self.brand]
         self.rivals = [cid for cid in self.ids if cid not in self.focal]
+        # The pack's category-authority label (relabel target of "Dermat / expert")
+        # counts as authority, e.g. "Vet / nutrition expert" for pet food.
+        relabel = matrix.get("_pack_relabel") or {}
+        self.authority = set(AUTHORITY)
+        for key in ("Dermat / expert", "Dermat"):
+            if relabel.get(key):
+                self.authority.add(relabel[key])
 
     def label(self, pid, cid):
         if pid in self.na_params:
@@ -99,7 +107,11 @@ class Engine:
         if pid == "TRU-01":
             if "None" in parts:
                 return 0
-            return 2 if any(x in AUTHORITY for x in parts) else (1 if "Creator as user" in parts else 0)
+            # Mirror the workbook Scores rule: any hard signal scores 2; a lone
+            # "Creator as user" is partial (1). Keeps Engine and Scores consistent.
+            if all(x == "Creator as user" for x in parts):
+                return 1
+            return 2
         if pid == "REM-01":
             cues = [x for x in parts if x != "None"]
             return 2 if len(cues) >= 2 else (1 if cues else 0)
@@ -246,12 +258,12 @@ class Engine:
         # Trust
         for cid in self.focal:
             if self.label("STR-03", cid) == "Conversion" and (self.score("TRU-01", cid) or 0) < 2 \
-                    and not any(x in AUTHORITY for x in self.parts("TRU-01", cid)):
+                    and not any(x in self.authority for x in self.parts("TRU-01", cid)):
                 out.append(self.insight("3 · Trust",
                     f"{cid}: a Conversion ad without a hard trust signal (rating, reviews, test, expert).",
                     [cid], "combo_ad", "JOB-CONV-NO-TRUST"))
-        auth_r = sum(1 for cid in self.rivals if any(x in AUTHORITY for x in self.parts("TRU-01", cid)))
-        auth_f = sum(1 for cid in self.focal if any(x in AUTHORITY for x in self.parts("TRU-01", cid)))
+        auth_r = sum(1 for cid in self.rivals if any(x in self.authority for x in self.parts("TRU-01", cid)))
+        auth_f = sum(1 for cid in self.focal if any(x in self.authority for x in self.parts("TRU-01", cid)))
         out.append(self.insight("3 · Trust",
             f"Authority (Cialdini) appears in {auth_r} of {len([c for c in self.rivals if self.score('TRU-01', c) is not None])} rival ads "
             f"and {auth_f if auth_f else 'none'} of {self.brand}'s.", kind="persuasion_gap", rule="PERSUADE-GAP"))

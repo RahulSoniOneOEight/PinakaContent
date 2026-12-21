@@ -83,6 +83,24 @@ def test_one_brand_ad_cannot_establish_monoculture_or_white_space():
     assert not any("— white space" in i["insight"] for i in insights)
 
 
+def test_pack_authority_label_scores_as_hard_trust():
+    m = matrix()
+    m["_pack_relabel"] = {"Dermat / expert": "Vet / nutrition expert", "Dermat": "Vet"}
+    for p in m["parameters"]:
+        if p["id"] == "TRU-01":
+            p["labels"] = {cid: "Vet / nutrition expert" for cid in CREATIVES}
+    e = Engine(m)
+    assert e.score("TRU-01", CREATIVES[0]) == 2
+    assert "Vet / nutrition expert" in e.authority
+    # lone creator-as-user is partial; any other hard signal is full
+    for p in m["parameters"]:
+        if p["id"] == "TRU-01":
+            p["labels"] = {CREATIVES[0]: "Creator as user", CREATIVES[1]: "Guarantee"}
+    e2 = Engine(m)
+    assert e2.score("TRU-01", CREATIVES[0]) == 1
+    assert e2.score("TRU-01", CREATIVES[1]) == 2
+
+
 def test_not_applicable_parameter_never_reports_white_space():
     m = matrix()
     m["_pack_na"] = {"STR-14"}
