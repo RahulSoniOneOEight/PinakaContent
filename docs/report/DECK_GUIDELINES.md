@@ -166,3 +166,132 @@ sample. Every headline, band sentence and list must follow this run's numbers:
 - [ ] No slide reuses a fixed claim that belongs to another client's data
       (`opens strong` only when Stop leads; titles follow the actual flags,
       stages and chips).
+
+---
+
+## Review-derived rules (21 Dec 2026)
+
+Added after the CXO review of the Supertails deck; coverage audit in
+`DECK_REVIEW_COVERAGE_2026-12-21.md`.
+
+### Global
+- Never cut a sentence or fix mid-word/mid-clause (truncate at sentence or
+  word boundary; ≤ 110 chars with an ellipsis is still not allowed to drop a
+  required word like “line 2”).
+- Every code, abbreviation or acronym gets a plain gloss where it appears
+  (ad code → caption; CTR → Clicks (CTR); no bare “Rem”).
+- One idea per card: no repeated boilerplate (“Another gap to close.”) or
+  repeated link labels (“Scorecard ↗ slide 9” ×4).
+- Icons must differ when findings differ; do not repeat the header icon on
+  every row.
+- Card titles stay single-line so Move / Source lines align; a why-line must not
+  repeat the title.
+- Use full words in plain labels; avoid model-speak on the secondary line
+  (“Desire to buy: 12% — the weak link”, not “Motivation 12%, Ease 67%…”).
+- Open decision (with the owner, not yet applied): whether “Attention grab”
+  becomes “First 3 seconds / opening” and “Indicative (small sample)” becomes
+  “Small sample (2 rival ads)”.
+
+### Slide 1 — Cover
+- Headline must read unambiguously (no comma form that can be read as two
+  clauses: avoid `Strong X, Y trails` if X/Y can be reversed).
+- Caption the hero image: brand + product + ad code (`Supertails ad for Drools ·
+  Ad C0-12`) whenever the ad is for a sub-brand or a retailer.
+- Keep the sub-line short enough that the last word does not orphan onto a
+  third line.
+
+### Slide 2 — At a glance
+- Equal-looking zeros are named (`0% Stop`, `0% Trust`).
+- Put “trails rivals in N of 6 stages” in the “So what” band, not inside one
+  card's sentence.
+- Supporting text ≥ 14 px at 1280×720 (= 10.5 pt).
+- Replace repeated “Another gap to close.” with a fact from the card's check.
+
+### Slide 3 — Annotated ad
+- Pin numbers sit on visible ad elements, never blank white space (crop the
+  frame or use a frame where the element is visible).
+- Main sentence must translate the label, not quote it: “No proof shown (no
+  reviews, ratings or expert backing)”; “Copy gets cut off in the feed”;
+  “The claim could be any premium brand”.
+- The secondary line adds the score; it must not just repeat the verdict
+  (replace `Hook sharpness · No hook` with a Strong / Weak chip).
+- Use the right-hand space for those chips; give one example of the copy where
+  the evidence says “formal / descriptive”.
+
+### Slide 4 — Strategic choices
+- Gloss every term in the card: “Pain call-out — the ad names the problem
+  first”, “Wordmark — do people remember the name/logo?”, “Retailer-run — the
+  ad is run by the store itself”.
+- Park card title and Move must agree (e.g. “Not now — keep running, plan a
+  brand ad next”).
+- Main-slide word budget ≤ ~120 words; shorten titles to one line.
+
+### Slide 5 — What to do next
+- Plain words for every row and tag: “Offer a discount to people who already
+  visited (retargeting)”, “An ad that starts with the problem”, “with
+  checkpoints”.
+- Standard sub-labels: Always / Next 30 days / Weeks 5–12 / Starting now.
+- Fill the Fix quadrant with 2–3 proof moves (“Show a named nutrition claim”,
+  “Add vet/rating proof”, “Re-test in 30 days”) and tag each with its evidence
+  (“Trust 0%”, “Stop 0%”).
+- Drop the repeated row icons and enlarge row text.
+
+### Slide 6 — Roadmap
+- Spell out every measure at first use: “Clicks (CTR)”, “Purchases (CVR)”,
+  “Scroll-stops”.
+- No unfinished placeholder phrasing: “Budget: TBD — approve by W1”.
+- Add Owner / Measure / Budget columns; bars snap to week columns; use one
+  label type per bar.
+
+### Slide 7 — Offer
+- “How each model works” (not “lens”); give the insight count a context;
+  QR ≥ ~1.2 in; add email or site beside WhatsApp.
+
+### Slide 8 — Annex 1 · Facts
+- Stage key on this slide as well (plain stage names; no “Rem”).
+- Keep / Fix written as sentences (“Keep — clear message: brand, variant and
+  life stage on the pack. Fix — no opening hook.”).
+- Full-creative frame (crop/enlarge the pack); legend next to the shaded
+  score; shorter source line so the footer stays two lines.
+
+### Slide 9 — Annex 1A · Scorecard
+- Explain Gap: “Gap = your score − rivals' average”; header “Rivals (avg of 2)”.
+- Explain or hide “Weak everywhere: none”; plain “hook and problem → fix”.
+- Shade by gap size (−40 pts and worse strong; smaller gaps light).
+- Title ranks the biggest gaps: “Supertails trails by 75 pts at Stop and Trust”.
+
+### Slide 10 — Annex 1B · Fogg
+- Plain column names (Part · Fed by · brand columns); shade only the cell(s)
+  that drive fix-first for each brand (not a whole row across all brands).
+- No repeated “Fix first: Motivation ×3”.
+
+### Slide 11 — Annex 1C · Red flags
+- Never truncate a fix mid-sentence (keep the complete fix; e.g. “…move the
+  product name to line 2”).
+- Singular title when there is one focal ad: “Your ad (C0-12): generic opener,
+  no hard proof”; header “Supertails · C0-12”.
+- “Read” must match the table (no “lower rows” if there are none).
+- Explain “Implied” / “No text”; drop the “Rows sorted by…” footnote when rows
+  are identical; watch items as Item / What's wrong / Fix.
+
+### Slide 12 — Annex 2 · Rivals
+- Caption sub-brand ads: “Heads Up For Tails ad for NutriMeow”.
+- Show the full creative frame; plain pills: `Rivals 2 of 2 · You 0 of 1 —
+  starts with a specific hook`; no partial crops, no orphan pill wraps.
+
+### Slides 13/14 — Ad profiles
+- Use the prescribed plain row labels: Product shown big (hero shot), Where to
+  buy, Call to action, Works without sound, Not scored — still image (no
+  audio); neutral chip tone for not-scored.
+- Lesson is a fresh takeaway, not a repeat; name the eight checks if quoted;
+  Fix/Gap states the fix; show the full ad frame.
+
+### Slide 15 — Set comparison
+- Title “All three ads side by side”; plain stage names in the header; shade
+  cells under 60%; add an Overall row and a takeaway line; no “Rem”.
+
+### Slide 16 — Method and sample
+- Split into “Can say” (early read on 3 ads; specific fixes) and “Cannot say”
+  (market norms, statistical proof, sales impact) panels.
+- Replace “counts are strict” with “exact counts, no rounding”; use the
+  horizontal space.

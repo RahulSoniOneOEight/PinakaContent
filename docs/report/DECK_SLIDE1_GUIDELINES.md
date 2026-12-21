@@ -41,7 +41,15 @@ line and the framework line to the footer.
    Hero image with the ad code and an `Open the ad ↗` link (uses the creative's
    `url`/`link`), styled at ≥14px with sufficient contrast.
 
-7. **Logo — the run's own focal brand, never the template's.**
+7. **Ad caption — name the ad.** When the hero ad is a retailer or sub-brand ad,
+   the caption says whose ad it is and what it is for: `Supertails ad for Drools
+   · Ad C0-12` (see `DECK_GUIDELINES.md` § Review-derived rules, 21 Dec 2026).
+
+8. **Readability — no ambiguous headline, no orphan line.** Do not use a comma
+   headline that can be read as two clauses; keep the sub-line short enough
+   that its last word does not orphan onto a third line.
+
+9. **Logo — the run's own focal brand, never the template's.**
    The cover copies `runs/<run>/media/logos/C0.png` over the template mark
    (`public/brand/focal-mark.png`) and hides the image if none is staged.
    `C0` is the **focal brand slot** (brand index 0), not a creative ID — the
